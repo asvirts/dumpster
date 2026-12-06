@@ -84,14 +84,17 @@ function loadGuides(): Guide[] {
   if (cachedGuides) return cachedGuides;
 
   // Vite build-time glob — bundles raw markdown strings with zero runtime fs I/O
-  const modules =
-    typeof import.meta.glob === 'function'
-      ? (import.meta.glob('../content/guides/*.md', {
-          query: '?raw',
-          eager: true,
-          import: 'default',
-        }) as Record<string, string>)
-      : {};
+  let modules: Record<string, string> = {};
+  try {
+    modules = import.meta.glob('../content/guides/*.md', {
+      query: '?raw',
+      eager: true,
+      import: 'default',
+    }) as Record<string, string>;
+  } catch {
+    // Non-Vite runtimes (e.g. bun test) do not implement import.meta.glob
+    modules = {};
+  }
 
   const list: Guide[] = [];
   for (const [filePath, raw] of Object.entries(modules)) {
