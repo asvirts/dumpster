@@ -17,6 +17,8 @@
     "db:setup:local": "bun run db:migrate:local && bun run db:seed:local",
     "types": "wrangler types",
     "test": "bun test",
+    "verify": "bun run types && bun run check && bun test && bun run build",
+    "release": "bun run db:migrate:remote && wrangler deploy",
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed",
     "deploy": "bun run build && wrangler deploy"
   },
