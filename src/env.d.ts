@@ -1,9 +1,6 @@
 declare global {
   namespace Cloudflare {
     interface Env {
-      PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
-      VITE_CLERK_PUBLISHABLE_KEY?: string;
-      CLERK_SECRET_KEY?: string;
       RESEND_API_KEY?: string;
       ADMIN_NOTIFY_EMAIL?: string;
       /** Local DEV only (with import.meta.env.DEV): skip Access checks */

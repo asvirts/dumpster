@@ -30,7 +30,6 @@ Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** und
 - Cloudflare D1 + Drizzle ORM
 - Tailwind CSS v4
 - MapLibre + OpenFreeMap tiles
-- Clerk (`@clerk/tanstack-react-start`) for Operator Portal
 - Stripe Checkout + webhook for paid lead unlocks
 
 ## Documentation

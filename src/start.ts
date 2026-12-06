@@ -1,5 +1,3 @@
-import { env } from 'cloudflare:workers';
-import { clerkMiddleware } from '@clerk/tanstack-react-start/server';
 import {
   createCsrfMiddleware,
   createMiddleware,
@@ -34,36 +32,6 @@ const adminGuardMiddleware = createMiddleware().server(async ({ request, next })
   return next();
 });
 
-const clerkMw = clerkMiddleware();
-
-/**
- * Clerk middleware wrapper:
- * - Always bypasses /api/stripe/webhook so Stripe webhooks work even if Clerk is down.
- * - Gracefully skips Clerk when keys are unset (e.g. local dev without .dev.vars).
- */
-const safeClerkMiddleware = createMiddleware().server(async (ctx) => {
-  const path = new URL(ctx.request.url).pathname;
-  if (path === '/api/stripe/webhook') {
-    return ctx.next();
-  }
-
-  const secretKey = env.CLERK_SECRET_KEY?.trim();
-  const publishableKey =
-    env.VITE_CLERK_PUBLISHABLE_KEY?.trim() ||
-    env.PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ||
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim();
-
-  if (!secretKey || !publishableKey) {
-    return ctx.next();
-  }
-
-  const serverFn = clerkMw.options.server;
-  if (typeof serverFn === 'function') {
-    return serverFn(ctx as never);
-  }
-  return ctx.next();
-});
-
 export const startInstance = createStart(() => ({
-  requestMiddleware: [csrfMiddleware, adminGuardMiddleware, safeClerkMiddleware],
+  requestMiddleware: [csrfMiddleware, adminGuardMiddleware],
 }));

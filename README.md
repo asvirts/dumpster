@@ -15,8 +15,7 @@ bun run dev              # http://localhost:3000
 ```
 
 Admin (local): [http://localhost:3000/admin](http://localhost:3000/admin)  
-Operator portal: [http://localhost:3000/portal](http://localhost:3000/portal)  
-Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `bun run dev`. Production admin requires Cloudflare Access JWT secrets (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`). Copy `.dev.vars.example` → `.dev.vars` and fill Clerk/Stripe/Resend secrets as needed.
+Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `bun run dev`. Production admin requires Cloudflare Access JWT secrets (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`). Copy `.dev.vars.example` → `.dev.vars` and fill Stripe/Resend secrets as needed.
 
 ## Scripts
 
@@ -39,14 +38,12 @@ Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `bun run 
 4. Optionally seed: `bun run db:seed:remote` (cities + seeded operators — verify all contact info before production marketing)
 5. Set secrets:
    - Email: `bunx wrangler secret put RESEND_API_KEY` and optional `ADMIN_NOTIFY_EMAIL`. From-address defaults to `leads@findadumpster.net` (`LEAD_FROM_EMAIL`) — verify that domain on Resend (or later Cloudflare Email Sending).
-   - Clerk: `VITE_CLERK_PUBLISHABLE_KEY` (var) + `bunx wrangler secret put CLERK_SECRET_KEY`
    - Stripe: `bunx wrangler secret put STRIPE_SECRET_KEY` and `bunx wrangler secret put STRIPE_WEBHOOK_SECRET`
    - Access: `bunx wrangler secret put CF_ACCESS_TEAM_DOMAIN` (e.g. `myteam.cloudflareaccess.com`) and `bunx wrangler secret put CF_ACCESS_AUD` (Access app AUD)
    - Optional: `LEAD_PRICE_CENTS` (default `2500`)
 6. Deploy: `bun run deploy`
 7. **Cloudflare Access:** protect path `/admin*` with an Access application (email allowlist). The Worker verifies the Access JWT — do not rely on headers alone.
-8. **Clerk:** enable Organizations; point production instance at your domain
-9. **Stripe webhook:** endpoint `https://findadumpster.net/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`. Paid unlock also fulfills when the operator returns to `/portal/leads?session_id=…`.
+8. **Stripe webhook:** endpoint `https://findadumpster.net/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`.
 
 Update `PUBLIC_SITE_URL` in `wrangler.jsonc` for your domain.
 
@@ -60,7 +57,6 @@ Update `PUBLIC_SITE_URL` in `wrangler.jsonc` for your domain.
 | `/operator/[slug]` | Profile + multi-step quote form + claim listing |
 | `/compare?ids=` | Side-by-side (max 4) |
 | `/guides/*` | Educational content |
-| `/portal/*` | Operator leads + listing (Clerk org, after claim approval) |
 | `/admin/*` | Verification, claims, lead routing, CRUD, CSV import, city notes |
 | `/admin/leads` | Lead inbox (filters, CSV, route, notes) — see `docs/leads.md` |
 | `/api/stripe/webhook` | Stripe Checkout completion → unlock lead |

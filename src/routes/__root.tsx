@@ -1,12 +1,10 @@
 import { type ReactNode } from 'react';
-import { ClerkProvider } from '@clerk/tanstack-react-start';
 import {
   createRootRoute,
   HeadContent,
   Outlet,
   Scripts,
 } from '@tanstack/react-router';
-import { ClerkEnabledContext } from '../components/ClerkWidgets';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
@@ -75,24 +73,11 @@ gtag('config', 'G-1EZY6X8XCW');`,
 }
 
 function RootComponent() {
-  const config = Route.useLoaderData();
-  const hasClerk = Boolean(config.clerkPublishableKey);
-
-  const content = (
-    <ClerkEnabledContext.Provider value={hasClerk}>
-      <RootDocument>
-        <Outlet />
-      </RootDocument>
-    </ClerkEnabledContext.Provider>
+  return (
+    <RootDocument>
+      <Outlet />
+    </RootDocument>
   );
-
-  if (hasClerk) {
-    return (
-      <ClerkProvider publishableKey={config.clerkPublishableKey}>{content}</ClerkProvider>
-    );
-  }
-
-  return content;
 }
 
 function RootNotFound() {

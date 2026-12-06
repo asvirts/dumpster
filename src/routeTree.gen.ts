@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as PortalRouteImport } from './routes/portal'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -21,10 +20,6 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCitiesRouteImport } from './routes/admin/cities'
 import { Route as AdminClaimsRouteImport } from './routes/admin/claims'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
-import { Route as PortalIndexRouteImport } from './routes/portal/index'
-import { Route as PortalLeadsRouteImport } from './routes/portal/leads'
-import { Route as PortalListingRouteImport } from './routes/portal/listing'
-import { Route as PortalSelectOrgRouteImport } from './routes/portal/select-org'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides.index'
 import { Route as PublicGuidesSlugRouteImport } from './routes/_public/guides.$slug'
 import { Route as PublicOperatorSlugRouteImport } from './routes/_public/operator.$slug'
@@ -44,11 +39,6 @@ const PublicRoute = PublicRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalRoute = PortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -95,26 +85,6 @@ const AdminImportRoute = AdminImportRouteImport.update({
   id: '/import',
   path: '/import',
   getParentRoute: () => AdminRoute,
-} as any)
-const PortalIndexRoute = PortalIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalLeadsRoute = PortalLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalListingRoute = PortalListingRouteImport.update({
-  id: '/listing',
-  path: '/listing',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalSelectOrgRoute = PortalSelectOrgRouteImport.update({
-  id: '/select-org',
-  path: '/select-org',
-  getParentRoute: () => PortalRoute,
 } as any)
 const PublicGuidesIndexRoute = PublicGuidesIndexRouteImport.update({
   id: '/guides/',
@@ -176,7 +146,6 @@ const PublicDumpsterRentalStateCityRoute =
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/portal': typeof PortalRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/compare': typeof PublicCompareRoute
@@ -184,11 +153,7 @@ export interface FileRoutesByFullPath {
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
-  '/portal/leads': typeof PortalLeadsRoute
-  '/portal/listing': typeof PortalListingRoute
-  '/portal/select-org': typeof PortalSelectOrgRoute
   '/admin/': typeof AdminIndexRoute
-  '/portal/': typeof PortalIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
@@ -209,12 +174,8 @@ export interface FileRoutesByTo {
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
-  '/portal/leads': typeof PortalLeadsRoute
-  '/portal/listing': typeof PortalListingRoute
-  '/portal/select-org': typeof PortalSelectOrgRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
-  '/portal': typeof PortalIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
@@ -231,7 +192,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
-  '/portal': typeof PortalRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_public/compare': typeof PublicCompareRoute
@@ -239,12 +199,8 @@ export interface FileRoutesById {
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
-  '/portal/leads': typeof PortalLeadsRoute
-  '/portal/listing': typeof PortalListingRoute
-  '/portal/select-org': typeof PortalSelectOrgRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
-  '/portal/': typeof PortalIndexRoute
   '/_public/guides/$slug': typeof PublicGuidesSlugRoute
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
@@ -262,7 +218,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/portal'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/compare'
@@ -270,11 +225,7 @@ export interface FileRouteTypes {
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
-    | '/portal/leads'
-    | '/portal/listing'
-    | '/portal/select-org'
     | '/admin/'
-    | '/portal/'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/admin/leads/$id'
@@ -295,12 +246,8 @@ export interface FileRouteTypes {
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
-    | '/portal/leads'
-    | '/portal/listing'
-    | '/portal/select-org'
     | '/'
     | '/admin'
-    | '/portal'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/admin/leads/$id'
@@ -316,7 +263,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_public'
     | '/admin'
-    | '/portal'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_public/compare'
@@ -324,12 +270,8 @@ export interface FileRouteTypes {
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
-    | '/portal/leads'
-    | '/portal/listing'
-    | '/portal/select-org'
     | '/_public/'
     | '/admin/'
-    | '/portal/'
     | '/_public/guides/$slug'
     | '/_public/operator/$slug'
     | '/admin/leads/$id'
@@ -346,7 +288,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
-  PortalRoute: typeof PortalRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
@@ -366,13 +307,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal': {
-      id: '/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -437,34 +371,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/import'
       preLoaderRoute: typeof AdminImportRouteImport
       parentRoute: typeof AdminRoute
-    }
-    '/portal/': {
-      id: '/portal/'
-      path: '/'
-      fullPath: '/portal/'
-      preLoaderRoute: typeof PortalIndexRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/portal/leads': {
-      id: '/portal/leads'
-      path: '/leads'
-      fullPath: '/portal/leads'
-      preLoaderRoute: typeof PortalLeadsRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/portal/listing': {
-      id: '/portal/listing'
-      path: '/listing'
-      fullPath: '/portal/listing'
-      preLoaderRoute: typeof PortalListingRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/portal/select-org': {
-      id: '/portal/select-org'
-      path: '/select-org'
-      fullPath: '/portal/select-org'
-      preLoaderRoute: typeof PortalSelectOrgRouteImport
-      parentRoute: typeof PortalRoute
     }
     '/_public/guides/': {
       id: '/_public/guides/'
@@ -597,27 +503,9 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
-interface PortalRouteChildren {
-  PortalLeadsRoute: typeof PortalLeadsRoute
-  PortalListingRoute: typeof PortalListingRoute
-  PortalSelectOrgRoute: typeof PortalSelectOrgRoute
-  PortalIndexRoute: typeof PortalIndexRoute
-}
-
-const PortalRouteChildren: PortalRouteChildren = {
-  PortalLeadsRoute: PortalLeadsRoute,
-  PortalListingRoute: PortalListingRoute,
-  PortalSelectOrgRoute: PortalSelectOrgRoute,
-  PortalIndexRoute: PortalIndexRoute,
-}
-
-const PortalRouteWithChildren =
-  PortalRoute._addFileChildren(PortalRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
-  PortalRoute: PortalRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,

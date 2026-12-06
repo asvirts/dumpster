@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
-import { and, eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { getDb } from '../lib/db';
@@ -19,7 +19,6 @@ import {
   searchOperators,
 } from '../lib/search';
 import { verifyTurnstile } from '../lib/turnstile';
-import { getServerClerkAuth } from './portal-auth';
 
 export const getHomeData = createServerFn({ method: 'GET' }).handler(async () => {
   const db = getDb();
@@ -193,84 +192,4 @@ export const submitQuote = createServerFn({ method: 'POST' })
     }
 
     return { ok: true as const, leadId: result.leadId };
-  });
-
-export const claimListing = createServerFn({ method: 'POST' })
-  .validator(
-    z.object({
-      operatorId: z.string().min(1),
-      message: z.string().max(1000).optional(),
-    }),
-  )
-  .handler(async ({ data: input }) => {
-    const session = await getServerClerkAuth();
-    if (!session.configured) {
-      return { ok: false as const, error: 'Authentication is not configured.' };
-    }
-    const { userId, orgId } = session;
-    if (!userId) {
-      return { ok: false as const, error: 'Sign in to claim a listing.' };
-    }
-    if (!orgId) {
-      return {
-        ok: false as const,
-        error: 'Create or select a company organization in Clerk before claiming.',
-      };
-    }
-
-    const db = getDb();
-    const op = await db.query.operators.findFirst({
-      where: eq(operators.id, input.operatorId),
-    });
-    if (!op) {
-      return { ok: false as const, error: 'Operator not found.' };
-    }
-    if (op.claimStatus === 'approved') {
-      return { ok: false as const, error: 'This listing is already claimed.' };
-    }
-    if (op.claimStatus === 'pending') {
-      return { ok: false as const, error: 'A claim is already pending review.' };
-    }
-
-    const orgBusy = await db.query.operators.findFirst({
-      where: and(
-        eq(operators.clerkOrgId, orgId),
-        inArray(operators.claimStatus, ['approved', 'pending']),
-      ),
-    });
-    if (orgBusy) {
-      return {
-        ok: false as const,
-        error:
-          orgBusy.claimStatus === 'approved'
-            ? 'This organization already owns another listing.'
-            : 'This organization already has a claim pending review.',
-      };
-    }
-
-    const now = new Date().toISOString();
-    // CAS: only transition from unclaimed/rejected -> pending
-    const claimed = await db
-      .update(operators)
-      .set({
-        clerkOrgId: orgId,
-        claimStatus: 'pending',
-        claimRequestedAt: now,
-        claimRequestedByUserId: userId,
-        claimMessage: input.message || null,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(operators.id, input.operatorId),
-          inArray(operators.claimStatus, ['unclaimed', 'rejected']),
-        ),
-      )
-      .returning({ id: operators.id });
-
-    if (claimed.length === 0) {
-      return { ok: false as const, error: 'This listing is not available to claim.' };
-    }
-
-    return { ok: true as const };
   });

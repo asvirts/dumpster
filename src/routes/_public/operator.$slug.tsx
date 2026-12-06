@@ -1,5 +1,4 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ClaimListing } from '../../components/ClaimListing';
 import { QuoteForm } from '../../components/QuoteForm';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
@@ -331,11 +330,6 @@ function OperatorPage() {
             defaultSize={search.size ?? ''}
             defaultMaterial={search.material ?? ''}
             turnstileSiteKey={turnstileSiteKey}
-          />
-          <ClaimListing
-            operatorId={op.id}
-            operatorName={op.name}
-            claimStatus={op.claimStatus ?? 'unclaimed'}
           />
           <div className="card p-5">
             <div

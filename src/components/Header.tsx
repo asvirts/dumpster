@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { BRAND } from '../lib/constants';
-import { SafeClerkShow, SafeSignInButton, SafeUserButton } from './ClerkWidgets';
 
 const links = [
   { href: '/search', label: 'Search' },
   { href: '/guides', label: 'Guides' },
-  { href: '/portal', label: 'Portal' },
 ] as const;
 
 export function Header() {
@@ -49,12 +47,6 @@ export function Header() {
             );
           })}
           <div className="ml-3 flex items-center gap-2">
-            <SafeClerkShow when="signed-out">
-              <SafeSignInButton />
-            </SafeClerkShow>
-            <SafeClerkShow when="signed-in">
-              <SafeUserButton />
-            </SafeClerkShow>
             <Link to="/search" className="btn-primary px-4 py-2 text-xs">
               Find dumpsters
             </Link>

@@ -33,8 +33,7 @@ function AdminClaimsPage() {
   return (
     <>
       <p className="mb-6 text-sm text-muted">
-        Operators request ownership of a directory listing via Clerk. Approve to unlock the company
-        portal.
+        Review pending operator listing ownership claims.
       </p>
 
       <div className="space-y-4">
