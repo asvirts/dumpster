@@ -10,6 +10,7 @@ import {
   faqJsonLd,
   itemListJsonLd,
 } from '../../lib/seo';
+import { stateName } from '../../lib/states';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getCityData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
   }),
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { city } = loaderData;
+    const { city, operators: ops } = loaderData;
     const title = cityPageTitle(city.name, city.state);
     const description = cityPageDescription({
       cityName: city.name,
@@ -38,6 +39,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
       meta: [
         { title },
         { name: 'description', content: description },
+        ...(ops.length === 0 ? [{ name: 'robots', content: 'noindex, nofollow' }] : []),
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
         { name: 'twitter:title', content: title },
@@ -98,7 +100,7 @@ function CityPage() {
     ),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
-      { name: city.state, url: `${siteUrl}/search?q=${encodeURIComponent(city.state)}` },
+      { name: stateName(city.state), url: `${siteUrl}/dumpster-rental/${city.stateSlug}` },
       {
         name: city.name,
         url: `${siteUrl}/dumpster-rental/${city.stateSlug}/${city.slug}`,
@@ -128,11 +130,11 @@ function CityPage() {
             </Link>
             <span className="mx-2 text-charcoal-600">/</span>
             <Link
-              to="/search"
-              search={{ q: city.state }}
+              to="/dumpster-rental/$state"
+              params={{ state: city.stateSlug }}
               className="text-charcoal-400 no-underline hover:text-brand-400"
             >
-              {city.state}
+              {stateName(city.state)}
             </Link>
             <span className="mx-2 text-charcoal-600">/</span>
             <span className="text-brand-400">{city.name}</span>

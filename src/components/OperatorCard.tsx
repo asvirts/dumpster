@@ -23,10 +23,10 @@ export function OperatorCard({
     .map((id) => MATERIALS.find((m) => m.id === id)?.label ?? id)
     .slice(0, 3);
 
-  const priceLabel =
-    op.pricingMin != null && op.pricingMax != null
-      ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
-      : 'Request quote';
+  const hasPrice = op.pricingMin != null && op.pricingMax != null;
+  const priceLabel = hasPrice
+    ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
+    : 'Request quote';
 
   return (
     <article
@@ -54,7 +54,7 @@ export function OperatorCard({
         <div className="text-right">
           <p className="font-mono text-lg font-bold text-brand-600">{priceLabel}</p>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
-            Typical range
+            {hasPrice ? 'Published price' : 'Prices not published'}
           </p>
         </div>
       </div>

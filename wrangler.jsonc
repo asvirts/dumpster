@@ -1,9 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "findadumpster",
-  "main": "@tanstack/react-start/server-entry",
+  "main": "./src/worker-entry.ts",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": {
     "enabled": true,
     "traces": {
@@ -14,6 +14,15 @@
   // by Workers Static Assets first — @cloudflare/vite-plugin manages the directory.
   "assets": {
     "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "findadumpster.net", "custom_domain": true },
+    { "pattern": "www.findadumpster.net", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": ["0 14 * * *", "*/15 * * * *"]
   },
   "d1_databases": [
     {
@@ -26,6 +35,8 @@
   "vars": {
     "PUBLIC_SITE_NAME": "Find A Dumpster",
     "PUBLIC_SITE_URL": "https://findadumpster.net",
-    "LEAD_FROM_EMAIL": "Find A Dumpster <leads@findadumpster.net>"
+    "WORKOS_CLIENT_ID": "client_01M8CSW40W3D5M2EFCETV42KTD",
+    "LEAD_FROM_EMAIL": "Find A Dumpster <leads@findadumpster.net>",
+    "LEAD_REPLY_TO": "leads@eeildoiint.resend.app"
   }
 }

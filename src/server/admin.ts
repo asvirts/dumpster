@@ -8,17 +8,28 @@ import {
   type OperatorFormData,
 } from '../lib/admin';
 import { queryFilteredLeads } from '../lib/admin-leads';
+import { buildDigest, runAutopilot, sendDailyDigest } from '../lib/autopilot';
 import {
-  LEAD_STATUSES,
-  VERIFICATION_STATUSES,
-} from '../lib/constants';
+  EXPAND_AFTER_HOURS,
+  EXPIRE_AFTER_DAYS,
+  REMINDER_AFTER_HOURS,
+} from '../lib/autopilot-rules';
+import { LEAD_STATUSES, VERIFICATION_STATUSES } from '../lib/constants';
 import { getDb } from '../lib/db';
-import { sendClaimDecision } from '../lib/email';
+import { sendClaimDecision, sendReplyAnswer } from '../lib/email';
 import { slugify } from '../lib/geo';
 import { releaseLeadCheckout } from '../lib/lead-checkout';
-import { resendLeadOffer, routeLeadToOperator, siteUrl } from '../lib/leads';
+import {
+  exclusiveLeadPriceCents,
+  leadPriceCents,
+  resendLeadOffer,
+  routeLeadToOperator,
+  siteUrl,
+} from '../lib/leads';
+import { formatUsdFromCents } from '../lib/paid-unlock';
 import {
   cities,
+  inboundEmails,
   leads,
   operatorMaterials,
   operators,
@@ -333,20 +344,25 @@ export const adminDecideClaim = createServerFn({ method: 'POST' })
     if (data.intent === 'approve') {
       await db
         .update(operators)
-        .set({ claimStatus: 'approved', updatedAt: now })
+        .set({
+          claimStatus: 'approved',
+          leadNotifyEmail: op.claimRequestedByEmail || op.leadNotifyEmail,
+          updatedAt: now,
+        })
         .where(eq(operators.id, data.id));
       await sendClaimDecision({
         operatorName: op.name,
-        operatorEmail: op.email,
+        operatorEmail: op.claimRequestedByEmail || op.email,
         approved: true,
         portalUrl: `${siteUrl()}/portal`,
+        refs: { operatorId: op.id },
       });
       await logAudit(db, {
         action: 'claim_approve',
         entityType: 'operator',
         entityId: data.id,
         actor,
-        notes: op.clerkOrgId ? `org ${op.clerkOrgId}` : null,
+        notes: op.orgId ? `org ${op.orgId}` : null,
       });
     } else {
       await db
@@ -355,7 +371,7 @@ export const adminDecideClaim = createServerFn({ method: 'POST' })
           claimStatus: 'rejected',
           claimMessage: notes || op.claimMessage,
           // Free the org slot so they can re-claim later if needed
-          clerkOrgId: null,
+          orgId: null,
           updatedAt: now,
         })
         .where(eq(operators.id, data.id));
@@ -365,6 +381,7 @@ export const adminDecideClaim = createServerFn({ method: 'POST' })
         approved: false,
         portalUrl: `${siteUrl()}/portal`,
         notes,
+        refs: { operatorId: op.id },
       });
       await logAudit(db, {
         action: 'claim_reject',
@@ -692,4 +709,144 @@ export const adminLeadAction = createServerFn({ method: 'POST' })
     }
 
     return { ok: false as const, error: 'Invalid lead action.' };
+  });
+
+export const getAdminAutopilot = createServerFn({ method: 'GET' })
+  .middleware([adminMiddleware])
+  .handler(async () => {
+    const db = getDb();
+    const digest = await buildDigest(db);
+    return {
+      exclusivePrice: formatUsdFromCents(exclusiveLeadPriceCents()),
+      sharedPrice: formatUsdFromCents(leadPriceCents()),
+      reminderAfterHours: REMINDER_AFTER_HOURS,
+      expandAfterHours: EXPAND_AFTER_HOURS,
+      expireAfterDays: EXPIRE_AFTER_DAYS,
+      digest: { subject: digest.subject, text: digest.text },
+    };
+  });
+
+export const adminRunAutopilot = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .handler(async ({ context }) => {
+    const db = getDb();
+    const runStats = await runAutopilot(db);
+    await logAudit(db, {
+      action: 'autopilot_manual_run',
+      entityType: 'system',
+      actor: context.adminEmail,
+      notes: JSON.stringify(runStats),
+    });
+    return { runStats };
+  });
+
+export const adminSendDigest = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .handler(async () => {
+    const sent = await sendDailyDigest(getDb(), { force: true });
+    return { sent };
+  });
+
+export const getAdminReplies = createServerFn({ method: 'GET' })
+  .middleware([adminMiddleware])
+  .handler(async () => {
+    const db = getDb();
+    const rows = await db
+      .select({
+        email: inboundEmails,
+        operatorName: operators.name,
+        operatorSlug: operators.slug,
+      })
+      .from(inboundEmails)
+      .leftJoin(operators, eq(inboundEmails.operatorId, operators.id))
+      .orderBy(desc(inboundEmails.createdAt))
+      .limit(100);
+
+    const open = rows
+      .filter((r) => !r.email.handledAt)
+      .map((r) => ({
+        id: r.email.id,
+        subject: r.email.subject,
+        receivedAt: r.email.createdAt,
+        from: r.email.fromHeader || r.email.fromEmail,
+        operatorName: r.operatorName,
+        operatorSlug: r.operatorSlug,
+        replyText: r.email.replyText,
+      }));
+
+    const done = rows
+      .filter((r) => Boolean(r.email.handledAt))
+      .map((r) => ({
+        id: r.email.id,
+        who: r.operatorName || r.email.fromEmail,
+        subject: r.email.subject,
+        state: r.email.answeredAt
+          ? 'answered'
+          : r.email.autoAction
+            ? r.email.autoAction
+            : 'handled',
+      }));
+
+    return { open, done };
+  });
+
+export const adminReplyAction = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .validator(
+    z.object({
+      id: z.string().min(1),
+      intent: z.enum(['answer', 'done', 'reopen']),
+      text: z.string().optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const db = getDb();
+    const [row] = await db
+      .select()
+      .from(inboundEmails)
+      .where(eq(inboundEmails.id, data.id))
+      .limit(1);
+    if (!row) return { ok: false as const, flash: 'Reply not found.' };
+
+    if (data.intent === 'answer') {
+      const text = data.text?.trim() ?? '';
+      if (!text) return { ok: false as const, flash: 'Write an answer first.' };
+      const sent = await sendReplyAnswer({
+        to: row.fromEmail,
+        subject: row.subject ?? 'Your message',
+        text,
+        inReplyTo: row.messageId,
+        refs: { operatorId: row.operatorId },
+      });
+      if (!sent) {
+        return { ok: false as const, flash: 'Sending failed — check RESEND_API_KEY.' };
+      }
+      const now = new Date().toISOString();
+      await db
+        .update(inboundEmails)
+        .set({ answeredAt: now, handledAt: now })
+        .where(eq(inboundEmails.id, data.id));
+      await logAudit(db, {
+        action: 'reply_answered',
+        entityType: 'inbound_email',
+        entityId: data.id,
+        actor: context.adminEmail,
+        notes: text.slice(0, 500),
+      });
+      return { ok: true as const, flash: `Answer sent to ${row.fromEmail}.` };
+    }
+
+    if (data.intent === 'done') {
+      await db
+        .update(inboundEmails)
+        .set({ handledAt: new Date().toISOString() })
+        .where(eq(inboundEmails.id, data.id));
+      return { ok: true as const, flash: 'Marked done.' };
+    }
+
+    await db
+      .update(inboundEmails)
+      .set({ handledAt: null })
+      .where(eq(inboundEmails.id, data.id));
+    return { ok: true as const, flash: 'Reopened.' };
   });

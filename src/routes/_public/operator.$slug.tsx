@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { ClaimListing } from '../../components/ClaimListing';
 import { QuoteForm } from '../../components/QuoteForm';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
 import { formatCurrency, formatDate, formatPhone } from '../../lib/geo';
-import { breadcrumbJsonLd, operatorJsonLd, pageTitle } from '../../lib/seo';
+import { breadcrumbJsonLd, metaDescription, operatorJsonLd, pageTitle } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
-import { withUtm } from '../../lib/utm';
 import { getOperatorData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
 
@@ -22,17 +22,19 @@ export const Route = createFileRoute('/_public/operator/$slug')({
     material: typeof search.material === 'string' ? search.material : undefined,
   }),
   loader: async ({ params }) => {
-    const op = await getOperatorData({ data: { slug: params.slug } });
-    if (!op) throw notFound();
-    return op;
+    const data = await getOperatorData({ data: { slug: params.slug } });
+    if (!data) throw notFound();
+    return data;
   },
-  head: ({ loaderData: op }) => {
-    if (!op) return {};
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { op } = loaderData;
     const locationLabel = op.hqCity && op.hqState ? ` in ${op.hqCity}, ${op.hqState}` : '';
     const title = pageTitle([op.name, `Dumpster Rental${locationLabel}`]);
-    const description =
-      op.description?.slice(0, 155) ||
-      `${op.name} — verified dumpster rental${op.hqCity ? ` in ${op.hqCity}, ${op.hqState}` : ''}.`;
+    const description = metaDescription(
+      op.description?.trim() ||
+        `${op.name} — verified dumpster rental${op.hqCity ? ` in ${op.hqCity}, ${op.hqState}` : ''}.`,
+    );
     return {
       meta: [
         { title },
@@ -48,29 +50,30 @@ export const Route = createFileRoute('/_public/operator/$slug')({
 });
 
 function OperatorPage() {
-  const op = Route.useLoaderData();
+  const {
+    op,
+    hasPublishedPrice,
+    areaAverage,
+    sizes,
+    materials,
+    cities,
+    primaryCity,
+    otherOperators,
+    websiteUrl,
+  } = Route.useLoaderData();
   const search = Route.useSearch();
   const { siteUrl, turnstileSiteKey } = RootRoute.useLoaderData();
 
-  const priceLabel =
-    op.pricingMin != null && op.pricingMax != null
-      ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
-      : 'Request quote for pricing';
-
-  const sizes = op.sizes.map((s) => s.yards).sort((a, b) => a - b);
-  const materials = op.materials.map((m) => m.material);
-  const cities = [
-    ...new Set(
-      op.serviceAreas
-        .map((a) => (a.city ? `${a.city.name}, ${a.city.state}` : null))
-        .filter((v): v is string => Boolean(v)),
-    ),
-  ];
-  const websiteUrl = withUtm(op.website);
+  const priceLabel = hasPublishedPrice
+    ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
+    : 'Request quote for pricing';
 
   const jsonLdItems = [
     operatorJsonLd({
       name: op.name,
+      pricingMin: op.pricingMin,
+      pricingMax: op.pricingMax,
+      areaServed: cities.map((c) => c.label),
       description: op.description,
       phone: op.phone,
       website: op.website,
@@ -81,7 +84,18 @@ function OperatorPage() {
     }),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
-      { name: 'Search', url: `${siteUrl}/search` },
+      ...(primaryCity
+        ? [
+            {
+              name: primaryCity.stateName,
+              url: `${siteUrl}/dumpster-rental/${primaryCity.stateSlug}`,
+            },
+            {
+              name: primaryCity.name,
+              url: `${siteUrl}/dumpster-rental/${primaryCity.stateSlug}/${primaryCity.slug}`,
+            },
+          ]
+        : []),
       { name: op.name, url: `${siteUrl}/operator/${op.slug}` },
     ]),
   ];
@@ -105,10 +119,26 @@ function OperatorPage() {
             <Link to="/" className="text-charcoal-400 no-underline hover:text-brand-400">
               Home
             </Link>
-            <span className="mx-2 text-charcoal-600">/</span>
-            <Link to="/search" className="text-charcoal-400 no-underline hover:text-brand-400">
-              Search
-            </Link>
+            {primaryCity && (
+              <>
+                <span className="mx-2 text-charcoal-600">/</span>
+                <Link
+                  to="/dumpster-rental/$state"
+                  params={{ state: primaryCity.stateSlug }}
+                  className="text-charcoal-400 no-underline hover:text-brand-400"
+                >
+                  {primaryCity.stateName}
+                </Link>
+                <span className="mx-2 text-charcoal-600">/</span>
+                <Link
+                  to="/dumpster-rental/$state/$city"
+                  params={{ state: primaryCity.stateSlug, city: primaryCity.slug }}
+                  className="text-charcoal-400 no-underline hover:text-brand-400"
+                >
+                  {primaryCity.name}
+                </Link>
+              </>
+            )}
             <span className="mx-2 text-charcoal-600">/</span>
             <span className="text-brand-400">{op.name}</span>
           </nav>
@@ -136,8 +166,16 @@ function OperatorPage() {
             <div className="border-2 border-charcoal-600 bg-charcoal-800 p-4 text-right">
               <p className="font-mono text-2xl font-bold text-brand-400">{priceLabel}</p>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-charcoal-400">
-                Typical range · confirm all-in quote
+                {hasPublishedPrice
+                  ? 'Published price · confirm all-in quote'
+                  : 'Prices not published by company'}
               </p>
+              {!hasPublishedPrice && areaAverage && primaryCity && (
+                <p className="mt-2 font-mono text-[11px] text-charcoal-300">
+                  {primaryCity.name} area average: {formatCurrency(areaAverage.avgMin)}–
+                  {formatCurrency(areaAverage.avgMax)} ({areaAverage.companies} local)
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
@@ -312,8 +350,39 @@ function OperatorPage() {
               </h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {cities.map((c) => (
-                  <li key={c} className="chip bg-charcoal-100 px-3 py-1.5 text-charcoal-700">
-                    {c}
+                  <li key={`${c.stateSlug}-${c.slug}`}>
+                    <Link
+                      to="/dumpster-rental/$state/$city"
+                      params={{ state: c.stateSlug, city: c.slug }}
+                      className="chip bg-charcoal-100 px-3 py-1.5 text-charcoal-700 no-underline hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      {c.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {otherOperators.length > 0 && primaryCity && (
+            <section>
+              <p className="eyebrow text-brand-600">Compare local options</p>
+              <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
+                Other operators in {primaryCity.name}
+              </h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {otherOperators.map((other) => (
+                  <li key={other.slug} className="card p-4">
+                    <Link
+                      to="/operator/$slug"
+                      params={{ slug: other.slug }}
+                      className="font-bold text-ink no-underline hover:text-brand-600"
+                    >
+                      {other.name}
+                    </Link>
+                    <p className="mt-1 font-mono text-xs text-muted">
+                      {other.price ?? 'Request quote'}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -330,6 +399,11 @@ function OperatorPage() {
             defaultSize={search.size ?? ''}
             defaultMaterial={search.material ?? ''}
             turnstileSiteKey={turnstileSiteKey}
+          />
+          <ClaimListing
+            operatorId={op.id}
+            operatorName={op.name}
+            claimStatus={op.claimStatus ?? 'unclaimed'}
           />
           <div className="card p-5">
             <div

@@ -2,7 +2,9 @@ import { eq } from 'drizzle-orm';
 import type Stripe from 'stripe';
 import type { AppDb } from './db';
 import { priceForLead, siteUrl, unlockLeadPaid } from './leads';
+import { saveCardFromCheckout } from './auto-unlock';
 import { leads, type Lead, type Operator } from './schema';
+import { operatorNotifyEmail } from './autopilot-rules';
 import {
   checkoutIntegrationIdentifier,
   expireCheckoutSession,
@@ -32,10 +34,10 @@ export async function createLeadUnlockCheckout(
   opts: {
     lead: Lead;
     operator: Operator;
-    clerkOrgId: string;
+    orgId: string;
   },
 ): Promise<CheckoutCreateResult> {
-  const { lead, operator, clerkOrgId } = opts;
+  const { lead, operator, orgId } = opts;
   if (lead.status !== 'offered' || lead.operatorId !== operator.id) {
     return { ok: false, error: 'Lead is not available to purchase.' };
   }
@@ -67,7 +69,16 @@ export async function createLeadUnlockCheckout(
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: 'payment',
     customer: operator.stripeCustomerId || undefined,
-    customer_email: operator.stripeCustomerId ? undefined : operator.email || undefined,
+    customer_email: operator.stripeCustomerId ? undefined : operatorNotifyEmail(operator) || undefined,
+    // A Customer + saved card lets the operator switch on auto-buy afterwards.
+    customer_creation: operator.stripeCustomerId ? undefined : 'always',
+    payment_intent_data: { setup_future_usage: 'off_session' },
+    custom_text: {
+      submit: {
+        message:
+          'Your card is saved to your account so you can turn on auto-buy for future leads. Auto-buy stays off unless you enable it in the portal.',
+      },
+    },
     client_reference_id: lead.id,
     integration_identifier: checkoutIntegrationIdentifier(),
     line_items: [
@@ -88,7 +99,7 @@ export async function createLeadUnlockCheckout(
     metadata: {
       leadId: lead.id,
       operatorId: operator.id,
-      clerkOrgId,
+      orgId,
       priceCents: String(price),
     },
     success_url: `${base}/portal/leads?session_id={CHECKOUT_SESSION_ID}`,
@@ -103,7 +114,8 @@ export async function createLeadUnlockCheckout(
       session = await stripe.checkout.sessions.create({
         ...params,
         customer: undefined,
-        customer_email: operator.email || undefined,
+        customer_email: operatorNotifyEmail(operator) || undefined,
+        customer_creation: 'always',
       });
     } else {
       console.error('[stripe] checkout create failed', err);
@@ -158,6 +170,7 @@ export async function fulfillPaidCheckoutSession(
   });
 
   if (!result.ok) return result;
+  await saveCardFromCheckout(db, session, result.operator.id);
   return { ok: true };
 }
 

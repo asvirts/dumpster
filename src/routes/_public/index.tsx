@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouteContext } from '@tanstack/react-router';
 import { SearchForm } from '../../components/SearchForm';
 import { BRAND, DUMPSTER_SIZES, SIZE_GUIDE } from '../../lib/constants';
+import { faqs as HOME_FAQS } from '../../lib/home-faqs';
 import {
   faqJsonLd,
   organizationJsonLd,
@@ -10,36 +11,6 @@ import {
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getHomeData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
-
-const FAQS = [
-  {
-    question: 'How much does a dumpster rental cost?',
-    answer: `Most residential roll-off dumpster rentals run $325–$700 depending on container size, your city, included tonnage, and dump fees. Every operator on ${BRAND.name} lists a typical price range, and you should always confirm an all-in quote that includes delivery, rental days, tonnage, and overage before booking.`,
-  },
-  {
-    question: 'What size dumpster do I need?',
-    answer:
-      'A 10-yard dumpster fits small cleanouts and bathroom remodels, a 20-yard handles roof tear-offs and whole-home cleanouts, and 30–40 yard containers suit major renovations and new construction. Our size guide matches common projects to each container size.',
-  },
-  {
-    question: 'Do I need a permit for a dumpster?',
-    answer: `Usually only for street placement. Most cities require a right-of-way permit if the container sits on a public street, while driveway placement typically needs no permit. Each city page on ${BRAND.name} includes local permit notes so you know before you book.`,
-  },
-  {
-    question: 'What can I put in a rented dumpster?',
-    answer:
-      'Most construction debris, household junk, yard waste, roofing, and concrete are accepted — but tires, batteries, paint, and hazardous materials are almost always prohibited. Accepted materials are listed on every operator profile.',
-  },
-  {
-    question: 'How fast can I get a dumpster delivered?',
-    answer:
-      'Many verified operators offer same-day or next-day delivery when inventory allows. Use the same-day filter on search to see only operators who list that capability in your area.',
-  },
-  {
-    question: 'Why book through a verified local operator instead of a broker?',
-    answer: `Brokers take your order and sub it out — often with markup and murky accountability. ${BRAND.name} hides brokers by default and shows a last-verified date on every listing, so you book direct with the company that actually drops the container.`,
-  },
-];
 
 const HOME_TITLE = pageTitle('Dumpster Rentals Near You');
 const HOME_DESCRIPTION =
@@ -68,7 +39,7 @@ function HomePage() {
   const jsonLdItems = [
     organizationJsonLd(siteUrl),
     webSiteJsonLd(siteUrl),
-    faqJsonLd(FAQS),
+    faqJsonLd(HOME_FAQS),
   ];
 
   return (
@@ -291,7 +262,7 @@ function HomePage() {
             Dumpster rental questions, answered
           </h2>
           <div className="mt-8 divide-y-2 divide-charcoal-900 border-2 border-charcoal-900 bg-white shadow-[4px_4px_0_0_#121417]">
-            {FAQS.map((f) => (
+            {HOME_FAQS.map((f) => (
               <details key={f.question} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-bold text-ink transition hover:bg-brand-50 [&::-webkit-details-marker]:hidden">
                   {f.question}

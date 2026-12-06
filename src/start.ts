@@ -4,9 +4,33 @@ import {
   createStart,
 } from '@tanstack/react-start';
 import { isLocalAdminBypass, verifyAccessJwt } from './lib/access';
+import { canonicalRedirect } from './lib/canonical-url';
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === 'serverFn',
+});
+
+/**
+ * Canonical URL 301 redirect:
+ * - www.findadumpster.net / *.workers.dev -> https://findadumpster.net
+ * - strip trailing slashes, lowercase public slugs
+ * - skips /api/*, /auth/*, /_serverFn*, /robots.txt, /sitemap.xml
+ */
+const canonicalMiddleware = createMiddleware().server(async ({ request, next }) => {
+  const path = new URL(request.url).pathname;
+  if (
+    !path.startsWith('/api/') &&
+    !path.startsWith('/auth/') &&
+    !path.startsWith('/_serverFn') &&
+    path !== '/robots.txt' &&
+    path !== '/sitemap.xml'
+  ) {
+    const target = canonicalRedirect(request.url, request.method);
+    if (target) {
+      return Response.redirect(target, 301);
+    }
+  }
+  return next();
 });
 
 /**
@@ -33,5 +57,5 @@ const adminGuardMiddleware = createMiddleware().server(async ({ request, next })
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [csrfMiddleware, adminGuardMiddleware],
+  requestMiddleware: [canonicalMiddleware, csrfMiddleware, adminGuardMiddleware],
 }));

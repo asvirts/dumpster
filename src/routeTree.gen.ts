@@ -11,15 +11,27 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as PortalRouteImport } from './routes/portal'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicCompareRouteImport } from './routes/_public/compare'
 import { Route as PublicSearchRouteImport } from './routes/_public/search'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAutopilotRouteImport } from './routes/admin/autopilot'
 import { Route as AdminCitiesRouteImport } from './routes/admin/cities'
 import { Route as AdminClaimsRouteImport } from './routes/admin/claims'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
+import { Route as AdminRepliesRouteImport } from './routes/admin/replies'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
+import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
+import { Route as PortalIndexRouteImport } from './routes/portal/index'
+import { Route as PortalLeadsRouteImport } from './routes/portal/leads'
+import { Route as PortalListingRouteImport } from './routes/portal/listing'
+import { Route as PortalSelectOrgRouteImport } from './routes/portal/select-org'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides.index'
 import { Route as PublicGuidesSlugRouteImport } from './routes/_public/guides.$slug'
 import { Route as PublicOperatorSlugRouteImport } from './routes/_public/operator.$slug'
@@ -29,7 +41,10 @@ import { Route as AdminLeadsExportRouteImport } from './routes/admin/leads.expor
 import { Route as AdminOperatorsIndexRouteImport } from './routes/admin/operators.index'
 import { Route as AdminOperatorsIdRouteImport } from './routes/admin/operators.$id'
 import { Route as AdminOperatorsNewRouteImport } from './routes/admin/operators.new'
+import { Route as ApiResendInboundRouteImport } from './routes/api/resend/inbound'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
+import { Route as ApiWorkosWebhookRouteImport } from './routes/api/workos/webhook'
+import { Route as PublicDumpsterRentalStateIndexRouteImport } from './routes/_public/dumpster-rental.$state.index'
 import { Route as PublicDumpsterRentalStateCityRouteImport } from './routes/_public/dumpster-rental.$state.$city'
 
 const PublicRoute = PublicRouteImport.update({
@@ -39,6 +54,11 @@ const PublicRoute = PublicRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -71,6 +91,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAutopilotRoute = AdminAutopilotRouteImport.update({
+  id: '/autopilot',
+  path: '/autopilot',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCitiesRoute = AdminCitiesRouteImport.update({
   id: '/cities',
   path: '/cities',
@@ -85,6 +110,56 @@ const AdminImportRoute = AdminImportRouteImport.update({
   id: '/import',
   path: '/import',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminRepliesRoute = AdminRepliesRouteImport.update({
+  id: '/replies',
+  path: '/replies',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUnsubscribeRoute = ApiUnsubscribeRouteImport.update({
+  id: '/api/unsubscribe',
+  path: '/api/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLogoutRoute = AuthLogoutRouteImport.update({
+  id: '/auth/logout',
+  path: '/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalIndexRoute = PortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalLeadsRoute = PortalLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalListingRoute = PortalListingRouteImport.update({
+  id: '/listing',
+  path: '/listing',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalSelectOrgRoute = PortalSelectOrgRouteImport.update({
+  id: '/select-org',
+  path: '/select-org',
+  getParentRoute: () => PortalRoute,
 } as any)
 const PublicGuidesIndexRoute = PublicGuidesIndexRouteImport.update({
   id: '/guides/',
@@ -131,11 +206,27 @@ const AdminOperatorsNewRoute = AdminOperatorsNewRouteImport.update({
   path: '/operators/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiResendInboundRoute = ApiResendInboundRouteImport.update({
+  id: '/api/resend/inbound',
+  path: '/api/resend/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   id: '/api/stripe/webhook',
   path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkosWebhookRoute = ApiWorkosWebhookRouteImport.update({
+  id: '/api/workos/webhook',
+  path: '/api/workos/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicDumpsterRentalStateIndexRoute =
+  PublicDumpsterRentalStateIndexRouteImport.update({
+    id: '/dumpster-rental/$state/',
+    path: '/dumpster-rental/$state/',
+    getParentRoute: () => PublicRoute,
+  } as any)
 const PublicDumpsterRentalStateCityRoute =
   PublicDumpsterRentalStateCityRouteImport.update({
     id: '/dumpster-rental/$state/$city',
@@ -146,151 +237,247 @@ const PublicDumpsterRentalStateCityRoute =
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/portal': typeof PortalRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/compare': typeof PublicCompareRoute
   '/search': typeof PublicSearchRoute
+  '/admin/autopilot': typeof AdminAutopilotRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/replies': typeof AdminRepliesRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
+  '/portal/leads': typeof PortalLeadsRoute
+  '/portal/listing': typeof PortalListingRoute
+  '/portal/select-org': typeof PortalSelectOrgRoute
   '/admin/': typeof AdminIndexRoute
+  '/portal/': typeof PortalIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
   '/admin/leads/export': typeof AdminLeadsExportRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/resend/inbound': typeof ApiResendInboundRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/workos/webhook': typeof ApiWorkosWebhookRoute
   '/guides/': typeof PublicGuidesIndexRoute
   '/admin/leads/': typeof AdminLeadsIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/compare': typeof PublicCompareRoute
   '/search': typeof PublicSearchRoute
+  '/admin/autopilot': typeof AdminAutopilotRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/replies': typeof AdminRepliesRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
+  '/portal/leads': typeof PortalLeadsRoute
+  '/portal/listing': typeof PortalListingRoute
+  '/portal/select-org': typeof PortalSelectOrgRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/portal': typeof PortalIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
   '/admin/leads/export': typeof AdminLeadsExportRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/resend/inbound': typeof ApiResendInboundRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/workos/webhook': typeof ApiWorkosWebhookRoute
   '/guides': typeof PublicGuidesIndexRoute
   '/admin/leads': typeof AdminLeadsIndexRoute
   '/admin/operators': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/dumpster-rental/$state': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/portal': typeof PortalRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_public/compare': typeof PublicCompareRoute
   '/_public/search': typeof PublicSearchRoute
+  '/admin/autopilot': typeof AdminAutopilotRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/replies': typeof AdminRepliesRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
+  '/portal/leads': typeof PortalLeadsRoute
+  '/portal/listing': typeof PortalListingRoute
+  '/portal/select-org': typeof PortalSelectOrgRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/portal/': typeof PortalIndexRoute
   '/_public/guides/$slug': typeof PublicGuidesSlugRoute
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
   '/admin/leads/$id': typeof AdminLeadsIdRoute
   '/admin/leads/export': typeof AdminLeadsExportRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/resend/inbound': typeof ApiResendInboundRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/workos/webhook': typeof ApiWorkosWebhookRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
   '/admin/leads/': typeof AdminLeadsIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/_public/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/_public/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/portal'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/compare'
     | '/search'
+    | '/admin/autopilot'
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
+    | '/admin/replies'
+    | '/api/session'
+    | '/api/unsubscribe'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
+    | '/portal/leads'
+    | '/portal/listing'
+    | '/portal/select-org'
     | '/admin/'
+    | '/portal/'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/admin/leads/$id'
     | '/admin/leads/export'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/resend/inbound'
     | '/api/stripe/webhook'
+    | '/api/workos/webhook'
     | '/guides/'
     | '/admin/leads/'
     | '/admin/operators/'
     | '/dumpster-rental/$state/$city'
+    | '/dumpster-rental/$state/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/robots.txt'
     | '/sitemap.xml'
     | '/compare'
     | '/search'
+    | '/admin/autopilot'
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
+    | '/admin/replies'
+    | '/api/session'
+    | '/api/unsubscribe'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
+    | '/portal/leads'
+    | '/portal/listing'
+    | '/portal/select-org'
     | '/'
     | '/admin'
+    | '/portal'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/admin/leads/$id'
     | '/admin/leads/export'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/resend/inbound'
     | '/api/stripe/webhook'
+    | '/api/workos/webhook'
     | '/guides'
     | '/admin/leads'
     | '/admin/operators'
     | '/dumpster-rental/$state/$city'
+    | '/dumpster-rental/$state'
   id:
     | '__root__'
     | '/_public'
     | '/admin'
+    | '/portal'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_public/compare'
     | '/_public/search'
+    | '/admin/autopilot'
     | '/admin/cities'
     | '/admin/claims'
     | '/admin/import'
+    | '/admin/replies'
+    | '/api/session'
+    | '/api/unsubscribe'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
+    | '/portal/leads'
+    | '/portal/listing'
+    | '/portal/select-org'
     | '/_public/'
     | '/admin/'
+    | '/portal/'
     | '/_public/guides/$slug'
     | '/_public/operator/$slug'
     | '/admin/leads/$id'
     | '/admin/leads/export'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/resend/inbound'
     | '/api/stripe/webhook'
+    | '/api/workos/webhook'
     | '/_public/guides/'
     | '/admin/leads/'
     | '/admin/operators/'
     | '/_public/dumpster-rental/$state/$city'
+    | '/_public/dumpster-rental/$state/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  PortalRoute: typeof PortalRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiSessionRoute: typeof ApiSessionRoute
+  ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthLogoutRoute: typeof AuthLogoutRoute
+  ApiResendInboundRoute: typeof ApiResendInboundRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
+  ApiWorkosWebhookRoute: typeof ApiWorkosWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -307,6 +494,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -351,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/autopilot': {
+      id: '/admin/autopilot'
+      path: '/autopilot'
+      fullPath: '/admin/autopilot'
+      preLoaderRoute: typeof AdminAutopilotRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/cities': {
       id: '/admin/cities'
       path: '/cities'
@@ -371,6 +572,76 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/import'
       preLoaderRoute: typeof AdminImportRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/replies': {
+      id: '/admin/replies'
+      path: '/replies'
+      fullPath: '/admin/replies'
+      preLoaderRoute: typeof AdminRepliesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/unsubscribe': {
+      id: '/api/unsubscribe'
+      path: '/api/unsubscribe'
+      fullPath: '/api/unsubscribe'
+      preLoaderRoute: typeof ApiUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/logout': {
+      id: '/auth/logout'
+      path: '/auth/logout'
+      fullPath: '/auth/logout'
+      preLoaderRoute: typeof AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/': {
+      id: '/portal/'
+      path: '/'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof PortalIndexRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/leads': {
+      id: '/portal/leads'
+      path: '/leads'
+      fullPath: '/portal/leads'
+      preLoaderRoute: typeof PortalLeadsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/listing': {
+      id: '/portal/listing'
+      path: '/listing'
+      fullPath: '/portal/listing'
+      preLoaderRoute: typeof PortalListingRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/select-org': {
+      id: '/portal/select-org'
+      path: '/select-org'
+      fullPath: '/portal/select-org'
+      preLoaderRoute: typeof PortalSelectOrgRouteImport
+      parentRoute: typeof PortalRoute
     }
     '/_public/guides/': {
       id: '/_public/guides/'
@@ -435,12 +706,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOperatorsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/resend/inbound': {
+      id: '/api/resend/inbound'
+      path: '/api/resend/inbound'
+      fullPath: '/api/resend/inbound'
+      preLoaderRoute: typeof ApiResendInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/stripe/webhook': {
       id: '/api/stripe/webhook'
       path: '/api/stripe/webhook'
       fullPath: '/api/stripe/webhook'
       preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/workos/webhook': {
+      id: '/api/workos/webhook'
+      path: '/api/workos/webhook'
+      fullPath: '/api/workos/webhook'
+      preLoaderRoute: typeof ApiWorkosWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public/dumpster-rental/$state/': {
+      id: '/_public/dumpster-rental/$state/'
+      path: '/dumpster-rental/$state'
+      fullPath: '/dumpster-rental/$state/'
+      preLoaderRoute: typeof PublicDumpsterRentalStateIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
     '/_public/dumpster-rental/$state/$city': {
       id: '/_public/dumpster-rental/$state/$city'
@@ -460,6 +752,7 @@ interface PublicRouteChildren {
   PublicOperatorSlugRoute: typeof PublicOperatorSlugRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicDumpsterRentalStateCityRoute: typeof PublicDumpsterRentalStateCityRoute
+  PublicDumpsterRentalStateIndexRoute: typeof PublicDumpsterRentalStateIndexRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
@@ -470,15 +763,18 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicOperatorSlugRoute: PublicOperatorSlugRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicDumpsterRentalStateCityRoute: PublicDumpsterRentalStateCityRoute,
+  PublicDumpsterRentalStateIndexRoute: PublicDumpsterRentalStateIndexRoute,
 }
 
 const PublicRouteWithChildren =
   PublicRoute._addFileChildren(PublicRouteChildren)
 
 interface AdminRouteChildren {
+  AdminAutopilotRoute: typeof AdminAutopilotRoute
   AdminCitiesRoute: typeof AdminCitiesRoute
   AdminClaimsRoute: typeof AdminClaimsRoute
   AdminImportRoute: typeof AdminImportRoute
+  AdminRepliesRoute: typeof AdminRepliesRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminLeadsIdRoute: typeof AdminLeadsIdRoute
   AdminLeadsExportRoute: typeof AdminLeadsExportRoute
@@ -489,9 +785,11 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAutopilotRoute: AdminAutopilotRoute,
   AdminCitiesRoute: AdminCitiesRoute,
   AdminClaimsRoute: AdminClaimsRoute,
   AdminImportRoute: AdminImportRoute,
+  AdminRepliesRoute: AdminRepliesRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminLeadsIdRoute: AdminLeadsIdRoute,
   AdminLeadsExportRoute: AdminLeadsExportRoute,
@@ -503,12 +801,37 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface PortalRouteChildren {
+  PortalLeadsRoute: typeof PortalLeadsRoute
+  PortalListingRoute: typeof PortalListingRoute
+  PortalSelectOrgRoute: typeof PortalSelectOrgRoute
+  PortalIndexRoute: typeof PortalIndexRoute
+}
+
+const PortalRouteChildren: PortalRouteChildren = {
+  PortalLeadsRoute: PortalLeadsRoute,
+  PortalListingRoute: PortalListingRoute,
+  PortalSelectOrgRoute: PortalSelectOrgRoute,
+  PortalIndexRoute: PortalIndexRoute,
+}
+
+const PortalRouteWithChildren =
+  PortalRoute._addFileChildren(PortalRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  PortalRoute: PortalRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiSessionRoute: ApiSessionRoute,
+  ApiUnsubscribeRoute: ApiUnsubscribeRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthLogoutRoute: AuthLogoutRoute,
+  ApiResendInboundRoute: ApiResendInboundRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
+  ApiWorkosWebhookRoute: ApiWorkosWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

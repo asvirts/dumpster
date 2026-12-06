@@ -54,10 +54,11 @@ function AdminClaimsPage() {
                   </p>
                   <p className="mt-1 text-xs text-muted">
                     Requested {op.claimRequestedAt ? formatDate(op.claimRequestedAt) : '—'}
+                    {op.claimRequestedByEmail && <> · {op.claimRequestedByEmail}</>}
                     {op.claimRequestedByUserId && <> · user {op.claimRequestedByUserId}</>}
                   </p>
-                  {op.clerkOrgId && (
-                    <p className="mt-1 font-mono text-xs text-muted">org: {op.clerkOrgId}</p>
+                  {op.orgId && (
+                    <p className="mt-1 font-mono text-xs text-muted">org: {op.orgId}</p>
                   )}
                   {op.claimMessage && <p className="mt-2 text-sm">{op.claimMessage}</p>}
                 </div>

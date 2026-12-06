@@ -18,6 +18,8 @@ const publishedOperator = and(
   eq(operators.isBroker, false),
 );
 
+const listedOnCityPages = and(publishedOperator, eq(operators.verificationStatus, 'verified'));
+
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
@@ -30,17 +32,12 @@ export const Route = createFileRoute('/sitemap.xml')({
           changefreq: 'daily',
           priority: 1.0,
         };
-        const searchHub: SitemapEntry = {
-          loc: absoluteUrl(base, '/search'),
-          changefreq: 'daily',
-          priority: 0.8,
-        };
         const guidesHub: SitemapEntry = {
           loc: absoluteUrl(base, '/guides'),
           changefreq: 'weekly',
           priority: 0.8,
         };
-        entries.push(home, searchHub, guidesHub);
+        entries.push(home, guidesHub);
 
         const cityLastmods: Array<string | Date | null | undefined> = [];
         const operatorLastmods: Array<string | Date | null | undefined> = [];
@@ -58,9 +55,24 @@ export const Route = createFileRoute('/sitemap.xml')({
             .from(cities)
             .innerJoin(operatorServiceAreas, eq(operatorServiceAreas.cityId, cities.id))
             .innerJoin(operators, eq(operators.id, operatorServiceAreas.operatorId))
-            .where(publishedOperator)
+            .where(listedOnCityPages)
             .groupBy(cities.id, cities.slug, cities.stateSlug, cities.updatedAt)
             .orderBy(asc(cities.stateSlug), asc(cities.slug));
+
+          const stateLastmods = new Map<string, Array<string | null>>();
+          for (const c of cityRows) {
+            const list = stateLastmods.get(c.stateSlug) ?? [];
+            list.push(cityPageLastmod(c.updatedAt, [c.listingLastmod]));
+            stateLastmods.set(c.stateSlug, list);
+          }
+          for (const [stateSlug, lastmods] of stateLastmods) {
+            entries.push({
+              loc: absoluteUrl(base, `/dumpster-rental/${stateSlug}`),
+              lastmod: maxLastmod(...lastmods),
+              changefreq: 'weekly',
+              priority: 0.9,
+            });
+          }
 
           for (const c of cityRows) {
             const lastmod = cityPageLastmod(c.updatedAt, [c.listingLastmod]);
@@ -126,8 +138,6 @@ export const Route = createFileRoute('/sitemap.xml')({
         if (guidesMax) guidesHub.lastmod = guidesMax;
 
         const directoryMax = maxLastmod(...cityLastmods, ...operatorLastmods);
-        if (directoryMax) searchHub.lastmod = directoryMax;
-
         const homeMax = maxLastmod(directoryMax, guidesMax);
         if (homeMax) home.lastmod = homeMax;
 

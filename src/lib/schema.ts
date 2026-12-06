@@ -71,7 +71,7 @@ export const operators = sqliteTable(
     qualityScore: real('quality_score').default(50),
     isPublished: integer('is_published', { mode: 'boolean' }).notNull().default(false),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull().default(false),
-    clerkOrgId: text('clerk_org_id'),
+    orgId: text('org_id'),
     claimStatus: text('claim_status', {
       enum: ['unclaimed', 'pending', 'approved', 'rejected'],
     })
@@ -80,10 +80,22 @@ export const operators = sqliteTable(
     claimRequestedAt: text('claim_requested_at'),
     claimRequestedByUserId: text('claim_requested_by_user_id'),
     claimMessage: text('claim_message'),
+    /** Verified email of the claimant; becomes leadNotifyEmail on approval. */
+    claimRequestedByEmail: text('claim_requested_by_email'),
+    /** Where lead emails go; falls back to the public listing email (see operatorNotifyEmail). */
+    leadNotifyEmail: text('lead_notify_email'),
     stripeCustomerId: text('stripe_customer_id'),
     complimentaryLeadsRemaining: integer('complimentary_leads_remaining')
       .notNull()
       .default(1),
+    /** Operator asked to stop lead-offer emails (signed unsubscribe link). */
+    leadEmailsOptOut: integer('lead_emails_opt_out', { mode: 'boolean' }).notNull().default(false),
+    /** Auto-buy: charge the saved card off-session when a lead is offered. */
+    autoUnlockEnabled: integer('auto_unlock_enabled', { mode: 'boolean' }).notNull().default(false),
+    autoUnlockWeeklyCap: integer('auto_unlock_weekly_cap').notNull().default(10),
+    stripePaymentMethodId: text('stripe_payment_method_id'),
+    /** e.g. "Visa •••• 4242" for the portal. */
+    stripePaymentMethodLabel: text('stripe_payment_method_label'),
     createdAt: text('created_at')
       .notNull()
       .default(sql`(datetime('now'))`),
@@ -93,7 +105,7 @@ export const operators = sqliteTable(
   },
   (t) => [
     uniqueIndex('operators_slug_idx').on(t.slug),
-    uniqueIndex('operators_clerk_org_idx').on(t.clerkOrgId),
+    uniqueIndex('operators_org_idx').on(t.orgId),
     index('operators_status_idx').on(t.verificationStatus),
     index('operators_published_idx').on(t.isPublished),
     index('operators_broker_idx').on(t.isBroker),
@@ -201,6 +213,11 @@ export const leads = sqliteTable(
     duplicateOfLeadId: text('duplicate_of_lead_id'),
     /** Frozen PPL price at offer time. */
     priceCents: integer('price_cents'),
+    /** Off-session auto-buy charge. */
+    stripePaymentIntentId: text('stripe_payment_intent_id'),
+    reminderSentAt: text('reminder_sent_at'),
+    /** When autopilot widened an unbought lead to alternate operators. */
+    expandedAt: text('expanded_at'),
   },
   (t) => [
     index('leads_operator_idx').on(t.operatorId),
@@ -212,6 +229,7 @@ export const leads = sqliteTable(
     index('leads_created_idx').on(t.createdAt),
     index('leads_ip_hash_idx').on(t.seekerIpHash),
     index('leads_city_idx').on(t.sourceCityId),
+    index('leads_offered_at_idx').on(t.offeredAt),
   ],
 );
 
@@ -240,6 +258,35 @@ export const adminAudit = sqliteTable('admin_audit', {
     .notNull()
     .default(sql`(datetime('now'))`),
 });
+
+/** Replies to lead emails, received through Resend Inbound. */
+export const inboundEmails = sqliteTable(
+  'inbound_emails',
+  {
+    id: text('id').primaryKey(),
+    resendEmailId: text('resend_email_id').notNull(),
+    fromEmail: text('from_email').notNull(),
+    fromHeader: text('from_header'),
+    subject: text('subject'),
+    /** RFC 5322 Message-ID, for threading our answer. */
+    messageId: text('message_id'),
+    /** New text only (quoted thread stripped). */
+    replyText: text('reply_text'),
+    fullText: text('full_text'),
+    operatorId: text('operator_id').references(() => operators.id, { onDelete: 'set null' }),
+    /** 'unsubscribed' | 'auto_reply' when handled without a human. */
+    autoAction: text('auto_action'),
+    handledAt: text('handled_at'),
+    answeredAt: text('answered_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .default(sql`(datetime('now'))`),
+  },
+  (t) => [
+    uniqueIndex('inbound_emails_resend_id_idx').on(t.resendEmailId),
+    index('inbound_emails_created_idx').on(t.createdAt),
+  ],
+);
 
 export const citiesRelations = relations(cities, ({ many }) => ({
   serviceAreas: many(operatorServiceAreas),

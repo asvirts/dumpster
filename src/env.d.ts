@@ -1,8 +1,16 @@
 declare global {
   namespace Cloudflare {
     interface Env {
+      /** WorkOS AuthKit (operator sign-in) */
+      WORKOS_API_KEY?: string;
+      /** 32+ chars; encrypts the session cookie */
+      WORKOS_COOKIE_PASSWORD?: string;
+      /** Signing secret of the WorkOS webhook endpoint (organization.deleted). */
+      WORKOS_WEBHOOK_SECRET?: string;
       RESEND_API_KEY?: string;
       ADMIN_NOTIFY_EMAIL?: string;
+      /** "1" = email the admin about every lead (default off; daily digest instead) */
+      ADMIN_LEAD_ALERTS?: string;
       /** Local DEV only (with import.meta.env.DEV): skip Access checks */
       ADMIN_BYPASS?: string;
       /** Cloudflare Access team domain, e.g. myteam.cloudflareaccess.com */
@@ -11,8 +19,16 @@ declare global {
       CF_ACCESS_AUD?: string;
       STRIPE_SECRET_KEY?: string;
       STRIPE_WEBHOOK_SECRET?: string;
-      /** Pay-per-lead price in cents (default 2500) */
+      /** Shared (match) pay-per-lead price in cents (default 2500) */
       LEAD_PRICE_CENTS?: string;
+      /** Exclusive (direct quote) price in cents (default 4000) */
+      LEAD_PRICE_EXCLUSIVE_CENTS?: string;
+      /** HMAC key for unsubscribe links (falls back to STRIPE_WEBHOOK_SECRET) */
+      LINK_SIGNING_SECRET?: string;
+      /** Signing secret of the Resend `email.received` webhook (whsec_…). */
+      RESEND_WEBHOOK_SECRET?: string;
+      /** Full-access Resend key, used only to read received replies. */
+      RESEND_RECEIVING_API_KEY?: string;
       LEAD_IP_SALT?: string;
       PUBLIC_TURNSTILE_SITE_KEY?: string;
       TURNSTILE_SECRET?: string;

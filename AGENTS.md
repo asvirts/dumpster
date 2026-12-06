@@ -30,7 +30,10 @@ Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** und
 - Cloudflare D1 + Drizzle ORM
 - Tailwind CSS v4
 - MapLibre + OpenFreeMap tiles
-- Stripe Checkout + webhook for paid lead unlocks
+- WorkOS AuthKit (`@workos-inc/node`) for operator portal sign-in
+- Stripe Checkout + webhook + auto-buy for paid lead unlocks
+- Resend + Resend Inbound for transactional emails & reply handling
+- Cloudflare Cron Triggers (`0 14 * * *`, `*/15 * * * *`) in `src/worker-entry.ts`
 
 ## Documentation
 

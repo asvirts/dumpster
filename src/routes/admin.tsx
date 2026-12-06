@@ -6,6 +6,8 @@ const NAV = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/operators', label: 'Operators' },
   { href: '/admin/leads', label: 'Leads' },
+  { href: '/admin/autopilot', label: 'Autopilot' },
+  { href: '/admin/replies', label: 'Replies' },
   { href: '/admin/claims', label: 'Claims' },
   { href: '/admin/import', label: 'Import' },
   { href: '/admin/cities', label: 'Cities' },
@@ -37,8 +39,12 @@ function AdminLayout() {
             ? 'Lead details'
             : pathname.startsWith('/admin/leads')
               ? 'Leads'
-              : pathname.startsWith('/admin/claims')
-                ? 'Claims'
+              : pathname.startsWith('/admin/autopilot')
+                ? 'Autopilot'
+                : pathname.startsWith('/admin/replies')
+                  ? 'Replies'
+                  : pathname.startsWith('/admin/claims')
+                    ? 'Claims'
                 : pathname.startsWith('/admin/import')
                   ? 'CSV import'
                   : pathname.startsWith('/admin/cities')

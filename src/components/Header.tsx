@@ -5,6 +5,7 @@ import { BRAND } from '../lib/constants';
 const links = [
   { href: '/search', label: 'Search' },
   { href: '/guides', label: 'Guides' },
+  { href: '/portal', label: 'Portal' },
 ] as const;
 
 export function Header() {
