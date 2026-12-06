@@ -1,6 +1,6 @@
-# Local secrets for Astro / Wrangler (do not commit real keys)
+# Local secrets for Vite / Wrangler (do not commit real keys)
 
-# Local only: ADMIN_BYPASS works only with `astro dev` (import.meta.env.DEV)
+# Local only: ADMIN_BYPASS works only with `bun run dev` (import.meta.env.DEV)
 ADMIN_BYPASS=1
 ADMIN_NOTIFY_EMAIL=you@example.com
 RESEND_API_KEY=
@@ -9,8 +9,10 @@ RESEND_API_KEY=
 # CF_ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
 # CF_ACCESS_AUD=<Access application AUD tag>
 
-# Clerk (optional in keyless/dev; required for production portal)
-PUBLIC_CLERK_PUBLISHABLE_KEY=
+# Clerk (optional in dev; required for production portal)
+VITE_CLERK_PUBLISHABLE_KEY=
+# Legacy fallback also supported on server:
+# PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 
 # Stripe (required to unlock paid leads)

@@ -153,7 +153,10 @@ export function looksLikePlaceholderContact(data: {
   return null;
 }
 
-function assertPublishable(data: OperatorFormData, willPublish: boolean) {
+function assertPublishable(
+  data: Parameters<typeof looksLikePlaceholderContact>[0],
+  willPublish: boolean,
+) {
   if (!willPublish) return;
   const issue = looksLikePlaceholderContact(data);
   if (issue) throw new Error(`Cannot publish: ${issue}`);

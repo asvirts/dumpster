@@ -1,0 +1,332 @@
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { MapView } from '../../components/MapView';
+import { OperatorCard } from '../../components/OperatorCard';
+import { QuoteForm } from '../../components/QuoteForm';
+import { SearchForm } from '../../components/SearchForm';
+import {
+  breadcrumbJsonLd,
+  cityPageDescription,
+  cityPageTitle,
+  faqJsonLd,
+  itemListJsonLd,
+} from '../../lib/seo';
+import { safeJsonLdStringify } from '../../lib/urls';
+import { getCityData } from '../../server/public';
+import { Route as RootRoute } from '../__root';
+
+export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
+  loader: async ({ params }) => {
+    const data = await getCityData({
+      data: { state: params.state, city: params.city },
+    });
+    if (!data) throw notFound();
+    return data;
+  },
+  headers: () => ({
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { city } = loaderData;
+    const title = cityPageTitle(city.name, city.state);
+    const description = cityPageDescription({
+      cityName: city.name,
+      state: city.state,
+      pricingNotes: city.typicalPricingNotes,
+    });
+    return {
+      meta: [
+        { title },
+        { name: 'description', content: description },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: description },
+        { name: 'twitter:title', content: title },
+        { name: 'twitter:description', content: description },
+      ],
+    };
+  },
+  component: CityPage,
+});
+
+function CityPage() {
+  const { city, operators: ops } = Route.useLoaderData();
+  const { siteUrl, turnstileSiteKey } = RootRoute.useLoaderData();
+
+  const markers = ops
+    .filter((o) => o.hqLat != null && o.hqLng != null)
+    .map((o) => ({
+      id: o.id,
+      name: o.name,
+      slug: o.slug,
+      lat: o.hqLat as number,
+      lng: o.hqLng as number,
+    }));
+
+  const faqs = [
+    {
+      question: `How much does dumpster rental cost in ${city.name}?`,
+      answer:
+        city.typicalPricingNotes ||
+        `Pricing in ${city.name} varies by size, weight, dump fees, and rental length. Compare ranges on local operator profiles and always confirm an all-in quote before booking.`,
+    },
+    {
+      question: `Do I need a permit for a dumpster in ${city.name}?`,
+      answer:
+        city.localPermitSummary ||
+        `Street placement in ${city.name} often requires a municipal right-of-way permit. Private driveway placement is usually simpler — confirm with the city and your operator.`,
+    },
+    {
+      question: 'What dumpster size should I rent?',
+      answer:
+        'Most residential cleanouts and remodels use 10–20 yard roll-offs. Roofing, heavy debris, and large construction jobs may need 20–40 yards or dedicated concrete/dirt boxes. See our size guide for project-based recommendations.',
+    },
+    {
+      question: `What should I know before delivery in ${city.name}?`,
+      answer:
+        city.specialRules ||
+        `Share driveway width, overhead clearance, and placement preference with the operator. Ask about plywood protection, weight limits, and prohibited materials before the drop.`,
+    },
+  ];
+
+  const jsonLdItems = [
+    itemListJsonLd(
+      ops.map((o) => ({
+        name: o.name,
+        url: `${siteUrl}/operator/${o.slug}`,
+      })),
+      `Dumpster rentals in ${city.name}, ${city.state}`,
+    ),
+    breadcrumbJsonLd([
+      { name: 'Home', url: siteUrl },
+      { name: city.state, url: `${siteUrl}/search?q=${encodeURIComponent(city.state)}` },
+      {
+        name: city.name,
+        url: `${siteUrl}/dumpster-rental/${city.stateSlug}/${city.slug}`,
+      },
+    ]),
+    faqJsonLd(faqs),
+  ];
+
+  return (
+    <>
+      {jsonLdItems.map((item, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(item) }}
+        />
+      ))}
+
+      <div className="border-b-2 border-charcoal-900 bg-charcoal-900 py-12 text-white">
+        <div className="container-page">
+          <nav
+            aria-label="Breadcrumb"
+            className="font-mono text-xs uppercase tracking-widest text-charcoal-400"
+          >
+            <Link to="/" className="text-charcoal-400 no-underline hover:text-brand-400">
+              Home
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <Link
+              to="/search"
+              search={{ q: city.state }}
+              className="text-charcoal-400 no-underline hover:text-brand-400"
+            >
+              {city.state}
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <span className="text-brand-400">{city.name}</span>
+          </nav>
+          <p className="eyebrow mt-6 text-brand-400">
+            {city.name}, {city.state}
+          </p>
+          <h1 className="mt-3 font-display text-3xl uppercase leading-tight tracking-tight sm:text-5xl">
+            Dumpster rental in <span className="text-brand-500">{city.name}</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
+            Verified local operators with transparent pricing ranges, driveway notes, and
+            city-specific permit guidance.
+          </p>
+          <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
+            <SearchForm key={city.id} initialQ={`${city.name}, ${city.state}`} />
+          </div>
+          <p className="mt-4">
+            <a href="#quote" className="btn-primary">
+              Get free quotes in {city.name}
+            </a>
+          </p>
+          <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
+            {ops.length === 0
+              ? 'Building the local lineup · request a quote via search or guides'
+              : `${ops.length} verified operator${ops.length === 1 ? '' : 's'} listed · brokers excluded`}
+          </p>
+        </div>
+      </div>
+
+      <div className="container-page grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-10">
+          <section className="grid gap-5 sm:grid-cols-2">
+            <div className="card p-6">
+              <p className="eyebrow text-brand-600">Spec 01</p>
+              <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink">
+                Local pricing snapshot
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
+                {city.typicalPricingNotes ||
+                  'Pricing varies by size, weight, and dump fees. Compare ranges on operator profiles and always confirm an all-in quote.'}
+              </p>
+            </div>
+            <div className="card p-6">
+              <p className="eyebrow text-brand-600">Spec 02</p>
+              <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink">
+                Permit notes
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
+                {city.localPermitSummary ||
+                  'Street placement often requires a municipal right-of-way permit. Private driveway placement is usually simpler — confirm with your city and the operator.'}
+              </p>
+            </div>
+          </section>
+
+          {city.specialRules && (
+            <section className="border-2 border-charcoal-900 bg-hazard shadow-[4px_4px_0_0_#121417]">
+              <div className="hazard-bar" aria-hidden="true" />
+              <div className="p-6">
+                <h2 className="font-display text-xl uppercase tracking-tight text-charcoal-900">
+                  Local tips
+                </h2>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-charcoal-900">
+                  {city.specialRules}
+                </p>
+              </div>
+            </section>
+          )}
+
+          <section id="quote">
+            <QuoteForm
+              mode="match"
+              sourceCityId={city.id}
+              defaultZip={`${city.name}, ${city.state}`}
+              turnstileSiteKey={turnstileSiteKey}
+            />
+          </section>
+
+          <section>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow text-brand-600">The lineup</p>
+                <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+                  Top operators in {city.name}
+                </h2>
+              </div>
+              <Link
+                to="/search"
+                search={{ q: `${city.name}, ${city.state}` }}
+                className="font-mono text-xs font-semibold uppercase tracking-widest"
+              >
+                Full search with filters →
+              </Link>
+            </div>
+            <div className="mt-6 space-y-4">
+              {ops.length === 0 ? (
+                <div className="card border-2 border-dashed border-charcoal-300 p-8 text-center">
+                  <p className="font-display text-xl uppercase tracking-tight text-ink">
+                    Operators coming soon in {city.name}
+                  </p>
+                  <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+                    We’re verifying local haulers for this metro. Meanwhile, use the guides for
+                    sizes, permits, and cost factors — or search nearby cities.
+                  </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link
+                      to="/guides/$slug"
+                      params={{ slug: 'dumpster-size-guide' }}
+                      className="btn-secondary text-sm"
+                    >
+                      Size guide
+                    </Link>
+                    <Link
+                      to="/guides/$slug"
+                      params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
+                      className="btn-secondary text-sm"
+                    >
+                      Cost guide
+                    </Link>
+                    <Link to="/search" className="btn-primary text-sm">
+                      Search operators
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                ops.map((op) => <OperatorCard key={op.id} operator={op} />)
+              )}
+            </div>
+          </section>
+
+          <section className="card p-6">
+            <p className="eyebrow text-brand-600">FAQ</p>
+            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+              {city.name} dumpster rental FAQ
+            </h2>
+            <dl className="mt-5 space-y-5">
+              {faqs.map((f) => (
+                <div key={f.question}>
+                  <dt className="font-semibold text-ink">{f.question}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-charcoal-700">{f.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="card p-6">
+            <p className="eyebrow text-brand-600">Read next</p>
+            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+              Related guides
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm font-medium">
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'dumpster-size-guide' }}>
+                  Dumpster size guide
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
+                  How much do dumpster rentals cost
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'what-can-go-in-a-dumpster' }}>
+                  What can go in a dumpster
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'dumpster-permits-overview' }}>
+                  Permit overview
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'dumpster-rental-cost-factors' }}>
+                  Cost factors
+                </Link>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <aside className="space-y-4">
+          <MapView
+            markers={markers}
+            centerLat={city.lat}
+            centerLng={city.lng}
+            zoom={10}
+            heightClass="h-80"
+          />
+          <div className="card p-4 text-sm text-muted">
+            Map pins use operator HQ coordinates for illustration. Confirm delivery service area
+            with the operator.
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

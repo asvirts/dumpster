@@ -4,19 +4,19 @@ Verified, hyper-local dumpster rental directory (MVP). Quality and verification 
 
 **Site:** [https://findadumpster.net](https://findadumpster.net)
 
-**Stack:** Astro 7 · Cloudflare Workers · D1 · Drizzle · Tailwind · MapLibre
+**Stack:** TanStack Start · Cloudflare Workers (`@cloudflare/vite-plugin`) · D1 · Drizzle · Tailwind · MapLibre
 
 ## Quick start
 
 ```sh
 bun install
 bun run db:setup:local   # migrate + seed (cities + seeded operators) into local D1
-bun run dev              # http://localhost:4321
+bun run dev              # http://localhost:3000
 ```
 
-Admin (local): [http://localhost:4321/admin](http://localhost:4321/admin)  
-Operator portal: [http://localhost:4321/portal](http://localhost:4321/portal)  
-Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `astro dev`. Production admin requires Cloudflare Access JWT secrets (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`). Copy `.dev.vars.example` → `.dev.vars` and fill Clerk/Stripe/Resend secrets as needed.
+Admin (local): [http://localhost:3000/admin](http://localhost:3000/admin)  
+Operator portal: [http://localhost:3000/portal](http://localhost:3000/portal)  
+Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `bun run dev`. Production admin requires Cloudflare Access JWT secrets (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`). Copy `.dev.vars.example` → `.dev.vars` and fill Clerk/Stripe/Resend secrets as needed.
 
 ## Scripts
 
@@ -39,7 +39,7 @@ Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `astro de
 4. Optionally seed: `bun run db:seed:remote` (cities + seeded operators — verify all contact info before production marketing)
 5. Set secrets:
    - Email: `bunx wrangler secret put RESEND_API_KEY` and optional `ADMIN_NOTIFY_EMAIL`. From-address defaults to `leads@findadumpster.net` (`LEAD_FROM_EMAIL`) — verify that domain on Resend (or later Cloudflare Email Sending).
-   - Clerk: `PUBLIC_CLERK_PUBLISHABLE_KEY` (var) + `bunx wrangler secret put CLERK_SECRET_KEY`
+   - Clerk: `VITE_CLERK_PUBLISHABLE_KEY` (var) + `bunx wrangler secret put CLERK_SECRET_KEY`
    - Stripe: `bunx wrangler secret put STRIPE_SECRET_KEY` and `bunx wrangler secret put STRIPE_WEBHOOK_SECRET`
    - Access: `bunx wrangler secret put CF_ACCESS_TEAM_DOMAIN` (e.g. `myteam.cloudflareaccess.com`) and `bunx wrangler secret put CF_ACCESS_AUD` (Access app AUD)
    - Optional: `LEAD_PRICE_CENTS` (default `2500`)
@@ -48,7 +48,7 @@ Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `astro de
 8. **Clerk:** enable Organizations; point production instance at your domain
 9. **Stripe webhook:** endpoint `https://findadumpster.net/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`. Paid unlock also fulfills when the operator returns to `/portal/leads?session_id=…`.
 
-Update `PUBLIC_SITE_URL` / `site` in `astro.config.mjs` for your domain.
+Update `PUBLIC_SITE_URL` in `wrangler.jsonc` for your domain.
 
 ## Product surface
 

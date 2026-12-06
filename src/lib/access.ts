@@ -152,8 +152,22 @@ async function verifyWithKey(
   return { ok: true, email };
 }
 
-/** Local-only admin bypass: requires both Astro DEV and ADMIN_BYPASS=1. */
+/** Local-only admin bypass: requires both Vite DEV and ADMIN_BYPASS=1. */
 export function isLocalAdminBypass(): boolean {
   const bypass = (env as { ADMIN_BYPASS?: string }).ADMIN_BYPASS === '1';
   return Boolean(import.meta.env.DEV && bypass);
+}
+
+export async function verifyAdminOrThrow(request: Request): Promise<string> {
+  if (isLocalAdminBypass()) {
+    return 'local-dev';
+  }
+  const verified = await verifyAccessJwt(request);
+  if (!verified.ok) {
+    throw new Response(
+      `Admin access denied: ${verified.error}\n\nLocal development: set ADMIN_BYPASS=1 in .dev.vars and run \`bun run dev\`.`,
+      { status: 401, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+    );
+  }
+  return verified.email;
 }

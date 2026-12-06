@@ -1,7 +1,8 @@
 # build output
 dist/
-# generated types
-.astro/
+.output/
+# generated router / framework state
+.tanstack/
 
 # dependencies
 node_modules/

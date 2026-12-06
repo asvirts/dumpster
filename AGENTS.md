@@ -1,12 +1,10 @@
 ## Development
 
-When starting the dev server, use background mode:
+Start the local dev server (Vite + `@cloudflare/vite-plugin` workerd + local D1):
 
 ```
-astro dev --background
+bun run dev
 ```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
 First-time local data:
 
@@ -14,25 +12,29 @@ First-time local data:
 bun run db:setup:local
 ```
 
-Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `astro dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
+Typecheck, test, and build:
+
+```
+bun run types
+bun run check
+bun test
+bun run build
+```
+
+Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `bun run dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
 
 ## Stack
 
-- Astro 7 + `@astrojs/cloudflare` (Workers, not Pages)
+- TanStack Start (`@tanstack/react-start` + `@tanstack/react-router`) + `@cloudflare/vite-plugin` (Cloudflare Workers)
+- React 19 + Vite 8
 - Cloudflare D1 + Drizzle ORM
 - Tailwind CSS v4
 - MapLibre + OpenFreeMap tiles
+- Clerk (`@clerk/tanstack-react-start`) for Operator Portal
+- Stripe Checkout + webhook for paid lead unlocks
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
-- [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)
+- [TanStack Start](https://tanstack.com/start/latest)
+- [Cloudflare Workers TanStack Start Guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/)
+- [Cloudflare Vite Plugin](https://developers.cloudflare.com/workers/vite-plugin/)

@@ -1,0 +1,134 @@
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { getGuideBySlug } from '../../lib/guides';
+import { articleJsonLd, breadcrumbJsonLd, pageTitle } from '../../lib/seo';
+import { safeJsonLdStringify } from '../../lib/urls';
+import { Route as RootRoute } from '../__root';
+
+export const Route = createFileRoute('/_public/guides/$slug')({
+  loader: ({ params }) => {
+    const guide = getGuideBySlug(params.slug);
+    if (!guide) throw notFound();
+    return { guide };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { guide } = loaderData;
+    const title = pageTitle(guide.title);
+    return {
+      meta: [
+        { title },
+        { name: 'description', content: guide.description },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: guide.description },
+        ...(guide.image
+          ? [
+              { property: 'og:image', content: guide.image },
+              { name: 'twitter:image', content: guide.image },
+            ]
+          : []),
+        { name: 'twitter:title', content: title },
+        { name: 'twitter:description', content: guide.description },
+      ],
+    };
+  },
+  component: GuideDetailPage,
+});
+
+function GuideDetailPage() {
+  const { guide } = Route.useLoaderData();
+  const { siteUrl } = RootRoute.useLoaderData();
+
+  const guideUrl = `${siteUrl}/guides/${guide.slug}`;
+  const ogImage = guide.image ? new URL(guide.image, siteUrl).toString() : undefined;
+
+  const jsonLdItems = [
+    articleJsonLd({
+      title: guide.title,
+      description: guide.description,
+      url: guideUrl,
+      siteUrl,
+      image: ogImage,
+    }),
+    breadcrumbJsonLd([
+      { name: 'Home', url: siteUrl },
+      { name: 'Guides', url: `${siteUrl}/guides` },
+      { name: guide.title, url: guideUrl },
+    ]),
+  ];
+
+  return (
+    <>
+      {jsonLdItems.map((item, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(item) }}
+        />
+      ))}
+
+      <article className="container-page py-12">
+        <nav aria-label="Breadcrumb" className="font-mono text-xs uppercase tracking-widest text-muted">
+          <Link to="/" className="text-muted no-underline hover:text-brand-600">
+            Home
+          </Link>
+          <span className="mx-2 text-charcoal-300">/</span>
+          <Link to="/guides" className="text-muted no-underline hover:text-brand-600">
+            Guides
+          </Link>
+          <span className="mx-2 text-charcoal-300">/</span>
+          <span className="text-brand-600">{guide.title}</span>
+        </nav>
+        <p className="eyebrow mt-8 text-brand-600">{guide.category}</p>
+        <h1 className="mt-3 max-w-3xl font-display text-3xl uppercase leading-tight tracking-tight text-ink sm:text-5xl">
+          {guide.title}
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted">{guide.description}</p>
+        {guide.image && (
+          <figure className="mt-8 max-w-3xl overflow-hidden border-2 border-charcoal-900 bg-charcoal-900">
+            <img
+              src={guide.image}
+              alt={guide.imageAlt ?? guide.title}
+              width={1064}
+              height={1600}
+              className="h-auto max-h-[22rem] w-full object-cover object-center sm:max-h-[28rem]"
+              loading="eager"
+              decoding="async"
+            />
+            {guide.imageCredit && (
+              <figcaption className="border-t-2 border-charcoal-700 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-charcoal-300">
+                {guide.imageCreditUrl ? (
+                  <a
+                    href={guide.imageCreditUrl}
+                    className="text-charcoal-200 no-underline hover:text-brand-400"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {guide.imageCredit}
+                  </a>
+                ) : (
+                  guide.imageCredit
+                )}
+              </figcaption>
+            )}
+          </figure>
+        )}
+        <div className="hazard-bar mt-8 max-w-3xl" aria-hidden="true" />
+        <div
+          className="prose-guide mt-10"
+          dangerouslySetInnerHTML={{ __html: guide.html }}
+        />
+        <div className="mt-12 max-w-3xl border-2 border-charcoal-900 bg-charcoal-900 p-6 text-white shadow-[4px_4px_0_0_#ff4d00]">
+          <p className="font-display text-xl uppercase tracking-tight">
+            Ready to find a local operator?
+          </p>
+          <p className="mt-2 text-sm text-charcoal-200">
+            Search verified dumpster rentals by city or ZIP — transparent ranges, no broker noise.
+          </p>
+          <Link to="/search" className="btn-primary mt-5 inline-flex">
+            Search operators
+          </Link>
+        </div>
+      </article>
+    </>
+  );
+}
