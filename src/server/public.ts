@@ -1,18 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
-import { and, eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
-import { logAudit } from '../lib/admin';
-import { loadSession, workos } from '../lib/auth';
-import { processNewLead } from '../lib/autopilot';
-import { claimProofEmail } from '../lib/autopilot-rules';
-import { tanstackCookieJar } from '../lib/cookies';
 import { getDb } from '../lib/db';
-import { sendClaimDecision } from '../lib/email';
 import { formatCurrency } from '../lib/geo';
-import { quoteInputSchema } from '../lib/lead-fields';
-import { clientIpFromRequest, createHeldLead, siteUrl } from '../lib/leads';
 import {
   events,
   operatorMaterials,
@@ -28,8 +19,6 @@ import {
   searchOperators,
 } from '../lib/search';
 import { stateName } from '../lib/states';
-import { verifyTurnstile } from '../lib/turnstile';
-import { withUtm } from '../lib/utm';
 
 export const getHomeData = createServerFn({ method: 'GET' }).handler(async () => {
   const db = getDb();
@@ -201,7 +190,6 @@ export const getOperatorData = createServerFn({ method: 'GET' })
           }
         : null,
       otherOperators,
-      websiteUrl: withUtm(op.website),
     };
   });
 
@@ -250,172 +238,4 @@ export const getCompareData = createServerFn({ method: 'GET' })
         materials: matsByOp.get(op.id) ?? [],
       })),
     };
-  });
-
-export const submitQuote = createServerFn({ method: 'POST' })
-  .validator(quoteInputSchema)
-  .handler(async ({ data: input }) => {
-    if (input.companyWebsite && input.companyWebsite.trim() !== '') {
-      return { ok: true as const, leadId: 'ignored' };
-    }
-
-    const request = getRequest();
-    const ip = clientIpFromRequest(request);
-    const turnstile = await verifyTurnstile({
-      token: input['cf-turnstile-response'],
-      ip,
-    });
-    if (!turnstile.ok) {
-      return { ok: false as const, error: turnstile.error };
-    }
-
-    const db = getDb();
-    const mode = input.mode === 'match' ? 'match' : 'direct';
-    const result = await createHeldLead(db, {
-      mode,
-      operatorId: input.operatorId,
-      seekerName: input.seekerName,
-      seekerEmail: input.seekerEmail,
-      seekerPhone: input.seekerPhone,
-      projectSize: input.projectSize,
-      material: input.material,
-      addressOrZip: input.addressOrZip,
-      timeline: input.timeline,
-      notes: input.notes,
-      preferredContact: input.preferredContact,
-      budgetRange: input.budgetRange,
-      howFound: input.howFound,
-      sourcePath: input.sourcePath,
-      sourceCityId: input.sourceCityId,
-      utmSource: input.utmSource,
-      utmMedium: input.utmMedium,
-      utmCampaign: input.utmCampaign,
-      utmContent: input.utmContent,
-      utmTerm: input.utmTerm,
-      referrer: input.referrer,
-      ip,
-    });
-
-    if (!result.ok) {
-      return { ok: false as const, error: result.error };
-    }
-
-    if (!result.duplicate) {
-      try {
-        await processNewLead(db, result.leadId);
-      } catch (err) {
-        console.error('[autopilot] processNewLead failed', result.leadId, err);
-      }
-    }
-
-    return { ok: true as const, leadId: result.leadId };
-  });
-
-export const claimListing = createServerFn({ method: 'POST' })
-  .validator(
-    z.object({
-      operatorId: z.string().min(1),
-      message: z.string().max(1000).optional(),
-    }),
-  )
-  .handler(async ({ data: input }) => {
-    const request = getRequest();
-    const auth = await loadSession(tanstackCookieJar(), new URL(request.url));
-    const userId = auth?.userId;
-    const orgId = auth?.orgId;
-    if (!auth || !userId) {
-      return { ok: false as const, error: 'Sign in to claim a listing.', reason: 'signin' as const };
-    }
-    if (!orgId) {
-      return {
-        ok: false as const,
-        error: 'Create or select your company before claiming.',
-        reason: 'org' as const,
-      };
-    }
-
-    const db = getDb();
-    const op = await db.query.operators.findFirst({
-      where: eq(operators.id, input.operatorId),
-    });
-    if (!op) return { ok: false as const, error: 'Operator not found.' };
-    if (op.claimStatus === 'approved') {
-      return { ok: false as const, error: 'This listing is already claimed.' };
-    }
-    if (op.claimStatus === 'pending') {
-      return { ok: false as const, error: 'A claim is already pending review.' };
-    }
-
-    const orgBusy = await db.query.operators.findFirst({
-      where: and(
-        eq(operators.orgId, orgId),
-        inArray(operators.claimStatus, ['approved', 'pending']),
-      ),
-    });
-    if (orgBusy) {
-      return {
-        ok: false as const,
-        error:
-          orgBusy.claimStatus === 'approved'
-            ? 'This organization already owns another listing.'
-            : 'This organization already has a claim pending review.',
-      };
-    }
-
-    let user = auth.user;
-    try {
-      user = await workos().userManagement.getUser(userId);
-    } catch (err) {
-      console.warn('[claim] could not load WorkOS user; using session copy', err);
-    }
-    const verifiedEmails = user.emailVerified ? [user.email] : [];
-    const primaryEmail = verifiedEmails[0] ?? null;
-    const proofEmail = claimProofEmail(op, verifiedEmails);
-    const claimantEmail =
-      (proofEmail ?? primaryEmail ?? verifiedEmails[0])?.trim().toLowerCase() || null;
-
-    const now = new Date().toISOString();
-    const claimed = await db
-      .update(operators)
-      .set({
-        orgId,
-        claimStatus: proofEmail ? 'approved' : 'pending',
-        claimRequestedAt: now,
-        claimRequestedByUserId: userId,
-        claimRequestedByEmail: claimantEmail,
-        claimMessage: input.message || null,
-        ...(proofEmail ? { leadNotifyEmail: op.leadNotifyEmail || claimantEmail } : {}),
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(operators.id, input.operatorId),
-          inArray(operators.claimStatus, ['unclaimed', 'rejected']),
-        ),
-      )
-      .returning({ id: operators.id });
-
-    if (claimed.length === 0) {
-      return { ok: false as const, error: 'This listing is not available to claim.' };
-    }
-
-    if (proofEmail) {
-      await sendClaimDecision({
-        operatorName: op.name,
-        operatorEmail: claimantEmail || op.email,
-        approved: true,
-        portalUrl: `${siteUrl()}/portal`,
-        refs: { operatorId: op.id },
-      });
-      await logAudit(db, {
-        action: 'claim_auto_approve',
-        entityType: 'operator',
-        entityId: op.id,
-        actor: userId,
-        notes: `verified email ${proofEmail}`,
-      });
-      return { ok: true as const, autoApproved: true };
-    }
-
-    return { ok: true as const, autoApproved: false };
   });

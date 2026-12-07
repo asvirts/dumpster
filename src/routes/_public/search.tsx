@@ -3,11 +3,14 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { FilterBar } from '../../components/FilterBar';
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
-import { QuoteForm } from '../../components/QuoteForm';
+import {
+  JunkRemovalCallout,
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import { pageTitle } from '../../lib/seo';
 import { getSearchData } from '../../server/public';
-import { Route as RootRoute } from '../__root';
 
 type SearchParams = {
   q?: string;
@@ -62,7 +65,6 @@ export const Route = createFileRoute('/_public/search')({
 function SearchPage() {
   const { operators: results, city } = Route.useLoaderData();
   const search = Route.useSearch();
-  const { turnstileSiteKey } = RootRoute.useLoaderData();
   const [compareIds, setCompareIds] = useState<string[]>([]);
 
   const q = search.q ?? '';
@@ -73,6 +75,8 @@ function SearchPage() {
   const verified = search.verified ?? '1';
   const brokers = search.brokers ?? '0';
   const sort = search.sort ?? 'quality';
+
+  const zip = /^\d{5}$/.test(q.trim()) ? q.trim() : undefined;
 
   const markers = results
     .filter((o) => o.hqLat != null && o.hqLng != null)
@@ -132,7 +136,7 @@ function SearchPage() {
         </div>
       </div>
 
-      <div className="container-page py-8">
+      <div className="container-page py-8 pb-24 sm:pb-8">
         <div className="grid gap-8 lg:grid-cols-[240px_1fr_minmax(280px,360px)]">
           <aside>
             <FilterBar
@@ -148,25 +152,49 @@ function SearchPage() {
           </aside>
 
           <div className="space-y-4">
-            <QuoteForm
-              mode="match"
-              sourceCityId={city?.id}
-              defaultZip={
-                /^\d{5}$/.test(q.trim()) ? q.trim() : city ? `${city.name}, ${city.state}` : q
-              }
-              defaultSize={size}
-              defaultMaterial={material}
-              turnstileSiteKey={turnstileSiteKey}
+            <PartnerQuoteBox
+              context="search"
+              city={city?.name}
+              state={city?.state}
+              citySlug={city?.slug}
+              stateSlug={city?.stateSlug}
+              zip={zip}
+              size={size}
+              locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
             />
+
+            {(size === '10' || material === 'household') && (
+              <JunkRemovalCallout
+                context="search"
+                city={city?.name}
+                state={city?.state}
+                size={size}
+              />
+            )}
+
             {results.length === 0 ? (
-              <div className="card p-8 text-center">
-                <p className="font-display text-xl uppercase tracking-tight text-ink">
-                  No operators match
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  Try a priority city like Houston, TX or clear filters. Brokers are hidden by
-                  default.
-                </p>
+              <div className="space-y-4">
+                <div className="card p-8 text-center">
+                  <p className="font-display text-xl uppercase tracking-tight text-ink">
+                    No directory listings match those filters
+                  </p>
+                  <p className="mt-2 text-sm text-muted">
+                    Use the quote comparison options above to check live local availability in your
+                    ZIP code, or clear filters to browse all listed operators.
+                  </p>
+                </div>
+                <PartnerQuoteBox
+                  id=""
+                  context="search"
+                  variant="empty-area"
+                  city={city?.name}
+                  state={city?.state}
+                  citySlug={city?.slug}
+                  stateSlug={city?.stateSlug}
+                  zip={zip}
+                  size={size}
+                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
+                />
               </div>
             ) : (
               results.map((op) => {
@@ -229,6 +257,17 @@ function SearchPage() {
           />
         </div>
       </div>
+
+      {compareIds.length === 0 && (
+        <MobileMonetizationBar
+          context="search"
+          city={city?.name}
+          state={city?.state}
+          citySlug={city?.slug}
+          stateSlug={city?.stateSlug}
+          size={size}
+        />
+      )}
     </>
   );
 }

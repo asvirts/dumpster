@@ -160,79 +160,6 @@ export const operatorServiceAreas = sqliteTable(
   ],
 );
 
-export const leads = sqliteTable(
-  'leads',
-  {
-    id: text('id').primaryKey(),
-    /** Null until admin routes a match request. Direct quotes set this immediately. */
-    operatorId: text('operator_id').references(() => operators.id, { onDelete: 'set null' }),
-    requestedOperatorId: text('requested_operator_id').references(() => operators.id, {
-      onDelete: 'set null',
-    }),
-    seekerName: text('seeker_name').notNull(),
-    seekerEmail: text('seeker_email').notNull(),
-    seekerPhone: text('seeker_phone'),
-    projectSize: text('project_size'),
-    material: text('material'),
-    addressOrZip: text('address_or_zip'),
-    timeline: text('timeline'),
-    notes: text('notes'),
-    status: text('status', {
-      enum: ['new', 'offered', 'unlocked', 'closed', 'spam', 'invalid'],
-    })
-      .notNull()
-      .default('new'),
-    unlockMethod: text('unlock_method', { enum: ['complimentary', 'paid'] }),
-    offeredAt: text('offered_at'),
-    unlockedAt: text('unlocked_at'),
-    passedBy: text('passed_by'),
-    stripeCheckoutSessionId: text('stripe_checkout_session_id'),
-    createdAt: text('created_at')
-      .notNull()
-      .default(sql`(datetime('now'))`),
-    mode: text('mode', { enum: ['direct', 'match'] })
-      .notNull()
-      .default('direct'),
-    sourcePath: text('source_path'),
-    sourceCityId: text('source_city_id').references(() => cities.id, { onDelete: 'set null' }),
-    utmSource: text('utm_source'),
-    utmMedium: text('utm_medium'),
-    utmCampaign: text('utm_campaign'),
-    utmContent: text('utm_content'),
-    utmTerm: text('utm_term'),
-    referrer: text('referrer'),
-    preferredContact: text('preferred_contact'),
-    budgetRange: text('budget_range'),
-    howFound: text('how_found'),
-    /** Niche-specific answers. Dumpster also mirrors size/material columns. */
-    qualificationJson: text('qualification_json'),
-    adminNotes: text('admin_notes'),
-    seekerIpHash: text('seeker_ip_hash'),
-    /** Shared across cloned rows when one match request is offered to multiple operators. */
-    groupId: text('group_id'),
-    duplicateOfLeadId: text('duplicate_of_lead_id'),
-    /** Frozen PPL price at offer time. */
-    priceCents: integer('price_cents'),
-    /** Off-session auto-buy charge. */
-    stripePaymentIntentId: text('stripe_payment_intent_id'),
-    reminderSentAt: text('reminder_sent_at'),
-    /** When autopilot widened an unbought lead to alternate operators. */
-    expandedAt: text('expanded_at'),
-  },
-  (t) => [
-    index('leads_operator_idx').on(t.operatorId),
-    index('leads_requested_operator_idx').on(t.requestedOperatorId),
-    index('leads_status_idx').on(t.status),
-    index('leads_mode_idx').on(t.mode),
-    index('leads_group_idx').on(t.groupId),
-    index('leads_email_idx').on(t.seekerEmail),
-    index('leads_created_idx').on(t.createdAt),
-    index('leads_ip_hash_idx').on(t.seekerIpHash),
-    index('leads_city_idx').on(t.sourceCityId),
-    index('leads_offered_at_idx').on(t.offeredAt),
-  ],
-);
-
 export const events = sqliteTable(
   'events',
   {
@@ -259,46 +186,14 @@ export const adminAudit = sqliteTable('admin_audit', {
     .default(sql`(datetime('now'))`),
 });
 
-/** Replies to lead emails, received through Resend Inbound. */
-export const inboundEmails = sqliteTable(
-  'inbound_emails',
-  {
-    id: text('id').primaryKey(),
-    resendEmailId: text('resend_email_id').notNull(),
-    fromEmail: text('from_email').notNull(),
-    fromHeader: text('from_header'),
-    subject: text('subject'),
-    /** RFC 5322 Message-ID, for threading our answer. */
-    messageId: text('message_id'),
-    /** New text only (quoted thread stripped). */
-    replyText: text('reply_text'),
-    fullText: text('full_text'),
-    operatorId: text('operator_id').references(() => operators.id, { onDelete: 'set null' }),
-    /** 'unsubscribed' | 'auto_reply' when handled without a human. */
-    autoAction: text('auto_action'),
-    handledAt: text('handled_at'),
-    answeredAt: text('answered_at'),
-    createdAt: text('created_at')
-      .notNull()
-      .default(sql`(datetime('now'))`),
-  },
-  (t) => [
-    uniqueIndex('inbound_emails_resend_id_idx').on(t.resendEmailId),
-    index('inbound_emails_created_idx').on(t.createdAt),
-  ],
-);
-
 export const citiesRelations = relations(cities, ({ many }) => ({
   serviceAreas: many(operatorServiceAreas),
-  leads: many(leads),
 }));
 
 export const operatorsRelations = relations(operators, ({ many }) => ({
   sizes: many(operatorSizes),
   materials: many(operatorMaterials),
   serviceAreas: many(operatorServiceAreas),
-  leads: many(leads, { relationName: 'assignedOperator' }),
-  requestedLeads: many(leads, { relationName: 'requestedOperator' }),
 }));
 
 export const operatorSizesRelations = relations(operatorSizes, ({ one }) => ({
@@ -326,27 +221,9 @@ export const operatorServiceAreasRelations = relations(operatorServiceAreas, ({ 
   }),
 }));
 
-export const leadsRelations = relations(leads, ({ one }) => ({
-  operator: one(operators, {
-    fields: [leads.operatorId],
-    references: [operators.id],
-    relationName: 'assignedOperator',
-  }),
-  requestedOperator: one(operators, {
-    fields: [leads.requestedOperatorId],
-    references: [operators.id],
-    relationName: 'requestedOperator',
-  }),
-  sourceCity: one(cities, {
-    fields: [leads.sourceCityId],
-    references: [cities.id],
-  }),
-}));
-
 export type City = typeof cities.$inferSelect;
 export type Operator = typeof operators.$inferSelect;
-export type Lead = typeof leads.$inferSelect;
 export type NewOperator = typeof operators.$inferInsert;
 export type NewCity = typeof cities.$inferInsert;
-export type NewLead = typeof leads.$inferInsert;
+
 

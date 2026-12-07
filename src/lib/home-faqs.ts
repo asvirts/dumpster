@@ -28,8 +28,8 @@ export const faqs = [
       'Many verified operators offer same-day or next-day delivery when inventory allows. Use the same-day filter on search to see only operators who list that capability in your area.',
   },
   {
-    question: 'Why book through a verified local operator instead of a broker?',
+    question: `How do I compare dumpster rental quotes on ${BRAND.name}?`,
     answer:
-      `Brokers take your order and sub it out — often with markup and murky accountability. ${BRAND.name} hides brokers by default and shows a last-verified date on every listing, so you book direct with the company that actually drops the container.`,
+      `${BRAND.name} helps you research container sizes, local permit requirements, and typical price bands first — then connect with local haulers and home-service marketplaces online or by phone to compare real-time availability and pricing.`,
   },
 ];

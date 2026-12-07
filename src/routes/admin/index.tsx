@@ -7,10 +7,22 @@ export const Route = createFileRoute('/admin/')({
 });
 
 function AdminDashboardPage() {
-  const { counts, pendingList } = Route.useLoaderData();
+  const { counts, pendingList, usingFallbackDefaults } = Route.useLoaderData();
 
   return (
     <>
+      {usingFallbackDefaults && (
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <strong>Partner links are currently using unmonetized fallback URLs.</strong> Set at least
+          one affiliate URL (<code>AFFILIATE_THUMBTACK_URL</code>, <code>AFFILIATE_ANGI_URL</code>
+          , etc.) or <code>PAY_PER_CALL_PHONE</code> in Cloudflare Workers variables/secrets to
+          start earning on outbound clicks and calls.{' '}
+          <Link to="/admin/monetization" className="font-semibold underline">
+            Open Monetization status →
+          </Link>
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="card p-5">
           <p className="text-sm text-muted">Pending verification</p>
@@ -25,12 +37,12 @@ function AdminDashboardPage() {
           <p className="mt-1 text-3xl font-bold text-ink">{counts.published}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-muted">New leads</p>
-          <p className="mt-1 text-3xl font-bold text-sky-700">{counts.newLeads}</p>
+          <p className="text-sm text-muted">Partner clicks (7d)</p>
+          <p className="mt-1 text-3xl font-bold text-sky-700">{counts.clicks7d}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-muted">Pending claims</p>
-          <p className="mt-1 text-3xl font-bold text-violet-700">{counts.pendingClaims}</p>
+          <p className="text-sm text-muted">Call taps (7d)</p>
+          <p className="mt-1 text-3xl font-bold text-emerald-700">{counts.calls7d}</p>
         </div>
       </div>
 
@@ -77,20 +89,6 @@ function AdminDashboardPage() {
         )}
       </section>
 
-      <section className="mt-10">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-ink">Claims queue</h2>
-          <Link to="/admin/claims" className="text-sm font-medium">
-            View all
-          </Link>
-        </div>
-        <p className="mt-2 text-sm text-muted">
-          {counts.pendingClaims === 0
-            ? 'No pending listing claims.'
-            : `${counts.pendingClaims} operator(s) waiting for claim approval.`}
-        </p>
-      </section>
-
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/admin/operators/new" className="btn-primary">
           Add operator
@@ -98,11 +96,8 @@ function AdminDashboardPage() {
         <Link to="/admin/import" className="btn-secondary">
           CSV import
         </Link>
-        <Link to="/admin/leads" className="btn-secondary">
-          Leads inbox
-        </Link>
-        <Link to="/admin/claims" className="btn-secondary">
-          Claims queue
+        <Link to="/admin/monetization" className="btn-secondary">
+          Monetization &amp; clicks
         </Link>
       </div>
     </>

@@ -1,7 +1,10 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
+import { buildPartnerGoPath } from '../lib/affiliates';
 import { MATERIALS } from '../lib/constants';
-import { formatCurrency, formatPhone } from '../lib/geo';
+import { formatCurrency } from '../lib/geo';
 import type { OperatorResult } from '../lib/search';
+import { Route as RootRoute } from '../routes/__root';
+import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
 import { VerifiedBadge } from './VerifiedBadge';
 
 interface OperatorCardProps {
@@ -19,6 +22,9 @@ export function OperatorCard({
   compareDisabled = false,
   onCompareToggle,
 }: OperatorCardProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   const materialLabels = op.materials
     .map((id) => MATERIALS.find((m) => m.id === id)?.label ?? id)
     .slice(0, 3);
@@ -27,6 +33,18 @@ export function OperatorCard({
   const priceLabel = hasPrice
     ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
     : 'Request quote';
+
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
+  const call = monetization.call;
+  const quoteHref = primaryPartner
+    ? buildPartnerGoPath(primaryPartner.id, {
+        src: 'operator_card',
+        city: op.hqCity ?? undefined,
+        state: op.hqState ?? undefined,
+        slug: op.slug,
+        from: pathname,
+      })
+    : null;
 
   return (
     <article
@@ -91,20 +109,48 @@ export function OperatorCard({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t-2 border-charcoal-100 pt-4">
-        <Link to="/operator/$slug" params={{ slug: op.slug }} hash="quote" className="btn-primary">
-          Get a free quote
-        </Link>
-        <Link to="/operator/$slug" params={{ slug: op.slug }} className="btn-secondary">
-          View profile
-        </Link>
-        {op.phone && (
+        {primaryPartner && quoteHref ? (
           <a
-            href={`tel:${op.phone}`}
-            className="btn-ghost font-mono normal-case tracking-normal"
+            href={quoteHref}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            onClick={() =>
+              trackAffiliateClick(primaryPartner.id, {
+                src: 'operator_card',
+                city: op.hqCity ?? undefined,
+                state: op.hqState ?? undefined,
+                slug: op.slug,
+              })
+            }
+            className="btn-primary"
           >
-            {formatPhone(op.phone)}
+            Get Free Quotes →
           </a>
+        ) : call ? (
+          <a
+            href={`tel:${call.phone}`}
+            onClick={() =>
+              trackCallClick({
+                partner: call.partner,
+                src: 'operator_card',
+                path: pathname,
+                city: op.hqCity ?? undefined,
+                state: op.hqState ?? undefined,
+                slug: op.slug,
+              })
+            }
+            className="btn-primary"
+          >
+            Call for Quotes
+          </a>
+        ) : (
+          <Link to="/operator/$slug" params={{ slug: op.slug }} hash="quotes" className="btn-primary">
+            Get Free Quotes
+          </Link>
         )}
+        <Link to="/operator/$slug" params={{ slug: op.slug }} className="btn-secondary">
+          View Specs
+        </Link>
         {onCompareToggle && (
           <label className="ml-auto flex cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted">
             <input

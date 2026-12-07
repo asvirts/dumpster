@@ -1,4 +1,8 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import {
   breadcrumbJsonLd,
@@ -31,7 +35,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/')({
     const description = metaDescription(
       operators.length > 0
         ? `Compare ${operators.length} verified dumpster rental operator${operators.length === 1 ? '' : 's'} across ${state.name}${topCities ? `, including ${topCities}` : ''}. Pricing ranges, permit notes & free quotes.`
-        : `Dumpster rental in ${state.name}: sizes, permit notes and pricing guidance while we verify local operators.`,
+        : `Dumpster rental in ${state.name}: sizes, permit notes and pricing guidance while we expand local operator coverage.`,
     );
     return {
       meta: [
@@ -92,21 +96,28 @@ function StateDirectoryPage() {
             Dumpster rental in <span className="text-brand-500">{state.name}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
-            Verified local roll-off operators across {state.name}, with pricing ranges, driveway
-            notes, and city-specific permit guidance. Brokers are excluded.
+            Compare local roll-off operators across {state.name}, typical pricing ranges, driveway
+            notes, and city-specific permit guidance.
           </p>
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm key={state.slug} initialQ={state.name} />
           </div>
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {operators.length === 0
-              ? 'Building the local lineup · request a quote via search or guides'
-              : `${operators.length} verified operator${operators.length === 1 ? '' : 's'} across ${listed.length} cit${listed.length === 1 ? 'y' : 'ies'} · brokers excluded`}
+              ? `Compare dumpster quotes across ${state.name} below`
+              : `${operators.length} verified operator${operators.length === 1 ? '' : 's'} across ${listed.length} cit${listed.length === 1 ? 'y' : 'ies'}`}
           </p>
         </div>
       </div>
 
-      <div className="container-page space-y-12 py-12">
+      <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
+        <PartnerQuoteBox
+          context="state"
+          state={state.abbr}
+          stateSlug={state.slug}
+          locationLabel={state.name}
+        />
+
         <section>
           <p className="eyebrow text-brand-600">Cities in {state.name}</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
@@ -125,7 +136,7 @@ function StateDirectoryPage() {
                     <span className="mt-0.5 block font-mono text-xs uppercase tracking-widest text-muted">
                       {c.operatorCount > 0
                         ? `${c.operatorCount} verified operator${c.operatorCount === 1 ? '' : 's'}`
-                        : 'Coming soon'}
+                        : 'Get local quotes'}
                     </span>
                   </span>
                   <span className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
@@ -178,6 +189,12 @@ function StateDirectoryPage() {
           </section>
         )}
       </div>
+
+      <MobileMonetizationBar
+        context="state"
+        state={state.abbr}
+        stateSlug={state.slug}
+      />
     </>
   );
 }

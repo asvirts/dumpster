@@ -1,4 +1,10 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import {
+  JunkRemovalCallout,
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getGuideBySlug } from '../../lib/guides';
 import { articleJsonLd, breadcrumbJsonLd, pageTitle } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
@@ -28,6 +34,13 @@ export const Route = createFileRoute('/_public/guides/$slug')({
           : []),
         { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: guide.description },
+      ],
+      scripts: [
+        {
+          src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
+          async: true,
+          crossOrigin: 'anonymous',
+        },
       ],
     };
   },
@@ -66,7 +79,7 @@ function GuideDetailPage() {
         />
       ))}
 
-      <article className="container-page py-12">
+      <article className="container-page py-12 pb-24 sm:pb-12">
         <nav aria-label="Breadcrumb" className="font-mono text-xs uppercase tracking-widest text-muted">
           <Link to="/" className="text-muted no-underline hover:text-brand-600">
             Home
@@ -117,18 +130,19 @@ function GuideDetailPage() {
           className="prose-guide mt-10"
           dangerouslySetInnerHTML={{ __html: guide.html }}
         />
-        <div className="mt-12 max-w-3xl border-2 border-charcoal-900 bg-charcoal-900 p-6 text-white shadow-[4px_4px_0_0_#ff4d00]">
-          <p className="font-display text-xl uppercase tracking-tight">
-            Ready to find a local operator?
+
+        <div className="mt-12 max-w-3xl space-y-6">
+          <PartnerQuoteBox context="guide" slug={guide.slug} />
+          <JunkRemovalCallout context="guide" slug={guide.slug} />
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">
+            <Link to="/search" className="font-semibold text-brand-600">
+              Browse local dumpster operators by city →
+            </Link>
           </p>
-          <p className="mt-2 text-sm text-charcoal-200">
-            Search verified dumpster rentals by city or ZIP — transparent ranges, no broker noise.
-          </p>
-          <Link to="/search" className="btn-primary mt-5 inline-flex">
-            Search operators
-          </Link>
         </div>
       </article>
+
+      <MobileMonetizationBar context="guide" slug={guide.slug} />
     </>
   );
 }

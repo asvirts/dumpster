@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '../lib/db';
 import { getAllGuides } from '../lib/guides';
-import { siteUrl } from '../lib/leads';
+import { siteUrl } from '../lib/site';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
 import {
   absoluteUrl,
@@ -37,7 +37,13 @@ export const Route = createFileRoute('/sitemap.xml')({
           changefreq: 'weekly',
           priority: 0.8,
         };
-        entries.push(home, guidesHub);
+        entries.push(
+          home,
+          guidesHub,
+          { loc: absoluteUrl(base, '/disclosure'), changefreq: 'yearly', priority: 0.3 },
+          { loc: absoluteUrl(base, '/privacy'), changefreq: 'yearly', priority: 0.3 },
+          { loc: absoluteUrl(base, '/terms'), changefreq: 'yearly', priority: 0.3 },
+        );
 
         const cityLastmods: Array<string | Date | null | undefined> = [];
         const operatorLastmods: Array<string | Date | null | undefined> = [];

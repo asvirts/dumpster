@@ -41,7 +41,7 @@ export function Footer() {
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-charcoal-300">{BRAND.tagline}.</p>
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
-            Verified operators · No broker noise
+            Local pricing · Permit notes · Quote comparison
           </p>
         </div>
         <nav aria-label="Popular cities">
@@ -76,7 +76,7 @@ export function Footer() {
             ))}
           </ul>
         </nav>
-        <nav aria-label="Guides">
+        <nav aria-label="Guides and legal">
           <p className="eyebrow text-brand-400">Guides</p>
           <ul className="mt-4 space-y-2 text-sm">
             {guides.map((g) => (
@@ -99,13 +99,38 @@ export function Footer() {
               </Link>
             </li>
           </ul>
+          <p className="eyebrow mt-6 text-brand-400">Company &amp; legal</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link to="/disclosure" className="text-charcoal-300 no-underline hover:text-brand-400">
+                Affiliate disclosure
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="text-charcoal-300 no-underline hover:text-brand-400">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className="text-charcoal-300 no-underline hover:text-brand-400">
+                Terms of use
+              </Link>
+            </li>
+          </ul>
         </nav>
       </div>
       <div className="border-t border-charcoal-700 py-5">
-        <p className="container-page text-center font-mono text-xs text-charcoal-400">
-          © {new Date().getFullYear()} {BRAND.name} · Verified local dumpster rentals with
-          transparent pricing and real operators.
-        </p>
+        <div className="container-page space-y-2 text-center font-mono text-xs text-charcoal-400">
+          <p>
+            © {new Date().getFullYear()} {BRAND.name} · Dumpster rental specs, permit guidance, and
+            partner quote comparison.
+          </p>
+          <p className="text-[11px] text-charcoal-500">
+            Disclosure: {BRAND.name} participates in affiliate and pay-per-call partner programs and
+            may earn a commission when you request quotes or book through partner links at no extra
+            cost to you.
+          </p>
+        </div>
       </div>
     </footer>
   );

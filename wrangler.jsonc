@@ -21,9 +21,6 @@
   ],
   "workers_dev": false,
   "preview_urls": false,
-  "triggers": {
-    "crons": ["0 14 * * *", "*/15 * * * *"]
-  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -32,11 +29,18 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Optional monetization vars/secrets (configure in Cloudflare Dashboard or .dev.vars):
+  // - AFFILIATE_THUMBTACK_URL (Impact affiliate deep link / template)
+  // - AFFILIATE_ANGI_URL      (CJ Affiliate deep link / template)
+  // - AFFILIATE_BARK_URL      (Awin deep link / template)
+  // - AFFILIATE_LOADUP_URL    (Awin junk-removal cross-sell link / template)
+  // - AFFILIATE_GOTJUNK_URL   (FlexOffers / Direct junk-removal link / template)
+  // - PAY_PER_CALL_PHONE      (Pay-per-call tracking number, e.g. +18005551234)
+  // - PAY_PER_CALL_LABEL      (Optional CTA label, e.g. "Call for Instant Quotes")
+  // - PAY_PER_CALL_HOURS      (Optional service hours note, e.g. "Mon–Sat 7am–8pm")
+  // - PAY_PER_CALL_PARTNER    (Optional partner name for attribution, e.g. "servicedirect")
   "vars": {
     "PUBLIC_SITE_NAME": "Find A Dumpster",
-    "PUBLIC_SITE_URL": "https://findadumpster.net",
-    "WORKOS_CLIENT_ID": "client_01M8CSW40W3D5M2EFCETV42KTD",
-    "LEAD_FROM_EMAIL": "Find A Dumpster <leads@findadumpster.net>",
-    "LEAD_REPLY_TO": "leads@eeildoiint.resend.app"
+    "PUBLIC_SITE_URL": "https://findadumpster.net"
   }
 }

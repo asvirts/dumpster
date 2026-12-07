@@ -21,7 +21,7 @@ bun test
 bun run build
 ```
 
-Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `bun run dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
+Admin is at `/admin` (including `/admin/monetization`). Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `bun run dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
 
 ## Stack
 
@@ -30,10 +30,8 @@ Admin is at `/admin`. Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** und
 - Cloudflare D1 + Drizzle ORM
 - Tailwind CSS v4
 - MapLibre + OpenFreeMap tiles
-- WorkOS AuthKit (`@workos-inc/node`) for operator portal sign-in
-- Stripe Checkout + webhook + auto-buy for paid lead unlocks
-- Resend + Resend Inbound for transactional emails & reply handling
-- Cloudflare Cron Triggers (`0 14 * * *`, `*/15 * * * *`) in `src/worker-entry.ts`
+- Affiliate clickouts (`/go/$partner`) + Pay-Per-Call (`/api/track-call`) configured via env vars (see `docs/monetization.md`)
+- Google AdSense on `/guides` pages only
 
 ## Documentation
 

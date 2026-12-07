@@ -14,13 +14,13 @@ const csrfMiddleware = createCsrfMiddleware({
  * Canonical URL 301 redirect:
  * - www.findadumpster.net / *.workers.dev -> https://findadumpster.net
  * - strip trailing slashes, lowercase public slugs
- * - skips /api/*, /auth/*, /_serverFn*, /robots.txt, /sitemap.xml
+ * - skips /api/*, /go/*, /_serverFn*, /robots.txt, /sitemap.xml
  */
 const canonicalMiddleware = createMiddleware().server(async ({ request, next }) => {
   const path = new URL(request.url).pathname;
   if (
     !path.startsWith('/api/') &&
-    !path.startsWith('/auth/') &&
+    !path.startsWith('/go/') &&
     !path.startsWith('/_serverFn') &&
     path !== '/robots.txt' &&
     path !== '/sitemap.xml'

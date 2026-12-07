@@ -5,7 +5,7 @@ describe('canonicalRedirect', () => {
   test('leaves canonical URLs alone', () => {
     expect(canonicalRedirect('https://findadumpster.net/', 'GET')).toBeNull();
     expect(canonicalRedirect('https://findadumpster.net/dumpster-rental/tx/houston?x=1', 'GET')).toBeNull();
-    expect(canonicalRedirect('https://findadumpster.net/admin/leads/AbC123', 'GET')).toBeNull();
+    expect(canonicalRedirect('https://findadumpster.net/admin/operators/AbC123', 'GET')).toBeNull();
   });
 
   test('moves http to https', () => {
@@ -34,7 +34,7 @@ describe('canonicalRedirect', () => {
     expect(canonicalRedirect('https://findadumpster.net/Guides/Dumpster-Size-Guide', 'GET')).toBe(
       'https://findadumpster.net/guides/dumpster-size-guide',
     );
-    expect(canonicalRedirect('https://findadumpster.net/portal/Leads', 'GET')).toBeNull();
+    expect(canonicalRedirect('https://findadumpster.net/go/Angi', 'GET')).toBeNull();
   });
 
   test('keeps localhost host and scheme', () => {

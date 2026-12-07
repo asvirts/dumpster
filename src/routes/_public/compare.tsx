@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS } from '../../lib/constants';
-import { formatCurrency, formatPhone } from '../../lib/geo';
+import { formatCurrency } from '../../lib/geo';
 import { pageTitle } from '../../lib/seo';
 import { getCompareData } from '../../server/public';
 
@@ -69,10 +70,6 @@ function ComparePage() {
       label: 'Overage rate',
       value: ({ operator: op }) =>
         op.overageRate != null ? `~${formatCurrency(op.overageRate)}/ton` : '—',
-    },
-    {
-      label: 'Phone',
-      value: ({ operator: op }) => (op.phone ? formatPhone(op.phone) : '—'),
     },
   ];
 
@@ -146,25 +143,14 @@ function ComparePage() {
                   ))}
                 </tr>
               ))}
-              <tr className="border-t-2 border-charcoal-900">
-                <th className="p-3" />
-                {items.map(({ operator: op }) => (
-                  <td key={op.id} className="border-l-2 border-charcoal-100 p-3">
-                    <Link
-                      to="/operator/$slug"
-                      params={{ slug: op.slug }}
-                      hash="quote"
-                      className="btn-primary"
-                    >
-                      Get a free quote
-                    </Link>
-                  </td>
-                ))}
-              </tr>
             </tbody>
           </table>
         </div>
       )}
+
+      <div className="mt-8">
+        <PartnerQuoteBox context="compare" />
+      </div>
     </div>
   );
 }

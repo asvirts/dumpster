@@ -4,11 +4,8 @@ import { getAdminSession } from '../server/admin';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard' },
+  { href: '/admin/monetization', label: 'Monetization' },
   { href: '/admin/operators', label: 'Operators' },
-  { href: '/admin/leads', label: 'Leads' },
-  { href: '/admin/autopilot', label: 'Autopilot' },
-  { href: '/admin/replies', label: 'Replies' },
-  { href: '/admin/claims', label: 'Claims' },
   { href: '/admin/import', label: 'Import' },
   { href: '/admin/cities', label: 'Cities' },
 ] as const;
@@ -28,28 +25,19 @@ function AdminLayout() {
   const { adminEmail } = Route.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const heading =
-    pathname.startsWith('/admin/operators/new')
-      ? 'Add operator'
-      : pathname.startsWith('/admin/operators/')
-        ? 'Edit operator'
-        : pathname.startsWith('/admin/operators')
-          ? 'Operators'
-          : pathname.startsWith('/admin/leads/')
-            ? 'Lead details'
-            : pathname.startsWith('/admin/leads')
-              ? 'Leads'
-              : pathname.startsWith('/admin/autopilot')
-                ? 'Autopilot'
-                : pathname.startsWith('/admin/replies')
-                  ? 'Replies'
-                  : pathname.startsWith('/admin/claims')
-                    ? 'Claims'
-                : pathname.startsWith('/admin/import')
-                  ? 'CSV import'
-                  : pathname.startsWith('/admin/cities')
-                    ? 'Cities'
-                    : 'Dashboard';
+  const heading = pathname.startsWith('/admin/operators/new')
+    ? 'Add operator'
+    : pathname.startsWith('/admin/operators/')
+      ? 'Edit operator'
+      : pathname.startsWith('/admin/operators')
+        ? 'Operators'
+        : pathname.startsWith('/admin/monetization')
+          ? 'Monetization'
+          : pathname.startsWith('/admin/import')
+            ? 'CSV import'
+            : pathname.startsWith('/admin/cities')
+              ? 'Cities'
+              : 'Dashboard';
 
   return (
     <div className="flex min-h-screen bg-slate-100 text-ink">
@@ -65,7 +53,7 @@ function AdminLayout() {
           />
           {BRAND.name}
         </Link>
-        <p className="mt-0.5 text-xs text-muted">Admin · verification first</p>
+        <p className="mt-0.5 text-xs text-muted">Admin · directory &amp; partners</p>
         <nav className="mt-8 space-y-1" aria-label="Admin">
           {NAV.map((n) => {
             const active =

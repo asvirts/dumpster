@@ -1,9 +1,12 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ClaimListing } from '../../components/ClaimListing';
-import { QuoteForm } from '../../components/QuoteForm';
+import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+  trackCallClick,
+} from '../../components/PartnerQuoteBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
-import { formatCurrency, formatDate, formatPhone } from '../../lib/geo';
+import { formatCurrency, formatDate } from '../../lib/geo';
 import { breadcrumbJsonLd, metaDescription, operatorJsonLd, pageTitle } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getOperatorData } from '../../server/public';
@@ -59,10 +62,10 @@ function OperatorPage() {
     cities,
     primaryCity,
     otherOperators,
-    websiteUrl,
   } = Route.useLoaderData();
   const search = Route.useSearch();
-  const { siteUrl, turnstileSiteKey } = RootRoute.useLoaderData();
+  const { siteUrl, monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const priceLabel = hasPublishedPrice
     ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
@@ -99,6 +102,8 @@ function OperatorPage() {
       { name: op.name, url: `${siteUrl}/operator/${op.slug}` },
     ]),
   ];
+
+  const call = monetization.call;
 
   return (
     <>
@@ -179,24 +184,36 @@ function OperatorPage() {
             </div>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            {op.phone && (
-              <a href={`tel:${op.phone}`} className="btn-primary">
-                Call {formatPhone(op.phone)}
-              </a>
-            )}
-            {websiteUrl && (
+            {call && (
               <a
-                href={websiteUrl}
-                className="btn-outline-light"
-                rel="noopener noreferrer"
-                target="_blank"
+                href={`tel:${call.phone}`}
+                onClick={() =>
+                  trackCallClick({
+                    partner: call.partner,
+                    src: 'operator_hero',
+                    path: pathname,
+                    city: primaryCity?.name,
+                    state: primaryCity?.state,
+                    slug: op.slug,
+                  })
+                }
+                className="btn-primary"
               >
-                Website
+                Call for Instant Quote · {call.displayPhone}
               </a>
             )}
-            <a href="#quote" className="btn-outline-light">
-              Get a free quote
+            <a href="#quotes" className={call ? 'btn-outline-light' : 'btn-primary'}>
+              Compare Free Quotes
             </a>
+            {primaryCity && (
+              <Link
+                to="/dumpster-rental/$state/$city"
+                params={{ state: primaryCity.stateSlug, city: primaryCity.slug }}
+                className="btn-outline-light"
+              >
+                All {primaryCity.name} options
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -265,7 +282,7 @@ function OperatorPage() {
                 </dt>
                 <dd className="text-sm text-charcoal-800">
                   {op.pricingNotes ||
-                    'Contact operator for an all-in quote including delivery and dump fees.'}
+                    'Request a quote for an all-in estimate including delivery and dump fees.'}
                 </dd>
               </div>
               <div className="grid gap-1 p-4 sm:grid-cols-[200px_1fr] sm:gap-4">
@@ -390,20 +407,17 @@ function OperatorPage() {
           )}
         </div>
 
-        <aside className="space-y-6" id="quote">
-          <QuoteForm
-            mode="direct"
-            operatorId={op.id}
+        <aside className="space-y-6">
+          <PartnerQuoteBox
+            context="operator"
             operatorName={op.name}
-            defaultZip={search.zip ?? ''}
-            defaultSize={search.size ?? ''}
-            defaultMaterial={search.material ?? ''}
-            turnstileSiteKey={turnstileSiteKey}
-          />
-          <ClaimListing
-            operatorId={op.id}
-            operatorName={op.name}
-            claimStatus={op.claimStatus ?? 'unclaimed'}
+            slug={op.slug}
+            city={primaryCity?.name ?? op.hqCity ?? undefined}
+            state={primaryCity?.state ?? op.hqState ?? undefined}
+            citySlug={primaryCity?.slug}
+            stateSlug={primaryCity?.stateSlug}
+            zip={search.zip}
+            size={search.size}
           />
           <div className="card p-5">
             <div
@@ -431,18 +445,15 @@ function OperatorPage() {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden">
-        <div className="flex gap-2">
-          {op.phone && (
-            <a href={`tel:${op.phone}`} className="btn-secondary flex-1 bg-white text-center text-xs">
-              Call
-            </a>
-          )}
-          <a href="#quote" className="btn-primary flex-1 text-center text-xs">
-            Get a free quote
-          </a>
-        </div>
-      </div>
+      <MobileMonetizationBar
+        context="operator"
+        city={primaryCity?.name ?? op.hqCity ?? undefined}
+        state={primaryCity?.state ?? op.hqState ?? undefined}
+        citySlug={primaryCity?.slug}
+        stateSlug={primaryCity?.stateSlug}
+        size={search.size}
+        slug={op.slug}
+      />
     </>
   );
 }

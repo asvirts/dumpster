@@ -19,21 +19,18 @@
     "test": "bun test",
     "verify": "bun run types && bun run check && bun test && bun run build",
     "release": "bun run db:migrate:remote && wrangler deploy",
-    "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed",
     "deploy": "bun run build && wrangler deploy"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
-    "@workos-inc/node": "12.4.0",
     "drizzle-orm": "^0.45.2",
     "maplibre-gl": "^6.2.0",
     "marked": "^18.4.0",
     "nanoid": "^6.0.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "stripe": "^22.4.0",
     "tailwindcss": "^4.3.3",
     "zod": "^4.4.3"
   },

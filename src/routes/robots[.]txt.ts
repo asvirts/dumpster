@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { siteUrl } from '../lib/leads';
+import { siteUrl } from '../lib/site';
 
 /**
- * robots.txt — allow public crawl surface, block private surfaces, point to sitemap.
- * Keep in sync with noIndex routes (compare, search, 404, admin layout, portal layout).
+ * robots.txt — allow public crawl surface, block private/redirect surfaces, point to sitemap.
+ * Keep in sync with noIndex routes (compare, search, 404, admin layout, outbound /go/).
  */
 export const Route = createFileRoute('/robots.txt')({
   server: {
@@ -15,11 +15,11 @@ export const Route = createFileRoute('/robots.txt')({
 User-agent: *
 Allow: /
 
-# Private / non-indexable surfaces
+# Private / redirect / non-indexable surfaces
 Disallow: /admin
 Disallow: /admin/
-Disallow: /portal
-Disallow: /portal/
+Disallow: /go/
+Disallow: /api/
 Disallow: /compare
 Disallow: /compare?
 

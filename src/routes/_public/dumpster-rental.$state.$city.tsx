@@ -1,7 +1,11 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
-import { QuoteForm } from '../../components/QuoteForm';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+  trackCallClick,
+} from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import {
   breadcrumbJsonLd,
@@ -52,7 +56,8 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
 
 function CityPage() {
   const { city, operators: ops } = Route.useLoaderData();
-  const { siteUrl, turnstileSiteKey } = RootRoute.useLoaderData();
+  const { siteUrl, monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const markers = ops
     .filter((o) => o.hqLat != null && o.hqLng != null)
@@ -109,6 +114,8 @@ function CityPage() {
     faqJsonLd(faqs),
   ];
 
+  const call = monetization.call;
+
   return (
     <>
       {jsonLdItems.map((item, i) => (
@@ -152,20 +159,37 @@ function CityPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm key={city.id} initialQ={`${city.name}, ${city.state}`} />
           </div>
-          <p className="mt-4">
-            <a href="#quote" className="btn-primary">
+          <div className="mt-4 flex flex-wrap gap-3">
+            {call && (
+              <a
+                href={`tel:${call.phone}`}
+                onClick={() =>
+                  trackCallClick({
+                    partner: call.partner,
+                    src: 'city_hero',
+                    path: pathname,
+                    city: city.name,
+                    state: city.state,
+                  })
+                }
+                className="btn-primary"
+              >
+                Call {call.displayPhone} for Quotes
+              </a>
+            )}
+            <a href="#quotes" className={call ? 'btn-outline-light' : 'btn-primary'}>
               Get free quotes in {city.name}
             </a>
-          </p>
+          </div>
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {ops.length === 0
-              ? 'Building the local lineup · request a quote via search or guides'
-              : `${ops.length} verified operator${ops.length === 1 ? '' : 's'} listed · brokers excluded`}
+              ? `Compare dumpster quotes in ${city.name}, ${city.state} below`
+              : `${ops.length} local operator${ops.length === 1 ? '' : 's'} listed · compare specs & quotes`}
           </p>
         </div>
       </div>
 
-      <div className="container-page grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
+      <div className="container-page grid gap-10 py-10 pb-24 sm:pb-10 lg:grid-cols-[1fr_340px]">
         <div className="space-y-10">
           <section className="grid gap-5 sm:grid-cols-2">
             <div className="card p-6">
@@ -204,14 +228,13 @@ function CityPage() {
             </section>
           )}
 
-          <section id="quote">
-            <QuoteForm
-              mode="match"
-              sourceCityId={city.id}
-              defaultZip={`${city.name}, ${city.state}`}
-              turnstileSiteKey={turnstileSiteKey}
-            />
-          </section>
+          <PartnerQuoteBox
+            context="city"
+            city={city.name}
+            state={city.state}
+            citySlug={city.slug}
+            stateSlug={city.stateSlug}
+          />
 
           <section>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -231,32 +254,40 @@ function CityPage() {
             </div>
             <div className="mt-6 space-y-4">
               {ops.length === 0 ? (
-                <div className="card border-2 border-dashed border-charcoal-300 p-8 text-center">
-                  <p className="font-display text-xl uppercase tracking-tight text-ink">
-                    Operators coming soon in {city.name}
-                  </p>
-                  <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-                    We’re verifying local haulers for this metro. Meanwhile, use the guides for
-                    sizes, permits, and cost factors — or search nearby cities.
-                  </p>
-                  <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    <Link
-                      to="/guides/$slug"
-                      params={{ slug: 'dumpster-size-guide' }}
-                      className="btn-secondary text-sm"
-                    >
-                      Size guide
-                    </Link>
-                    <Link
-                      to="/guides/$slug"
-                      params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
-                      className="btn-secondary text-sm"
-                    >
-                      Cost guide
-                    </Link>
-                    <Link to="/search" className="btn-primary text-sm">
-                      Search operators
-                    </Link>
+                <div className="space-y-4">
+                  <PartnerQuoteBox
+                    id=""
+                    context="city"
+                    variant="empty-area"
+                    city={city.name}
+                    state={city.state}
+                    citySlug={city.slug}
+                    stateSlug={city.stateSlug}
+                  />
+                  <div className="card border-2 border-dashed border-charcoal-300 p-6 text-center">
+                    <p className="text-sm text-muted">
+                      Planning your project? Check container sizes, local cost factors, or nearby
+                      metros.
+                    </p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-3">
+                      <Link
+                        to="/guides/$slug"
+                        params={{ slug: 'dumpster-size-guide' }}
+                        className="btn-secondary text-sm"
+                      >
+                        Size guide
+                      </Link>
+                      <Link
+                        to="/guides/$slug"
+                        params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
+                        className="btn-secondary text-sm"
+                      >
+                        Cost guide
+                      </Link>
+                      <Link to="/search" className="btn-secondary text-sm">
+                        Search operators
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -325,10 +356,18 @@ function CityPage() {
           />
           <div className="card p-4 text-sm text-muted">
             Map pins use operator HQ coordinates for illustration. Confirm delivery service area
-            with the operator.
+            when comparing quotes.
           </div>
         </aside>
       </div>
+
+      <MobileMonetizationBar
+        context="city"
+        city={city.name}
+        state={city.state}
+        citySlug={city.slug}
+        stateSlug={city.stateSlug}
+      />
     </>
   );
 }

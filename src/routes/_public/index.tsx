@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouteContext } from '@tanstack/react-router';
+import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import { BRAND, DUMPSTER_SIZES, SIZE_GUIDE } from '../../lib/constants';
 import { faqs as HOME_FAQS } from '../../lib/home-faqs';
@@ -14,7 +15,7 @@ import { Route as RootRoute } from '../__root';
 
 const HOME_TITLE = pageTitle('Dumpster Rentals Near You');
 const HOME_DESCRIPTION =
-  'Compare verified local dumpster rentals near you. Transparent pricing ranges, real operators, permit notes, and driveway-safe options — brokers hidden by default.';
+  'Compare local dumpster rentals near you. Typical pricing ranges, permit notes, driveway-safe specs, and fast free quotes.';
 
 export const Route = createFileRoute('/_public/')({
   loader: async () => getHomeData(),
@@ -56,7 +57,7 @@ function HomePage() {
       <section className="relative overflow-hidden bg-charcoal-900 text-white">
         <div className="container-page py-16 sm:py-24">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="eyebrow text-brand-400">Verified local operators — no broker noise</p>
+            <p className="eyebrow text-brand-400">Compare local dumpster rentals &amp; pricing</p>
             <h1 className="mt-4 font-display text-4xl uppercase leading-[1.05] tracking-tight sm:text-6xl">
               Find verified <span className="text-brand-500">dumpster rentals</span> near you
             </h1>
@@ -68,7 +69,7 @@ function HomePage() {
               <SearchForm />
             </div>
             <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
-              City, state, or ZIP — brokers hidden by default
+              City, state, or ZIP — compare local specs and request free quotes
             </p>
           </div>
         </div>
@@ -91,9 +92,9 @@ function HomePage() {
             </p>
           </div>
           <div className="py-3 sm:py-0">
-            <p className="font-display text-3xl text-white">$0</p>
+            <p className="font-display text-3xl text-white">Free Quotes</p>
             <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-900">
-              Broker markup — book direct
+              Compare local options fast
             </p>
           </div>
         </div>
@@ -110,27 +111,32 @@ function HomePage() {
             <p className="font-display text-5xl text-brand-500">01</p>
             <h3 className="mt-4 text-lg font-bold text-ink">Search your city or ZIP</h3>
             <p className="mt-2 text-sm text-muted">
-              We match you with operators who actually serve your area — with local pricing bands
-              and permit notes up front.
+              Explore operators serving your metro — with local pricing bands and municipal permit
+              notes up front.
             </p>
           </div>
           <div className="card p-6">
             <p className="font-display text-5xl text-brand-500">02</p>
-            <h3 className="mt-4 text-lg font-bold text-ink">Compare verified operators</h3>
+            <h3 className="mt-4 text-lg font-bold text-ink">Compare sizes &amp; specs</h3>
             <p className="mt-2 text-sm text-muted">
-              Filter by size, material, driveway-safe, and same-day. Every listing shows a
-              last-verified date.
+              Filter by yardage, material, driveway-safe, and same-day availability before you
+              request quotes.
             </p>
           </div>
           <div className="card p-6">
             <p className="font-display text-5xl text-brand-500">03</p>
-            <h3 className="mt-4 text-lg font-bold text-ink">Book direct</h3>
+            <h3 className="mt-4 text-lg font-bold text-ink">Compare quotes &amp; book</h3>
             <p className="mt-2 text-sm text-muted">
-              Call or request a quote straight from the operator. No middleman, no markup, no
-              surprises on tonnage.
+              Check live local availability and get free quotes online or by phone through our
+              trusted service partners.
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Quote CTA Band */}
+      <section className="container-page pb-16">
+        <PartnerQuoteBox context="home" />
       </section>
 
       {/* Sizes */}

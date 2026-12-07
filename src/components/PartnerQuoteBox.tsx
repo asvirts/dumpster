@@ -1,0 +1,503 @@
+import { Link, useRouterState } from '@tanstack/react-router';
+import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
+import { Route as RootRoute } from '../routes/__root';
+
+type GtagFn = (...args: unknown[]) => void;
+
+function gtagEvent(name: string, params: Record<string, unknown> = {}) {
+  if (typeof window === 'undefined') return;
+  const gtag = (window as unknown as { gtag?: GtagFn }).gtag;
+  if (typeof gtag === 'function') gtag('event', name, params);
+}
+
+export function trackAffiliateClick(
+  partner: AffiliatePartnerId,
+  ctx: {
+    src?: string;
+    city?: string;
+    state?: string;
+    size?: string;
+    slug?: string;
+  } = {},
+) {
+  gtagEvent('affiliate_click', {
+    partner,
+    src: ctx.src,
+    city: ctx.city,
+    state: ctx.state,
+    size: ctx.size,
+    slug: ctx.slug,
+  });
+}
+
+export function trackCallClick(ctx: {
+  partner?: string;
+  src?: string;
+  path?: string;
+  city?: string;
+  state?: string;
+  size?: string;
+  slug?: string;
+} = {}) {
+  gtagEvent('call_cta_click', {
+    partner: ctx.partner ?? 'pay_per_call',
+    src: ctx.src,
+    city: ctx.city,
+    state: ctx.state,
+    size: ctx.size,
+    slug: ctx.slug,
+  });
+
+  if (typeof window === 'undefined') return;
+  const payload = JSON.stringify({
+    partner: ctx.partner ?? 'pay_per_call',
+    src: ctx.src,
+    path: ctx.path ?? window.location.pathname,
+    city: ctx.city,
+    state: ctx.state,
+    size: ctx.size,
+    slug: ctx.slug,
+  });
+
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      navigator.sendBeacon('/api/track-call', payload);
+      return;
+    }
+    void fetch('/api/track-call', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+    });
+  } catch {
+    /* best-effort tracking */
+  }
+}
+
+function PhoneIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 006.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 011.767-1.052l3.223.716A1.5 1.5 0 0118 15.352V16.5a1.5 1.5 0 01-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 012.43 8.326 13.019 13.019 0 012 5V3.5z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+export interface PartnerQuoteBoxProps {
+  id?: string;
+  context: 'home' | 'city' | 'state' | 'search' | 'operator' | 'compare' | 'guide';
+  city?: string;
+  state?: string;
+  citySlug?: string;
+  stateSlug?: string;
+  zip?: string;
+  size?: string;
+  slug?: string;
+  operatorName?: string;
+  locationLabel?: string;
+  variant?: 'default' | 'compact' | 'empty-area';
+}
+
+export function PartnerQuoteBox({
+  id = 'quotes',
+  context,
+  city,
+  state,
+  citySlug,
+  stateSlug,
+  zip,
+  size,
+  slug,
+  operatorName,
+  locationLabel,
+  variant = 'default',
+}: PartnerQuoteBoxProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const call = monetization.call;
+  const partners = monetization.dumpsterPartners;
+  if (!call && partners.length === 0) return null;
+
+  const areaLabel =
+    locationLabel || (city && state ? `${city}, ${state}` : city || state || '');
+
+  let eyebrow = 'Compare & book';
+  let heading = `Get free dumpster quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
+  let subtext =
+    'Compare availability, sizes, and transparent quotes from local haulers through our partner network.';
+
+  if (variant === 'empty-area') {
+    eyebrow = 'Local quote coverage';
+    heading = `Get free dumpster quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
+    subtext = `We don’t have direct directory profiles in ${areaLabel || 'this market'} yet — compare live availability and pricing from local pros below.`;
+  } else if (context === 'operator' && operatorName) {
+    eyebrow = 'Fast quote match';
+    heading = 'Compare free dumpster quotes';
+    subtext = `Check live rates for ${operatorName}${areaLabel ? ` and nearby haulers in ${areaLabel}` : ''} to confirm container availability.`;
+  } else if (context === 'guide') {
+    eyebrow = 'Ready to price your project?';
+    heading = 'Compare local dumpster quotes';
+    subtext = 'Pick your container size and get free quotes from local operators in minutes.';
+  }
+
+  return (
+    <section
+      id={id || undefined}
+      className="card overflow-hidden p-0"
+      aria-label={heading}
+      data-monetization-box=""
+      data-monetization-context={context}
+    >
+      <div className="hazard-bar" aria-hidden="true" />
+      <div className="space-y-4 p-6">
+        <div>
+          <p className="eyebrow text-brand-600">{eyebrow}</p>
+          <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink sm:text-2xl">
+            {heading}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">{subtext}</p>
+        </div>
+
+        {call && (
+          <div className="border-2 border-charcoal-900 bg-charcoal-900 p-4 text-white">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-400">
+              Fastest option · speak with a specialist
+            </p>
+            <a
+              href={`tel:${call.phone}`}
+              onClick={() =>
+                trackCallClick({
+                  partner: call.partner,
+                  src: `${context}_box`,
+                  path: pathname,
+                  city,
+                  state,
+                  size,
+                  slug,
+                })
+              }
+              className="btn-primary mt-2.5 w-full justify-center"
+            >
+              <PhoneIcon />
+              <span>
+                {call.label} · {call.displayPhone}
+              </span>
+            </a>
+            <p className="mt-2 text-center font-mono text-[11px] text-charcoal-300">
+              {call.hours}
+            </p>
+          </div>
+        )}
+
+        {partners.length === 1 && variant !== 'compact' && (
+          <div className="space-y-2">
+            {(() => {
+              const partner = partners[0];
+              const href = buildPartnerGoPath(partner.id, {
+                src: context,
+                city,
+                state,
+                citySlug,
+                stateSlug,
+                zip,
+                size,
+                slug,
+                from: pathname,
+              });
+              return (
+                <>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={() =>
+                      trackAffiliateClick(partner.id, {
+                        src: context,
+                        city,
+                        state,
+                        size,
+                        slug,
+                      })
+                    }
+                    className={[
+                      call ? 'btn-secondary' : 'btn-primary',
+                      'w-full justify-center',
+                    ].join(' ')}
+                  >
+                    {partner.ctaLabel} →
+                  </a>
+                  <p className="text-center text-xs text-muted">{partner.blurb}</p>
+                </>
+              );
+            })()}
+          </div>
+        )}
+
+        {(partners.length > 1 || (partners.length > 0 && variant === 'compact')) && (
+          <div
+            className={
+              variant === 'compact'
+                ? 'flex flex-wrap gap-2.5'
+                : 'space-y-3'
+            }
+          >
+            {partners.map((partner, idx) => {
+              const href = buildPartnerGoPath(partner.id, {
+                src: context,
+                city,
+                state,
+                citySlug,
+                stateSlug,
+                zip,
+                size,
+                slug,
+                from: pathname,
+              });
+              const isPrimaryBtn = !call && idx === 0;
+
+              if (variant === 'compact') {
+                return (
+                  <a
+                    key={partner.id}
+                    href={href}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={() =>
+                      trackAffiliateClick(partner.id, {
+                        src: context,
+                        city,
+                        state,
+                        size,
+                        slug,
+                      })
+                    }
+                    className={isPrimaryBtn ? 'btn-primary' : 'btn-secondary'}
+                  >
+                    {partner.ctaLabel} →
+                  </a>
+                );
+              }
+
+              return (
+                <div
+                  key={partner.id}
+                  className="flex flex-col gap-3 border-2 border-charcoal-200 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-ink">{partner.publicTitle}</span>
+                      <span className="chip bg-charcoal-900 text-brand-400">
+                        {partner.badge}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-charcoal-600">
+                      {partner.blurb}
+                    </p>
+                  </div>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={() =>
+                      trackAffiliateClick(partner.id, {
+                        src: context,
+                        city,
+                        state,
+                        size,
+                        slug,
+                      })
+                    }
+                    className={[
+                      isPrimaryBtn ? 'btn-primary' : 'btn-secondary',
+                      'shrink-0 whitespace-nowrap text-xs',
+                    ].join(' ')}
+                  >
+                    {partner.ctaLabel} →
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <p className="border-t border-border pt-3 text-[11px] leading-relaxed text-muted">
+          Partner referrals and quote calls may earn Find A Dumpster a commission at no extra cost
+          to you.{' '}
+          <Link to="/disclosure" className="underline hover:text-brand-600">
+            Advertising disclosure
+          </Link>
+          .
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export interface JunkRemovalCalloutProps {
+  context: string;
+  slug?: string;
+  city?: string;
+  state?: string;
+  size?: string;
+}
+
+export function JunkRemovalCallout({
+  context,
+  slug,
+  city,
+  state,
+  size,
+}: JunkRemovalCalloutProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const junkPartners = monetization.junkPartners;
+  if (junkPartners.length === 0) return null;
+
+  return (
+    <aside
+      className="border-2 border-charcoal-900 bg-brand-50 p-5 shadow-[4px_4px_0_0_#121417]"
+      aria-label="Full-service junk removal alternative"
+    >
+      <p className="eyebrow text-brand-700">Small cleanout option</p>
+      <h3 className="mt-1 font-display text-lg uppercase tracking-tight text-ink">
+        Only have a few bulky items? Skip the dumpster
+      </h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">
+        For single-item pickups, furniture, or garage cleanouts that don’t fill a roll-off bin,
+        full-service junk removal can cost less than renting a container.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {junkPartners.map((partner, idx) => (
+          <a
+            key={partner.id}
+            href={buildPartnerGoPath(partner.id, {
+              src: `${context}_junk`,
+              city,
+              state,
+              size,
+              slug,
+              from: pathname,
+            })}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            onClick={() =>
+              trackAffiliateClick(partner.id, {
+                src: `${context}_junk`,
+                city,
+                state,
+                size,
+                slug,
+              })
+            }
+            className={idx === 0 ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+          >
+            {partner.ctaLabel} →
+          </a>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-muted">
+        Affiliate partner link ·{' '}
+        <Link to="/disclosure" className="underline hover:text-brand-600">
+          Disclosure
+        </Link>
+      </p>
+    </aside>
+  );
+}
+
+export interface MobileMonetizationBarProps {
+  context: string;
+  city?: string;
+  state?: string;
+  citySlug?: string;
+  stateSlug?: string;
+  size?: string;
+  slug?: string;
+}
+
+export function MobileMonetizationBar({
+  context,
+  city,
+  state,
+  citySlug,
+  stateSlug,
+  size,
+  slug,
+}: MobileMonetizationBarProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const call = monetization.call;
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
+
+  if (!call && !primaryPartner) return null;
+
+  const onlineHref = primaryPartner
+    ? buildPartnerGoPath(primaryPartner.id, {
+        src: `${context}_mobile_bar`,
+        city,
+        state,
+        citySlug,
+        stateSlug,
+        size,
+        slug,
+        from: pathname,
+      })
+    : null;
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden">
+      <div className="flex gap-2">
+        {call && (
+          <a
+            href={`tel:${call.phone}`}
+            onClick={() =>
+              trackCallClick({
+                partner: call.partner,
+                src: `${context}_mobile_bar`,
+                path: pathname,
+                city,
+                state,
+                size,
+                slug,
+              })
+            }
+            className="btn-primary flex-1 justify-center text-center text-xs"
+          >
+            <PhoneIcon />
+            <span>{primaryPartner ? 'Call for Quote' : `Call ${call.displayPhone}`}</span>
+          </a>
+        )}
+        {primaryPartner && onlineHref && (
+          <a
+            href={onlineHref}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            onClick={() =>
+              trackAffiliateClick(primaryPartner.id, {
+                src: `${context}_mobile_bar`,
+                city,
+                state,
+                size,
+                slug,
+              })
+            }
+            className={
+              call
+                ? 'btn-secondary flex-1 bg-white text-center text-xs'
+                : 'btn-primary flex-1 text-center text-xs'
+            }
+          >
+            {call ? 'Get Quotes Online' : 'Compare Free Quotes →'}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,16 +1,25 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
+import { buildPartnerGoPath } from '../lib/affiliates';
 import { BRAND } from '../lib/constants';
+import { Route as RootRoute } from '../routes/__root';
+import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
 
 const links = [
   { href: '/search', label: 'Search' },
   { href: '/guides', label: 'Guides' },
-  { href: '/portal', label: 'Portal' },
 ] as const;
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { monetization } = RootRoute.useLoaderData();
+
+  const call = monetization.call;
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
+  const headerGoHref = primaryPartner
+    ? buildPartnerGoPath(primaryPartner.id, { src: 'header', from: pathname })
+    : null;
 
   return (
     <header className="sticky top-0 z-40 bg-charcoal-900 text-white">
@@ -48,9 +57,44 @@ export function Header() {
             );
           })}
           <div className="ml-3 flex items-center gap-2">
-            <Link to="/search" className="btn-primary px-4 py-2 text-xs">
-              Find dumpsters
-            </Link>
+            {call ? (
+              <>
+                <a
+                  href={`tel:${call.phone}`}
+                  onClick={() =>
+                    trackCallClick({ partner: call.partner, src: 'header', path: pathname })
+                  }
+                  className="btn-primary px-4 py-2 text-xs"
+                >
+                  Call {call.displayPhone}
+                </a>
+                {primaryPartner && headerGoHref && (
+                  <a
+                    href={headerGoHref}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={() => trackAffiliateClick(primaryPartner.id, { src: 'header' })}
+                    className="btn-outline-light px-3 py-2 text-xs"
+                  >
+                    Get Quotes
+                  </a>
+                )}
+              </>
+            ) : primaryPartner && headerGoHref ? (
+              <a
+                href={headerGoHref}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                onClick={() => trackAffiliateClick(primaryPartner.id, { src: 'header' })}
+                className="btn-primary px-4 py-2 text-xs"
+              >
+                Get Free Quotes
+              </a>
+            ) : (
+              <Link to="/search" className="btn-primary px-4 py-2 text-xs">
+                Find dumpsters
+              </Link>
+            )}
           </div>
         </nav>
         <button
@@ -90,13 +134,55 @@ export function Header() {
                 </Link>
               );
             })}
-            <Link
-              to="/search"
-              onClick={() => setMobileOpen(false)}
-              className="btn-primary mt-2"
-            >
-              Find dumpsters
-            </Link>
+            {call ? (
+              <>
+                <a
+                  href={`tel:${call.phone}`}
+                  onClick={() => {
+                    trackCallClick({ partner: call.partner, src: 'header_mobile', path: pathname });
+                    setMobileOpen(false);
+                  }}
+                  className="btn-primary mt-2"
+                >
+                  Call {call.displayPhone}
+                </a>
+                {primaryPartner && headerGoHref && (
+                  <a
+                    href={headerGoHref}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    onClick={() => {
+                      trackAffiliateClick(primaryPartner.id, { src: 'header_mobile' });
+                      setMobileOpen(false);
+                    }}
+                    className="btn-outline-light mt-2"
+                  >
+                    Get Quotes Online
+                  </a>
+                )}
+              </>
+            ) : primaryPartner && headerGoHref ? (
+              <a
+                href={headerGoHref}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                onClick={() => {
+                  trackAffiliateClick(primaryPartner.id, { src: 'header_mobile' });
+                  setMobileOpen(false);
+                }}
+                className="btn-primary mt-2"
+              >
+                Get Free Quotes
+              </a>
+            ) : (
+              <Link
+                to="/search"
+                onClick={() => setMobileOpen(false)}
+                className="btn-primary mt-2"
+              >
+                Find dumpsters
+              </Link>
+            )}
           </nav>
         </div>
       )}

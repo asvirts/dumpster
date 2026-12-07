@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getAllGuides } from '../../lib/guides';
 import { pageTitle } from '../../lib/seo';
 
@@ -14,6 +16,13 @@ export const Route = createFileRoute('/_public/guides/')({
       { name: 'description', content: DESCRIPTION },
       { property: 'og:title', content: TITLE },
       { property: 'og:description', content: DESCRIPTION },
+    ],
+    scripts: [
+      {
+        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
+        async: true,
+        crossOrigin: 'anonymous',
+      },
     ],
   }),
   component: GuidesIndexPage,
@@ -35,7 +44,7 @@ function GuidesIndexPage() {
           </p>
         </div>
       </div>
-      <div className="container-page py-12">
+      <div className="container-page space-y-10 py-12">
         <ul className="grid gap-5 sm:grid-cols-2">
           {guides.map((g) => (
             <li key={g.slug}>
@@ -54,6 +63,8 @@ function GuidesIndexPage() {
             </li>
           ))}
         </ul>
+
+        <PartnerQuoteBox context="guide" variant="compact" />
       </div>
     </>
   );
