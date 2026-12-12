@@ -4,10 +4,40 @@ import {
   createStart,
 } from '@tanstack/react-start';
 import { isLocalAdminBypass, verifyAccessJwt } from './lib/access';
-import { canonicalRedirect } from './lib/canonical-url';
+import { CANONICAL_HOST, canonicalRedirect } from './lib/canonical-url';
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === 'serverFn',
+});
+
+/**
+ * Security & transport headers for HTML and route responses.
+ * Sends HSTS on the canonical HTTPS origin plus nosniff / frame / referrer defaults.
+ */
+const securityHeadersMiddleware = createMiddleware().server(async ({ request, next }) => {
+  const result = await next();
+  const url = new URL(request.url);
+  const headers = new Headers(result.response.headers);
+  if (!headers.has('X-Content-Type-Options')) {
+    headers.set('X-Content-Type-Options', 'nosniff');
+  }
+  if (!headers.has('X-Frame-Options')) {
+    headers.set('X-Frame-Options', 'DENY');
+  }
+  if (!headers.has('Referrer-Policy')) {
+    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  }
+  if (url.protocol === 'https:' && url.hostname === CANONICAL_HOST) {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  return {
+    ...result,
+    response: new Response(result.response.body, {
+      status: result.response.status,
+      statusText: result.response.statusText,
+      headers,
+    }),
+  };
 });
 
 /**
@@ -57,5 +87,10 @@ const adminGuardMiddleware = createMiddleware().server(async ({ request, next })
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [canonicalMiddleware, csrfMiddleware, adminGuardMiddleware],
+  requestMiddleware: [
+    securityHeadersMiddleware,
+    canonicalMiddleware,
+    csrfMiddleware,
+    adminGuardMiddleware,
+  ],
 }));

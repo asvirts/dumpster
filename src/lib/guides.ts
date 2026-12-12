@@ -16,6 +16,11 @@ const guideFrontmatterSchema = z.object({
 
 export type GuideFrontmatter = z.infer<typeof guideFrontmatterSchema>;
 
+export interface GuideFaq {
+  question: string;
+  answer: string;
+}
+
 export interface Guide {
   slug: string;
   title: string;
@@ -28,6 +33,63 @@ export interface Guide {
   imageCredit?: string;
   imageCreditUrl?: string;
   html: string;
+  faqs: GuideFaq[];
+}
+
+/** Strip basic inline markdown formatting into clean plain text for JSON-LD answers. */
+function stripInlineMarkdown(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Extract Q&A pairs from a "## Frequently Asked Questions" (or "## FAQ") section so visible
+ * guide FAQs stay in 1:1 sync with FAQPage JSON-LD without duplicating content in frontmatter.
+ * Supports both "### Question?" subsections and "**Question?**" bold-lead paragraphs.
+ */
+export function extractGuideFaqs(markdownBody: string): GuideFaq[] {
+  const faqHeading = /^##\s+(?:Frequently Asked Questions|FAQ)\s*$/im.exec(markdownBody);
+  if (!faqHeading || faqHeading.index == null) return [];
+
+  const afterHeading = markdownBody.slice(faqHeading.index + faqHeading[0].length);
+  const sectionStop = /\n(?:##\s+|---\s*$|\*\*Related guides:\*\*)/m.exec(afterHeading);
+  const section = (sectionStop ? afterHeading.slice(0, sectionStop.index) : afterHeading).trim();
+  if (!section) return [];
+
+  const faqs: GuideFaq[] = [];
+
+  // Pattern 1: ### Question heading followed by paragraph(s)
+  const h3Matches = [...section.matchAll(/^###\s+(.+)$/gm)];
+  if (h3Matches.length > 0) {
+    for (let i = 0; i < h3Matches.length; i++) {
+      const m = h3Matches[i];
+      const question = stripInlineMarkdown(m[1]);
+      const start = (m.index ?? 0) + m[0].length;
+      const end = i + 1 < h3Matches.length ? (h3Matches[i + 1].index ?? section.length) : section.length;
+      const answer = stripInlineMarkdown(section.slice(start, end));
+      if (question && answer) {
+        faqs.push({ question, answer });
+      }
+    }
+    return faqs;
+  }
+
+  // Pattern 2: **Question?**\nAnswer paragraph
+  const blocks = section.split(/\n\s*\n/);
+  for (const block of blocks) {
+    const m = block.trim().match(/^\*\*(.+?)\*\*\s*(?:\n|\s{2,})([\s\S]+)$/);
+    if (m) {
+      const question = stripInlineMarkdown(m[1]);
+      const answer = stripInlineMarkdown(m[2]);
+      if (question && answer) {
+        faqs.push({ question, answer });
+      }
+    }
+  }
+  return faqs;
 }
 
 function parseFrontmatter(raw: string): { data: Record<string, unknown>; body: string } {
@@ -62,6 +124,7 @@ export function parseGuideMarkdown(slug: string, raw: string): Guide {
   const { data, body } = parseFrontmatter(raw);
   const parsed = guideFrontmatterSchema.parse(data);
   const html = marked.parse(body, { gfm: true, async: false }) as string;
+  const faqs = extractGuideFaqs(body);
 
   return {
     slug,
@@ -75,6 +138,7 @@ export function parseGuideMarkdown(slug: string, raw: string): Guide {
     imageCredit: parsed.imageCredit,
     imageCreditUrl: parsed.imageCreditUrl,
     html,
+    faqs,
   };
 }
 

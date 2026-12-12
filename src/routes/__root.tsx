@@ -9,6 +9,7 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
 import { BRAND } from '../lib/constants';
+import { SITE_ORIGIN } from '../lib/seo';
 import { getAppConfig } from '../server/config';
 import appCss from '../styles/global.css?url';
 
@@ -23,7 +24,9 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#121417' },
       { property: 'og:site_name', content: BRAND.name },
       { property: 'og:type', content: 'website' },
+      { property: 'og:image', content: `${SITE_ORIGIN}/og-image.png` },
       { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:image', content: `${SITE_ORIGIN}/og-image.png` },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
@@ -32,12 +35,6 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' },
       { rel: 'shortcut icon', href: '/favicon.ico' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap',
-      },
     ],
   }),
   component: RootComponent,

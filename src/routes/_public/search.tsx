@@ -9,7 +9,7 @@ import {
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
-import { pageTitle } from '../../lib/seo';
+import { pageSeoHead, pageTitle } from '../../lib/seo';
 import { getSearchData } from '../../server/public';
 
 type SearchParams = {
@@ -25,8 +25,12 @@ type SearchParams = {
 
 export const Route = createFileRoute('/_public/search')({
   validateSearch: (search: Record<string, unknown>): SearchParams => {
-    const str = (k: string) =>
-      typeof search[k] === 'string' && search[k] !== '' ? (search[k] as string) : undefined;
+    const str = (k: string) => {
+      const v = search[k];
+      if (typeof v === 'string' && v !== '') return v;
+      if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+      return undefined;
+    };
     const rawSort = str('sort');
     const sort =
       rawSort === 'price' || rawSort === 'distance' || rawSort === 'quality'
@@ -49,15 +53,12 @@ export const Route = createFileRoute('/_public/search')({
     const city = loaderData?.city;
     const title = pageTitle(city ? `${city.name} Dumpster Rental` : 'Search');
     const description = `Compare verified dumpster rental operators${city ? ` in ${city.name}, ${city.state}` : ''}.`;
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: description },
-        { name: 'robots', content: 'noindex, follow' },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-      ],
-    };
+    return pageSeoHead({
+      path: '/search',
+      title,
+      description,
+      noIndex: true,
+    });
   },
   component: SearchPage,
 });

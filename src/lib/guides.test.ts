@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseGuideMarkdown } from './guides';
+import { extractGuideFaqs, parseGuideMarkdown } from './guides';
 
 describe('parseGuideMarkdown', () => {
-  test('parses frontmatter and renders GFM tables', () => {
+  test('parses frontmatter, GFM tables, and FAQ sections', () => {
     const raw = `---
 title: Test Guide
 description: A short test description.
@@ -19,6 +19,14 @@ Hello **world**.
 | Size | Price |
 |------|-------|
 | 10-yard | $300 |
+
+## Frequently Asked Questions
+
+### How much does a 10-yard cost?
+Typically **$300** for a 7-day rental. See our [size guide](/sizes/10-yard).
+
+### Do I need a permit?
+Only for street placement.
 `;
     const guide = parseGuideMarkdown('test-guide', raw);
     expect(guide.slug).toBe('test-guide');
@@ -31,9 +39,36 @@ Hello **world**.
     expect(guide.html).toContain('<strong>world</strong>');
     expect(guide.html).toContain('<table>');
     expect(guide.html).toContain('<td>$300</td>');
+    expect(guide.faqs).toEqual([
+      {
+        question: 'How much does a 10-yard cost?',
+        answer: 'Typically $300 for a 7-day rental. See our size guide.',
+      },
+      {
+        question: 'Do I need a permit?',
+        answer: 'Only for street placement.',
+      },
+    ]);
   });
 
-  test('parses all real guide markdown files in src/content/guides', () => {
+  test('extractGuideFaqs supports legacy bold-question FAQ blocks', () => {
+    const md = `## Frequently Asked Questions
+
+**What size fits a roof?**  
+A 20-yard roll-off fits most single-layer roofs.
+
+## Bottom Line
+Done.
+`;
+    expect(extractGuideFaqs(md)).toEqual([
+      {
+        question: 'What size fits a roof?',
+        answer: 'A 20-yard roll-off fits most single-layer roofs.',
+      },
+    ]);
+  });
+
+  test('parses all real guide markdown files with non-truncated metadata, depth, and FAQs', () => {
     const dir = join(import.meta.dir, '..', 'content', 'guides');
     const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
     expect(files.length).toBeGreaterThanOrEqual(6);
@@ -43,8 +78,13 @@ Hello **world**.
       const raw = readFileSync(join(dir, file), 'utf8');
       const guide = parseGuideMarkdown(slug, raw);
       expect(guide.title.length).toBeGreaterThan(0);
-      expect(guide.description.length).toBeGreaterThan(0);
-      expect(guide.html.length).toBeGreaterThan(50);
+      expect(guide.description.length).toBeGreaterThanOrEqual(110);
+      expect(guide.description.length).toBeLessThanOrEqual(160);
+      expect(guide.html.length).toBeGreaterThan(2000);
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(4);
+      for (const f of guide.faqs) {
+        expect(f.answer).not.toContain('Related guides:');
+      }
     }
   });
 });

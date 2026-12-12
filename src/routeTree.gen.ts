@@ -28,6 +28,8 @@ import { Route as GoPartnerRouteImport } from './routes/go.$partner'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides.index'
 import { Route as PublicGuidesSlugRouteImport } from './routes/_public/guides.$slug'
 import { Route as PublicOperatorSlugRouteImport } from './routes/_public/operator.$slug'
+import { Route as PublicSizesIndexRouteImport } from './routes/_public/sizes.index'
+import { Route as PublicSizesSlugRouteImport } from './routes/_public/sizes.$slug'
 import { Route as AdminOperatorsIndexRouteImport } from './routes/admin/operators.index'
 import { Route as AdminOperatorsIdRouteImport } from './routes/admin/operators.$id'
 import { Route as AdminOperatorsNewRouteImport } from './routes/admin/operators.new'
@@ -128,6 +130,16 @@ const PublicOperatorSlugRoute = PublicOperatorSlugRouteImport.update({
   path: '/operator/$slug',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicSizesIndexRoute = PublicSizesIndexRouteImport.update({
+  id: '/sizes/',
+  path: '/sizes/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicSizesSlugRoute = PublicSizesSlugRouteImport.update({
+  id: '/sizes/$slug',
+  path: '/sizes/$slug',
+  getParentRoute: () => PublicRoute,
+} as any)
 const AdminOperatorsIndexRoute = AdminOperatorsIndexRouteImport.update({
   id: '/operators/',
   path: '/operators/',
@@ -174,9 +186,11 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
+  '/sizes/$slug': typeof PublicSizesSlugRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/guides/': typeof PublicGuidesIndexRoute
+  '/sizes/': typeof PublicSizesIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
   '/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
@@ -198,9 +212,11 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
+  '/sizes/$slug': typeof PublicSizesSlugRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/guides': typeof PublicGuidesIndexRoute
+  '/sizes': typeof PublicSizesIndexRoute
   '/admin/operators': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
   '/dumpster-rental/$state': typeof PublicDumpsterRentalStateIndexRoute
@@ -225,9 +241,11 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/_public/guides/$slug': typeof PublicGuidesSlugRoute
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
+  '/_public/sizes/$slug': typeof PublicSizesSlugRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
+  '/_public/sizes/': typeof PublicSizesIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/_public/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
   '/_public/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
@@ -252,9 +270,11 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/guides/$slug'
     | '/operator/$slug'
+    | '/sizes/$slug'
     | '/admin/operators/$id'
     | '/admin/operators/new'
     | '/guides/'
+    | '/sizes/'
     | '/admin/operators/'
     | '/dumpster-rental/$state/$city'
     | '/dumpster-rental/$state/'
@@ -276,9 +296,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/guides/$slug'
     | '/operator/$slug'
+    | '/sizes/$slug'
     | '/admin/operators/$id'
     | '/admin/operators/new'
     | '/guides'
+    | '/sizes'
     | '/admin/operators'
     | '/dumpster-rental/$state/$city'
     | '/dumpster-rental/$state'
@@ -302,9 +324,11 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/_public/guides/$slug'
     | '/_public/operator/$slug'
+    | '/_public/sizes/$slug'
     | '/admin/operators/$id'
     | '/admin/operators/new'
     | '/_public/guides/'
+    | '/_public/sizes/'
     | '/admin/operators/'
     | '/_public/dumpster-rental/$state/$city'
     | '/_public/dumpster-rental/$state/'
@@ -454,6 +478,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicOperatorSlugRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/sizes/': {
+      id: '/_public/sizes/'
+      path: '/sizes'
+      fullPath: '/sizes/'
+      preLoaderRoute: typeof PublicSizesIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/sizes/$slug': {
+      id: '/_public/sizes/$slug'
+      path: '/sizes/$slug'
+      fullPath: '/sizes/$slug'
+      preLoaderRoute: typeof PublicSizesSlugRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/admin/operators/': {
       id: '/admin/operators/'
       path: '/operators'
@@ -501,7 +539,9 @@ interface PublicRouteChildren {
   PublicIndexRoute: typeof PublicIndexRoute
   PublicGuidesSlugRoute: typeof PublicGuidesSlugRoute
   PublicOperatorSlugRoute: typeof PublicOperatorSlugRoute
+  PublicSizesSlugRoute: typeof PublicSizesSlugRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
+  PublicSizesIndexRoute: typeof PublicSizesIndexRoute
   PublicDumpsterRentalStateCityRoute: typeof PublicDumpsterRentalStateCityRoute
   PublicDumpsterRentalStateIndexRoute: typeof PublicDumpsterRentalStateIndexRoute
 }
@@ -515,7 +555,9 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicIndexRoute: PublicIndexRoute,
   PublicGuidesSlugRoute: PublicGuidesSlugRoute,
   PublicOperatorSlugRoute: PublicOperatorSlugRoute,
+  PublicSizesSlugRoute: PublicSizesSlugRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
+  PublicSizesIndexRoute: PublicSizesIndexRoute,
   PublicDumpsterRentalStateCityRoute: PublicDumpsterRentalStateCityRoute,
   PublicDumpsterRentalStateIndexRoute: PublicDumpsterRentalStateIndexRoute,
 }

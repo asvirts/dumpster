@@ -7,7 +7,13 @@ import {
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
 import { formatCurrency, formatDate } from '../../lib/geo';
-import { breadcrumbJsonLd, metaDescription, operatorJsonLd, pageTitle } from '../../lib/seo';
+import {
+  breadcrumbJsonLd,
+  operatorJsonLd,
+  operatorPageDescription,
+  operatorPageTitle,
+  pageSeoHead,
+} from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getOperatorData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
@@ -29,25 +35,38 @@ export const Route = createFileRoute('/_public/operator/$slug')({
     if (!data) throw notFound();
     return data;
   },
+  headers: () => ({
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+  }),
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { op } = loaderData;
-    const locationLabel = op.hqCity && op.hqState ? ` in ${op.hqCity}, ${op.hqState}` : '';
-    const title = pageTitle([op.name, `Dumpster Rental${locationLabel}`]);
-    const description = metaDescription(
-      op.description?.trim() ||
-        `${op.name} — verified dumpster rental${op.hqCity ? ` in ${op.hqCity}, ${op.hqState}` : ''}.`,
-    );
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: description },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { name: 'twitter:title', content: title },
-        { name: 'twitter:description', content: description },
-      ],
-    };
+    const { op, areaAverage, sizes, otherOperators, primaryCity } = loaderData;
+    const hqCity = op.hqCity ?? primaryCity?.name ?? null;
+    const hqState = op.hqState ?? primaryCity?.state ?? null;
+    const title = operatorPageTitle({
+      name: op.name,
+      hqCity,
+      hqState,
+      minPrice: op.pricingMin,
+    });
+    const description = operatorPageDescription({
+      name: op.name,
+      hqCity,
+      hqState,
+      pricingMin: op.pricingMin,
+      pricingMax: op.pricingMax,
+      areaAverage,
+      sizes,
+      otherOperatorCount: otherOperators.length,
+      sameDayCapable: op.sameDayCapable,
+      drivewaySuitable: op.drivewaySuitable,
+      description: op.description,
+    });
+    return pageSeoHead({
+      path: `/operator/${op.slug}`,
+      title,
+      description,
+    });
   },
   component: OperatorPage,
 });

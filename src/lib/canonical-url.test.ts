@@ -34,6 +34,9 @@ describe('canonicalRedirect', () => {
     expect(canonicalRedirect('https://findadumpster.net/Guides/Dumpster-Size-Guide', 'GET')).toBe(
       'https://findadumpster.net/guides/dumpster-size-guide',
     );
+    expect(canonicalRedirect('https://findadumpster.net/Sizes/12-Yard/', 'GET')).toBe(
+      'https://findadumpster.net/sizes/12-yard',
+    );
     expect(canonicalRedirect('https://findadumpster.net/go/Angi', 'GET')).toBeNull();
   });
 

@@ -3,7 +3,7 @@ import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
-import { pageTitle } from '../../lib/seo';
+import { pageSeoHead, pageTitle } from '../../lib/seo';
 import { getCompareData } from '../../server/public';
 
 export const Route = createFileRoute('/_public/compare')({
@@ -19,12 +19,13 @@ export const Route = createFileRoute('/_public/compare')({
       .slice(0, 4);
     return getCompareData({ data: { ids } });
   },
-  head: () => ({
-    meta: [
-      { title: pageTitle('Compare operators') },
-      { name: 'robots', content: 'noindex, nofollow' },
-    ],
-  }),
+  head: () =>
+    pageSeoHead({
+      path: '/compare',
+      title: pageTitle('Compare operators'),
+      description: 'Compare verified local dumpster rental operators side by side.',
+      noIndex: true,
+    }),
   component: ComparePage,
 });
 

@@ -1,12 +1,17 @@
 import { Link } from '@tanstack/react-router';
-import { BRAND, DUMPSTER_SIZES } from '../lib/constants';
+import { BRAND } from '../lib/constants';
+import { getAllSizeSpecs } from '../lib/sizes';
 
 const popularCities = [
+  { name: 'New York, NY', state: 'ny', city: 'new-york' },
+  { name: 'Chicago, IL', state: 'il', city: 'chicago' },
+  { name: 'Philadelphia, PA', state: 'pa', city: 'philadelphia' },
+  { name: 'Washington, DC', state: 'dc', city: 'washington' },
+  { name: 'Seattle, WA', state: 'wa', city: 'seattle' },
+  { name: 'Minneapolis, MN', state: 'mn', city: 'minneapolis' },
   { name: 'Houston, TX', state: 'tx', city: 'houston' },
   { name: 'Dallas, TX', state: 'tx', city: 'dallas' },
   { name: 'Austin, TX', state: 'tx', city: 'austin' },
-  { name: 'Miami, FL', state: 'fl', city: 'miami' },
-  { name: 'Orlando, FL', state: 'fl', city: 'orlando' },
   { name: 'Tampa, FL', state: 'fl', city: 'tampa' },
   { name: 'Los Angeles, CA', state: 'ca', city: 'los-angeles' },
   { name: 'Phoenix, AZ', state: 'az', city: 'phoenix' },
@@ -15,6 +20,7 @@ const popularCities = [
 ] as const;
 
 const guides = [
+  { name: 'How much do dumpster rentals cost', slug: 'how-much-do-dumpster-rentals-cost' },
   { name: 'Dumpster size guide', slug: 'dumpster-size-guide' },
   { name: 'Dumpster rental cost factors', slug: 'dumpster-rental-cost-factors' },
   { name: 'What can go in a dumpster', slug: 'what-can-go-in-a-dumpster' },
@@ -46,7 +52,7 @@ export function Footer() {
         </div>
         <nav aria-label="Popular cities">
           <p className="eyebrow text-brand-400">Popular cities</p>
-          <ul className="mt-4 grid grid-cols-1 gap-2 text-sm">
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {popularCities.map((c) => (
               <li key={`${c.state}-${c.city}`}>
                 <Link
@@ -54,7 +60,7 @@ export function Footer() {
                   params={{ state: c.state, city: c.city }}
                   className="text-charcoal-300 no-underline hover:text-brand-400"
                 >
-                  Dumpster rental {c.name}
+                  {c.name}
                 </Link>
               </li>
             ))}
@@ -63,17 +69,25 @@ export function Footer() {
         <nav aria-label="Dumpster sizes">
           <p className="eyebrow text-brand-400">Sizes</p>
           <ul className="mt-4 space-y-2 text-sm">
-            {DUMPSTER_SIZES.map((s) => (
-              <li key={s}>
+            {getAllSizeSpecs().map((s) => (
+              <li key={s.slug}>
                 <Link
-                  to="/search"
-                  search={{ size: String(s) }}
+                  to="/sizes/$slug"
+                  params={{ slug: s.slug }}
                   className="text-charcoal-300 no-underline hover:text-brand-400"
                 >
-                  {s} yard dumpster rental
+                  {s.yards} yard dumpster rental
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                to="/sizes"
+                className="font-semibold text-white no-underline hover:text-brand-400"
+              >
+                All sizes →
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label="Guides and legal">

@@ -4,6 +4,7 @@ import { getDb } from '../lib/db';
 import { getAllGuides } from '../lib/guides';
 import { siteUrl } from '../lib/site';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
+import { getAllSizeSpecs } from '../lib/sizes';
 import {
   absoluteUrl,
   cityPageLastmod,
@@ -37,13 +38,29 @@ export const Route = createFileRoute('/sitemap.xml')({
           changefreq: 'weekly',
           priority: 0.8,
         };
+        const sizesHub: SitemapEntry = {
+          loc: absoluteUrl(base, '/sizes'),
+          lastmod: '2026-12-12',
+          changefreq: 'monthly',
+          priority: 0.8,
+        };
         entries.push(
           home,
+          sizesHub,
           guidesHub,
           { loc: absoluteUrl(base, '/disclosure'), changefreq: 'yearly', priority: 0.3 },
           { loc: absoluteUrl(base, '/privacy'), changefreq: 'yearly', priority: 0.3 },
           { loc: absoluteUrl(base, '/terms'), changefreq: 'yearly', priority: 0.3 },
         );
+
+        for (const s of getAllSizeSpecs()) {
+          entries.push({
+            loc: absoluteUrl(base, `/sizes/${s.slug}`),
+            lastmod: '2026-12-12',
+            changefreq: 'monthly',
+            priority: 0.8,
+          });
+        }
 
         const cityLastmods: Array<string | Date | null | undefined> = [];
         const operatorLastmods: Array<string | Date | null | undefined> = [];

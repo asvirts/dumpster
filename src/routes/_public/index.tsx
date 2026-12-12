@@ -1,39 +1,39 @@
 import { createFileRoute, Link, useRouteContext } from '@tanstack/react-router';
 import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
-import { BRAND, DUMPSTER_SIZES, SIZE_GUIDE } from '../../lib/constants';
+import { BRAND } from '../../lib/constants';
 import { faqs as HOME_FAQS } from '../../lib/home-faqs';
 import {
   faqJsonLd,
   organizationJsonLd,
-  pageTitle,
+  pageSeoHead,
   webSiteJsonLd,
 } from '../../lib/seo';
+import { getAllSizeSpecs } from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getHomeData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
 
-const HOME_TITLE = pageTitle('Dumpster Rentals Near You');
+const HOME_TITLE = 'Dumpster Rental Near You — Compare Local Haulers & Prices';
 const HOME_DESCRIPTION =
-  'Compare local dumpster rentals near you. Typical pricing ranges, permit notes, driveway-safe specs, and fast free quotes.';
+  'Compare 10–40 yd roll-off dumpster rentals near you. Real local price ranges, permit notes, driveway-safe specs & fast free quotes.';
 
 export const Route = createFileRoute('/_public/')({
   loader: async () => getHomeData(),
-  head: () => ({
-    meta: [
-      { title: HOME_TITLE },
-      { name: 'description', content: HOME_DESCRIPTION },
-      { property: 'og:title', content: HOME_TITLE },
-      { property: 'og:description', content: HOME_DESCRIPTION },
-      { name: 'twitter:title', content: HOME_TITLE },
-      { name: 'twitter:description', content: HOME_DESCRIPTION },
-    ],
+  headers: () => ({
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
   }),
+  head: () =>
+    pageSeoHead({
+      path: '/',
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+    }),
   component: HomePage,
 });
 
 function HomePage() {
-  const { cities } = Route.useLoaderData();
+  const { cities, states } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
   void useRouteContext;
 
@@ -142,31 +142,44 @@ function HomePage() {
       {/* Sizes */}
       <section className="border-y-2 border-charcoal-900 bg-charcoal-900 py-16 text-white">
         <div className="container-page">
-          <p className="eyebrow text-brand-400">Roll-off sizes</p>
-          <h2 className="mt-2 font-display text-3xl uppercase tracking-tight sm:text-4xl">
-            Pick your container
-          </h2>
-          <p className="mt-3 max-w-2xl text-charcoal-300">
-            From garage cleanouts to new construction — match the project to the yardage before you
-            overpay for air.
-          </p>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {DUMPSTER_SIZES.map((s) => (
-              <li key={s}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-brand-400">Roll-off sizes</p>
+              <h2 className="mt-2 font-display text-3xl uppercase tracking-tight sm:text-4xl">
+                Pick your container
+              </h2>
+              <p className="mt-3 max-w-2xl text-charcoal-300">
+                From compact 10- and 12-yard driveway roll-offs to 40-yard demolition boxes — match
+                the project to the yardage before you overpay for air.
+              </p>
+            </div>
+            <Link to="/sizes" className="btn-outline-light">
+              Compare all sizes
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {getAllSizeSpecs().map((s) => (
+              <li key={s.slug}>
                 <Link
-                  to="/search"
-                  search={{ size: String(s) }}
-                  className="group block border-2 border-charcoal-600 bg-charcoal-800 p-5 text-white no-underline transition hover:border-brand-500 hover:bg-charcoal-700"
+                  to="/sizes/$slug"
+                  params={{ slug: s.slug }}
+                  className="group block h-full border-2 border-charcoal-600 bg-charcoal-800 p-5 text-white no-underline transition hover:border-brand-500 hover:bg-charcoal-700"
                 >
-                  <p className="font-display text-5xl text-brand-500 transition group-hover:text-brand-400">
-                    {s}
-                  </p>
-                  <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
-                    Yard
-                  </p>
-                  <p className="mt-3 text-sm text-charcoal-200">{SIZE_GUIDE[s]}</p>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="font-display text-4xl text-brand-500 transition group-hover:text-brand-400">
+                      {s.yards}
+                      <span className="ml-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
+                        Yard
+                      </span>
+                    </p>
+                    <p className="font-mono text-xs font-bold text-charcoal-200">
+                      {s.typicalPriceRange}
+                    </p>
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] text-charcoal-400">{s.dimensions}</p>
+                  <p className="mt-2.5 text-sm text-charcoal-200">{s.tagline}</p>
                   <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400">
-                    Find {s}-yard near you →
+                    {s.yards}-yard specs &amp; pricing →
                   </p>
                 </Link>
               </li>
@@ -213,16 +226,57 @@ function HomePage() {
             </li>
           ))}
         </ul>
+
+        {states.length > 0 && (
+          <div className="mt-12 border-t-2 border-charcoal-200 pt-10">
+            <p className="eyebrow text-brand-600">State directories</p>
+            <h3 className="mt-2 font-display text-2xl uppercase tracking-tight text-ink">
+              Browse dumpster rentals by state
+            </h3>
+            <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+              {states.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    to="/dumpster-rental/$state"
+                    params={{ state: s.slug }}
+                    className="flex items-center justify-between border-2 border-charcoal-200 bg-white px-3 py-2 text-sm font-semibold text-ink no-underline transition hover:border-charcoal-900 hover:bg-brand-50 hover:text-brand-700"
+                  >
+                    <span>{s.name}</span>
+                    <span className="font-mono text-[11px] uppercase text-muted">{s.abbr}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* Guides */}
       <section className="border-y-2 border-charcoal-900 bg-charcoal-100 py-16">
         <div className="container-page">
-          <p className="eyebrow text-brand-600">Read first, book smart</p>
-          <h2 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
-            Dumpster rental guides
-          </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-brand-600">Read first, book smart</p>
+              <h2 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
+                Dumpster rental guides
+              </h2>
+            </div>
+            <Link to="/guides" className="btn-secondary">
+              All guides
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Link
+              to="/guides/$slug"
+              params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
+              className="card block p-6 text-ink no-underline"
+            >
+              <p className="eyebrow text-muted">Pricing</p>
+              <h3 className="mt-2 text-lg font-bold">How much do dumpster rentals cost</h3>
+              <p className="mt-2 text-sm text-muted">
+                Typical $250–$850 ranges by size, weight limits, and fees to watch for.
+              </p>
+            </Link>
             <Link
               to="/guides/$slug"
               params={{ slug: 'dumpster-size-guide' }}

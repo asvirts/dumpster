@@ -7,13 +7,18 @@ import {
   trackCallClick,
 } from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
+import { MATERIALS } from '../../lib/constants';
+import { formatCurrency } from '../../lib/geo';
 import {
   breadcrumbJsonLd,
   cityPageDescription,
   cityPageTitle,
   faqJsonLd,
   itemListJsonLd,
+  operatorPriceRange,
+  pageSeoHead,
 } from '../../lib/seo';
+import { sizeSlugForYards } from '../../lib/sizes';
 import { stateName } from '../../lib/states';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getCityData } from '../../server/public';
@@ -33,29 +38,32 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { city, operators: ops } = loaderData;
-    const title = cityPageTitle(city.name, city.state);
+    const priceRange = operatorPriceRange(ops);
+    const title = cityPageTitle(city.name, city.state, {
+      operatorCount: ops.length,
+      minPrice: priceRange?.min ?? null,
+      pricingNotes: city.typicalPricingNotes,
+    });
     const description = cityPageDescription({
       cityName: city.name,
       state: city.state,
+      operatorCount: ops.length,
+      priceRange,
       pricingNotes: city.typicalPricingNotes,
+      hasSameDay: ops.some((o) => Boolean(o.sameDayCapable)),
     });
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: description },
-        ...(ops.length === 0 ? [{ name: 'robots', content: 'noindex, nofollow' }] : []),
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { name: 'twitter:title', content: title },
-        { name: 'twitter:description', content: description },
-      ],
-    };
+    return pageSeoHead({
+      path: `/dumpster-rental/${city.stateSlug}/${city.slug}`,
+      title,
+      description,
+      noIndex: ops.length === 0,
+    });
   },
   component: CityPage,
 });
 
 function CityPage() {
-  const { city, operators: ops } = Route.useLoaderData();
+  const { city, operators: ops, nearby } = Route.useLoaderData();
   const { siteUrl, monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -69,12 +77,23 @@ function CityPage() {
       lng: o.hqLng as number,
     }));
 
+  const priceRange = operatorPriceRange(ops);
+  const availableSizes = [...new Set(ops.flatMap((o) => o.sizes))].sort((a, b) => a - b);
+  const availableMaterials = [...new Set(ops.flatMap((o) => o.materials))];
+  const sameDayCount = ops.filter((o) => Boolean(o.sameDayCapable)).length;
+  const drivewayCount = ops.filter((o) => Boolean(o.drivewaySuitable)).length;
+
+  const observedPriceLead = priceRange
+    ? `Verified local haulers in ${city.name} publish rates starting from ${formatCurrency(priceRange.min)} to ${formatCurrency(priceRange.max)} depending on container size and included tonnage. `
+    : '';
+
   const faqs = [
     {
       question: `How much does dumpster rental cost in ${city.name}?`,
       answer:
-        city.typicalPricingNotes ||
-        `Pricing in ${city.name} varies by size, weight, dump fees, and rental length. Compare ranges on local operator profiles and always confirm an all-in quote before booking.`,
+        observedPriceLead +
+        (city.typicalPricingNotes ||
+          `Pricing in ${city.name} varies by size, weight, dump fees, and rental length. Compare ranges on local operator profiles and always confirm an all-in quote before booking.`),
     },
     {
       question: `Do I need a permit for a dumpster in ${city.name}?`,
@@ -82,6 +101,14 @@ function CityPage() {
         city.localPermitSummary ||
         `Street placement in ${city.name} often requires a municipal right-of-way permit. Private driveway placement is usually simpler — confirm with the city and your operator.`,
     },
+    ...(ops.length > 0
+      ? [
+          {
+            question: `What dumpster sizes and delivery options are available in ${city.name}?`,
+            answer: `Verified haulers in ${city.name} offer ${availableSizes.length > 0 ? `${availableSizes.join(', ')} yard` : '10–40 yard'} roll-off dumpsters${drivewayCount > 0 ? `, including ${drivewayCount} driveway-safe option${drivewayCount === 1 ? '' : 's'}` : ''}${sameDayCount > 0 ? ` and ${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'} with same-day delivery when available` : ''}. Request a direct quote to confirm live inventory for your ZIP code.`,
+          },
+        ]
+      : []),
     {
       question: 'What dumpster size should I rent?',
       answer:
@@ -236,6 +263,148 @@ function CityPage() {
             stateSlug={city.stateSlug}
           />
 
+          {ops.length > 0 && (
+            <section className="card p-6">
+              <p className="eyebrow text-brand-600">Side-by-side comparison</p>
+              <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
+                Compare verified {city.name} haulers
+              </h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="border-2 border-charcoal-200 bg-surface p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Published range
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-bold text-ink">
+                    {priceRange
+                      ? `${formatCurrency(priceRange.min)}–${formatCurrency(priceRange.max)}`
+                      : 'Quote-based'}
+                  </p>
+                </div>
+                <div className="border-2 border-charcoal-200 bg-surface p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Sizes locally
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-bold text-ink">
+                    {availableSizes.length >= 2
+                      ? `${availableSizes[0]}–${availableSizes[availableSizes.length - 1]} yd`
+                      : availableSizes.length === 1
+                        ? `${availableSizes[0]} yd`
+                        : '10–40 yd'}
+                  </p>
+                </div>
+                <div className="border-2 border-charcoal-200 bg-surface p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Driveway-safe
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-bold text-ink">
+                    {drivewayCount} of {ops.length}
+                  </p>
+                </div>
+                <div className="border-2 border-charcoal-200 bg-surface p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Same-day
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-bold text-ink">
+                    {sameDayCount > 0 ? `${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'}` : 'Call to confirm'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full border-2 border-charcoal-900 text-left text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-charcoal-900 bg-charcoal-900 font-mono text-xs uppercase tracking-wider text-white">
+                      <th className="px-3 py-2.5">Hauler</th>
+                      <th className="px-3 py-2.5">Price range</th>
+                      <th className="px-3 py-2.5">Sizes</th>
+                      <th className="px-3 py-2.5">Driveway</th>
+                      <th className="px-3 py-2.5">Same-day</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {ops.map((op) => (
+                      <tr key={op.id} className="bg-white">
+                        <td className="px-3 py-2.5 font-semibold text-ink">
+                          <Link
+                            to="/operator/$slug"
+                            params={{ slug: op.slug }}
+                            className="text-ink no-underline hover:text-brand-600"
+                          >
+                            {op.name}
+                          </Link>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-xs font-semibold text-brand-700">
+                          {op.pricingMin != null && op.pricingMax != null
+                            ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
+                            : 'Request quote'}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-xs text-charcoal-700">
+                          {op.sizes.length > 0 ? `${op.sizes.join(', ')} yd` : '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs text-charcoal-700">
+                          {op.drivewaySuitable ? 'Yes' : 'Ask'}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs text-charcoal-700">
+                          {op.sameDayCapable ? 'Yes' : 'Next-day+'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {availableSizes.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Size specs:
+                  </span>
+                  {availableSizes.map((yards) => {
+                    const slug = sizeSlugForYards(yards);
+                    if (!slug) {
+                      return (
+                        <span
+                          key={yards}
+                          className="chip bg-charcoal-900 text-brand-400"
+                        >
+                          {yards} yd
+                        </span>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={yards}
+                        to="/sizes/$slug"
+                        params={{ slug }}
+                        className="chip bg-charcoal-900 text-brand-400 no-underline hover:bg-brand-500 hover:text-white"
+                      >
+                        {yards} yd →
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {availableMaterials.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                    Accepted debris:
+                  </span>
+                  {availableMaterials.map((id) => {
+                    const label = MATERIALS.find((m) => m.id === id)?.label ?? id;
+                    return (
+                      <span
+                        key={id}
+                        className="chip border border-charcoal-200 bg-surface text-charcoal-700"
+                      >
+                        {label}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
           <section>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -291,7 +460,7 @@ function CityPage() {
                   </div>
                 </div>
               ) : (
-                ops.map((op) => <OperatorCard key={op.id} operator={op} />)
+                ops.map((op) => <OperatorCard key={op.id} operator={op} headingLevel="h3" />)
               )}
             </div>
           </section>
@@ -312,11 +481,41 @@ function CityPage() {
           </section>
 
           <section className="card p-6">
+            <p className="eyebrow text-brand-600">Nearby</p>
+            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+              Dumpster rental near {city.name}
+            </h2>
+            {nearby.length > 0 && (
+              <ul className="mt-4 grid gap-2.5 text-sm font-medium sm:grid-cols-2">
+                {nearby.map((n) => (
+                  <li key={`${n.stateSlug}/${n.slug}`}>
+                    <Link
+                      to="/dumpster-rental/$state/$city"
+                      params={{ state: n.stateSlug, city: n.slug }}
+                    >
+                      {n.name}, {n.state}
+                    </Link>
+                    <span className="font-mono text-xs text-muted"> · {n.miles} mi</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-4 text-sm font-medium">
+              <Link to="/dumpster-rental/$state" params={{ state: city.stateSlug }}>
+                All {stateName(city.state)} dumpster rental cities →
+              </Link>
+            </p>
+          </section>
+
+          <section className="card p-6">
             <p className="eyebrow text-brand-600">Read next</p>
             <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
               Related guides
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm font-medium">
+              <li>
+                <Link to="/sizes">Compare dumpster sizes (10–40 yard)</Link>
+              </li>
               <li>
                 <Link to="/guides/$slug" params={{ slug: 'dumpster-size-guide' }}>
                   Dumpster size guide

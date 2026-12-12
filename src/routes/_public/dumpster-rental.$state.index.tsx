@@ -8,7 +8,8 @@ import {
   breadcrumbJsonLd,
   itemListJsonLd,
   metaDescription,
-  pageTitle,
+  pageSeoHead,
+  statePageTitle,
 } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getStateData } from '../../server/public';
@@ -31,23 +32,18 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/')({
       .slice(0, 3)
       .map((c) => c.name)
       .join(', ');
-    const title = pageTitle(`${state.name} Dumpster Rental (${state.abbr})`);
+    const title = statePageTitle(state.name, state.abbr, operators.length);
     const description = metaDescription(
       operators.length > 0
         ? `Compare ${operators.length} verified dumpster rental operator${operators.length === 1 ? '' : 's'} across ${state.name}${topCities ? `, including ${topCities}` : ''}. Pricing ranges, permit notes & free quotes.`
         : `Dumpster rental in ${state.name}: sizes, permit notes and pricing guidance while we expand local operator coverage.`,
     );
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: description },
-        ...(operators.length === 0 ? [{ name: 'robots', content: 'noindex, nofollow' }] : []),
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { name: 'twitter:title', content: title },
-        { name: 'twitter:description', content: description },
-      ],
-    };
+    return pageSeoHead({
+      path: `/dumpster-rental/${state.slug}`,
+      title,
+      description,
+      noIndex: operators.length === 0,
+    });
   },
   component: StateDirectoryPage,
 });

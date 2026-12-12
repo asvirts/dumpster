@@ -13,6 +13,8 @@ interface OperatorCardProps {
   compareChecked?: boolean;
   compareDisabled?: boolean;
   onCompareToggle?: (id: string) => void;
+  /** Use 'h3' when nested under a section <h2> (e.g. city pages). Defaults to 'h2'. */
+  headingLevel?: 'h2' | 'h3';
 }
 
 export function OperatorCard({
@@ -21,10 +23,11 @@ export function OperatorCard({
   compareChecked = false,
   compareDisabled = false,
   onCompareToggle,
+  headingLevel = 'h2',
 }: OperatorCardProps) {
   const { monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-
+  const Heading = headingLevel;
   const materialLabels = op.materials
     .map((id) => MATERIALS.find((m) => m.id === id)?.label ?? id)
     .slice(0, 3);
@@ -55,7 +58,7 @@ export function OperatorCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-ink">
+          <Heading className="text-lg font-bold text-ink">
             <Link
               to="/operator/$slug"
               params={{ slug: op.slug }}
@@ -63,7 +66,7 @@ export function OperatorCard({
             >
               {op.name}
             </Link>
-          </h2>
+          </Heading>
           <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
             {[op.hqCity, op.hqState].filter(Boolean).join(', ') || 'Local operator'}
             {op.distanceMiles != null && <span> · ~{op.distanceMiles.toFixed(1)} mi</span>}

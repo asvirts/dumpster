@@ -6,7 +6,13 @@ import {
 } from '../../components/PartnerQuoteBox';
 import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getGuideBySlug } from '../../lib/guides';
-import { articleJsonLd, breadcrumbJsonLd, pageTitle } from '../../lib/seo';
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  faqJsonLd,
+  pageSeoHead,
+  pageTitle,
+} from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { Route as RootRoute } from '../__root';
 
@@ -16,25 +22,22 @@ export const Route = createFileRoute('/_public/guides/$slug')({
     if (!guide) throw notFound();
     return { guide };
   },
+  headers: () => ({
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+  }),
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { guide } = loaderData;
     const title = pageTitle(guide.title);
     return {
-      meta: [
-        { title },
-        { name: 'description', content: guide.description },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: guide.description },
-        ...(guide.image
-          ? [
-              { property: 'og:image', content: guide.image },
-              { name: 'twitter:image', content: guide.image },
-            ]
-          : []),
-        { name: 'twitter:title', content: title },
-        { name: 'twitter:description', content: guide.description },
-      ],
+      ...pageSeoHead({
+        path: `/guides/${guide.slug}`,
+        title,
+        description: guide.description,
+        ogType: 'article',
+        ogImage: guide.image,
+        modifiedTime: guide.updated,
+      }),
       scripts: [
         {
           src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
@@ -61,12 +64,15 @@ function GuideDetailPage() {
       url: guideUrl,
       siteUrl,
       image: ogImage,
+      datePublished: guide.updated,
+      dateModified: guide.updated,
     }),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
       { name: 'Guides', url: `${siteUrl}/guides` },
       { name: guide.title, url: guideUrl },
     ]),
+    ...(guide.faqs.length > 0 ? [faqJsonLd(guide.faqs)] : []),
   ];
 
   return (

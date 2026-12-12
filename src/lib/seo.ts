@@ -1,6 +1,61 @@
+import { CANONICAL_HOST } from './canonical-url';
 import { BRAND } from './constants';
 import { formatCurrency } from './geo';
 import { sanitizeHttpUrl } from './urls';
+
+/** Canonical origin for canonical links, OG URLs, and default social images. */
+export const SITE_ORIGIN = `https://${CANONICAL_HOST}`;
+
+export function canonicalUrl(path: string): string {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${SITE_ORIGIN}${p === '/' ? '/' : p.replace(/\/+$/, '')}`;
+}
+
+export type PageSeoHeadInput = {
+  /** Canonical path (e.g. "/" or "/dumpster-rental/il/chicago"). */
+  path: string;
+  title: string;
+  description: string;
+  /** Emits "noindex, follow" and omits canonical + og:url to avoid mixed signals. */
+  noIndex?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  /** ISO timestamp for article:modified_time (when ogType === 'article'). */
+  modifiedTime?: string;
+};
+
+/**
+ * Shared TanStack Router `head()` builder for public pages.
+ * Keeps canonical links, Open Graph, Twitter cards, and robots tags consistent.
+ */
+export function pageSeoHead(input: PageSeoHeadInput) {
+  const description = metaDescription(input.description);
+  const canonical = input.noIndex ? null : canonicalUrl(input.path);
+  const ogImage = input.ogImage
+    ? new URL(input.ogImage, SITE_ORIGIN).toString()
+    : `${SITE_ORIGIN}/og-image.png`;
+  const ogType = input.ogType ?? 'website';
+
+  const meta: Array<Record<string, string>> = [
+    { title: input.title },
+    { name: 'description', content: description },
+    ...(input.noIndex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
+    { property: 'og:title', content: input.title },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: ogType },
+    ...(canonical ? [{ property: 'og:url', content: canonical }] : []),
+    { property: 'og:image', content: ogImage },
+    { name: 'twitter:title', content: input.title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: ogImage },
+    ...(ogType === 'article' && input.modifiedTime
+      ? [{ property: 'article:modified_time', content: input.modifiedTime }]
+      : []),
+  ];
+
+  const links = canonical ? [{ rel: 'canonical', href: canonical }] : [];
+  return { meta, links };
+}
 
 export function pageTitle(parts: string | string[]): string {
   const list = Array.isArray(parts) ? parts : [parts];
@@ -21,33 +76,213 @@ export function metaDescription(text: string, max = 160): string {
   return base.replace(/[\s,;:.\-–—]+$/, '') + '…';
 }
 
-/** SERP title for city landings — keyword front-loaded, state for disambiguation. */
-export function cityPageTitle(cityName: string, state: string): string {
-  return pageTitle(`${cityName} Dumpster Rental (${state})`);
+export type PriceRange = { min: number; max: number };
+
+/** Compute observed min/max published price across operators serving a market. */
+export function operatorPriceRange(
+  ops: ReadonlyArray<{ pricingMin?: number | null; pricingMax?: number | null }>,
+): PriceRange | null {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const op of ops) {
+    if (
+      op.pricingMin != null &&
+      op.pricingMax != null &&
+      op.pricingMin > 0 &&
+      op.pricingMax >= op.pricingMin
+    ) {
+      if (op.pricingMin < min) min = op.pricingMin;
+      if (op.pricingMax > max) max = op.pricingMax;
+    }
+  }
+  return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
+}
+
+/** Minimum hauler count before displaying an explicit count in SERP titles. */
+const MIN_COUNT_IN_TITLE = 4;
+
+/**
+ * SERP title for city landings — keyword front-loaded, with starting price (preferring live
+ * published operator prices, falling back to city pricing notes) and hauler count when >= 4.
+ */
+export function cityPageTitle(
+  cityName: string,
+  state: string,
+  opts?: { operatorCount?: number; minPrice?: number | null; pricingNotes?: string | null },
+): string {
+  const count = opts?.operatorCount ?? 0;
+  const minPrice =
+    opts?.minPrice != null && opts.minPrice > 0
+      ? opts.minPrice
+      : minPriceFromNotes(opts?.pricingNotes);
+
+  if (count >= MIN_COUNT_IN_TITLE && minPrice != null) {
+    return `${cityName}, ${state} Dumpster Rental: ${count} Local Haulers (${formatCurrency(minPrice)}+)`;
+  }
+  if (minPrice != null) {
+    const withNoBrokers = `${cityName}, ${state} Dumpster Rental (${formatCurrency(minPrice)}+) — No Brokers`;
+    if (withNoBrokers.length <= 60) return withNoBrokers;
+    return `${cityName}, ${state} Dumpster Rental: Local Haulers (${formatCurrency(minPrice)}+)`;
+  }
+  if (count >= MIN_COUNT_IN_TITLE) {
+    return `${cityName}, ${state} Dumpster Rental — ${count} Local Haulers, No Brokers`;
+  }
+  return `${cityName}, ${state} Dumpster Rental — Local Haulers, No Brokers`;
+}
+
+/** SERP title for state directory pages. */
+export function statePageTitle(
+  name: string,
+  abbr: string,
+  operatorCount = 0,
+): string {
+  if (operatorCount >= MIN_COUNT_IN_TITLE) {
+    return `${name} Dumpster Rental (${abbr}) — ${operatorCount} Local Haulers`;
+  }
+  const withHook = `${name} Dumpster Rental (${abbr}) — Local Haulers, No Brokers`;
+  return withHook.length <= 60 ? withHook : pageTitle(`${name} Dumpster Rental (${abbr})`);
 }
 
 /**
- * SERP meta for city landings. Pricing notes feed a short clause; they are not the whole description.
- * Target ~150–160 characters with city + intent + differentiator + CTA.
+ * SERP meta for city landings. Prefers live operator counts and published price ranges over
+ * city notes, kept concise (~135–158 chars) so snippets never truncate mid-thought.
  */
 export function cityPageDescription(opts: {
   cityName: string;
   state: string;
+  operatorCount?: number;
+  priceRange?: PriceRange | null;
   pricingNotes?: string | null;
+  hasSameDay?: boolean;
 }): string {
   const { cityName, state } = opts;
-  const priceClause = priceClauseFromNotes(opts.pricingNotes);
-  const core = `Compare dumpster rentals in ${cityName}, ${state}. Local operators${priceClause}, permit notes & driveway options. Free quotes — 10–40 yard.`;
+  const count = opts.operatorCount ?? 0;
+  const priceText = formatPriceRange(opts.priceRange) ?? priceRangeFromNotes(opts.pricingNotes);
+  const priceClause = priceText ? ` (${priceText})` : '';
+  const featureClause = opts.hasSameDay
+    ? 'same-day delivery & permit notes'
+    : 'driveway & permit notes';
+
+  const core =
+    count >= MIN_COUNT_IN_TITLE
+      ? `Compare ${count} verified ${cityName}, ${state} dumpster haulers${priceClause}. 10–40 yd roll-offs, ${featureClause}. Book direct — $0 broker fees.`
+      : `Compare verified local dumpster rentals in ${cityName}, ${state}${priceClause}. 10–40 yd roll-offs, ${featureClause}. Free direct quotes.`;
   return metaDescription(core);
 }
 
+/**
+ * Concise, conversion-focused SERP title (targeting <= 60 chars) for operator profiles so
+ * listings stand out directly beneath an operator's own site for branded & local searches.
+ */
+export function operatorPageTitle(opts: {
+  name: string;
+  hqCity?: string | null;
+  hqState?: string | null;
+  minPrice?: number | null;
+}): string {
+  const name = opts.name.trim();
+  const minPrice = opts.minPrice != null && opts.minPrice > 0 ? opts.minPrice : null;
+  const priceSuffix = minPrice != null ? ` (${formatCurrency(minPrice)}+)` : '';
+  const hasDumpsterWord = /dumpster|roll[\s-]?off/i.test(name);
+  const cityInName = Boolean(
+    opts.hqCity && name.toLowerCase().includes(opts.hqCity.trim().toLowerCase()),
+  );
+
+  if (opts.hqCity && opts.hqState && !cityInName) {
+    const loc = `${opts.hqCity}, ${opts.hqState}`;
+    const suffix = hasDumpsterWord ? 'Prices & Quotes' : 'Dumpster Rental';
+    const full = `${name} — ${loc} ${suffix}${priceSuffix}`;
+    if (full.length <= 62) return full;
+    const withoutPrice = `${name} — ${loc} ${suffix}`;
+    if (withoutPrice.length <= 62) return withoutPrice;
+  }
+
+  const shortSuffix = hasDumpsterWord ? 'Prices & Quotes' : 'Dumpster Prices & Quotes';
+  const candidate = `${name} — ${shortSuffix}${priceSuffix}`;
+  if (candidate.length <= 62) return candidate;
+
+  const compact = `${name} — Prices & Quotes${priceSuffix}`;
+  if (compact.length <= 62) return compact;
+
+  return `${name} — Prices & Quotes`;
+}
+
+/**
+ * Conversion-focused SERP meta description for operator profiles: leads with verified status,
+ * location, pricing (published or area average), sizes, and direct-quote comparison CTA.
+ */
+export function operatorPageDescription(opts: {
+  name: string;
+  hqCity?: string | null;
+  hqState?: string | null;
+  pricingMin?: number | null;
+  pricingMax?: number | null;
+  areaAverage?: { avgMin: number; avgMax: number } | null;
+  sizes?: number[];
+  otherOperatorCount?: number;
+  sameDayCapable?: boolean | null;
+  drivewaySuitable?: boolean | null;
+  description?: string | null;
+}): string {
+  const loc = opts.hqCity && opts.hqState ? ` in ${opts.hqCity}, ${opts.hqState}` : '';
+  const priceRange =
+    opts.pricingMin != null && opts.pricingMax != null && opts.pricingMin > 0
+      ? `${formatCurrency(opts.pricingMin)}–${formatCurrency(opts.pricingMax)}`
+      : null;
+  const avgRange =
+    !priceRange && opts.areaAverage
+      ? `area avg ${formatCurrency(opts.areaAverage.avgMin)}–${formatCurrency(opts.areaAverage.avgMax)}`
+      : null;
+  const priceClause = priceRange ? ` (${priceRange})` : avgRange ? ` (${avgRange})` : '';
+
+  const sortedSizes = [...(opts.sizes ?? [])].sort((a, b) => a - b);
+  const sizeClause =
+    sortedSizes.length >= 2
+      ? `${sortedSizes[0]}–${sortedSizes[sortedSizes.length - 1]} yd roll-offs`
+      : sortedSizes.length === 1
+        ? `${sortedSizes[0]} yd roll-offs`
+        : 'roll-off dumpsters';
+
+  const perks: string[] = [sizeClause];
+  if (opts.sameDayCapable) perks.push('same-day options');
+  else if (opts.drivewaySuitable) perks.push('driveway-safe delivery');
+
+  const cta =
+    opts.otherOperatorCount && opts.otherOperatorCount >= 1 && opts.hqCity
+      ? `Compare with ${opts.otherOperatorCount} other ${opts.hqCity} hauler${opts.otherOperatorCount === 1 ? '' : 's'} & get a free quote.`
+      : 'Check accepted materials & request a free direct quote.';
+
+  return metaDescription(
+    `${opts.name}: verified dumpster rental${loc}${priceClause}. ${capitalize(perks.join(', '))}. ${cta}`,
+  );
+}
+
+function capitalize(str: string): string {
+  return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
+}
+
+function formatPriceRange(range?: PriceRange | null): string | null {
+  if (!range || range.min <= 0 || range.max < range.min) return null;
+  return range.min === range.max
+    ? formatCurrency(range.min)
+    : `${formatCurrency(range.min)}–${formatCurrency(range.max)}`;
+}
+
 /** Pull a short pricing hint (e.g. "$350–$650") from freeform city notes. */
-function priceClauseFromNotes(notes?: string | null): string {
-  if (!notes?.trim()) return '';
-  // Prefer explicit dollar ranges already in the notes.
+function priceRangeFromNotes(notes?: string | null): string | null {
+  if (!notes?.trim()) return null;
   const range = notes.match(/\$[\d,]+(?:\s*[–—-]\s*\$?[\d,]+)?/);
-  if (range) return `, typical ${range[0].replace(/\s+/g, '')}`;
-  return '';
+  return range ? range[0].replace(/\s+/g, '') : null;
+}
+
+/** Extract the starting (minimum) dollar figure from city pricing notes, e.g. "$340–$620" -> 340. */
+export function minPriceFromNotes(notes?: string | null): number | null {
+  const raw = priceRangeFromNotes(notes);
+  if (!raw) return null;
+  const m = raw.match(/^\$([\d,]+)/);
+  if (!m) return null;
+  const n = Number(m[1].replace(/,/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 export function operatorJsonLd(op: {

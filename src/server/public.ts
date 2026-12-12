@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { getDb } from '../lib/db';
@@ -13,18 +13,82 @@ import {
 import {
   getAreaPriceAverage,
   getCityWithOperators,
+  getListedStates,
+  getNearbyListedCities,
   getOperatorBySlug,
   getPriorityCities,
   getStateDirectory,
   searchOperators,
 } from '../lib/search';
+import { getSizeSpecBySlug } from '../lib/sizes';
 import { stateName } from '../lib/states';
 
 export const getHomeData = createServerFn({ method: 'GET' }).handler(async () => {
   const db = getDb();
-  const priorityCities = await getPriorityCities(db);
-  return { cities: priorityCities };
+  const [priorityCities, rawStates] = await Promise.all([
+    getPriorityCities(db),
+    getListedStates(db),
+  ]);
+  const states = rawStates
+    .map((s) => ({
+      abbr: s.state,
+      slug: s.stateSlug,
+      name: stateName(s.state),
+      cityCount: Number(s.cityCount),
+      operatorCount: Number(s.operatorCount),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { cities: priorityCities, states };
 });
+
+export const getSizePageData = createServerFn({ method: 'GET' })
+  .validator(z.object({ slug: z.string() }))
+  .handler(async ({ data }) => {
+    const spec = getSizeSpecBySlug(data.slug);
+    if (!spec) return null;
+    const db = getDb();
+    const matchYards = spec.nearbyYards
+      ? [spec.yards, ...spec.nearbyYards]
+      : [spec.yards];
+
+    const [priorityCities, matchingSizeRows] = await Promise.all([
+      getPriorityCities(db),
+      db
+        .select({
+          operatorId: operatorSizes.operatorId,
+          yards: operatorSizes.yards,
+        })
+        .from(operatorSizes)
+        .innerJoin(operators, eq(operators.id, operatorSizes.operatorId))
+        .where(
+          and(
+            inArray(operatorSizes.yards, matchYards),
+            eq(operators.isPublished, true),
+            eq(operators.isDemo, false),
+            eq(operators.isBroker, false),
+            eq(operators.verificationStatus, 'verified'),
+          ),
+        ),
+    ]);
+
+    const exactOperatorIds = new Set(
+      matchingSizeRows.filter((r) => r.yards === spec.yards).map((r) => r.operatorId),
+    );
+    const nearbyOperatorIds = new Set(matchingSizeRows.map((r) => r.operatorId));
+
+    return {
+      spec,
+      exactOperatorCount: exactOperatorIds.size,
+      nearbyOperatorCount: nearbyOperatorIds.size,
+      cities: priorityCities.map((c) => ({
+        id: c.id,
+        name: c.name,
+        state: c.state,
+        slug: c.slug,
+        stateSlug: c.stateSlug,
+      })),
+    };
+  });
 
 export const getStateData = createServerFn({ method: 'GET' })
   .validator(z.object({ state: z.string() }))
@@ -113,7 +177,9 @@ export const getCityData = createServerFn({ method: 'GET' })
       data.state.toLowerCase(),
       data.city.toLowerCase(),
     );
-    return res ?? null;
+    if (!res) return null;
+    const nearby = await getNearbyListedCities(db, res.city);
+    return { ...res, nearby };
   });
 
 export const getOperatorData = createServerFn({ method: 'GET' })

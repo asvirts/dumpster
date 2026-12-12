@@ -2,21 +2,25 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getAllGuides } from '../../lib/guides';
-import { pageTitle } from '../../lib/seo';
+import { breadcrumbJsonLd, itemListJsonLd, pageSeoHead, pageTitle } from '../../lib/seo';
+import { safeJsonLdStringify } from '../../lib/urls';
+import { Route as RootRoute } from '../__root';
 
 const TITLE = pageTitle('Dumpster Rental Guides');
 const DESCRIPTION =
-  'Size guides, materials, permits, and cost factors for smarter dumpster rentals.';
+  'Size guides, 2026 dumpster rental costs, accepted materials, and street permit rules for smarter local bookings.';
 
 export const Route = createFileRoute('/_public/guides/')({
   loader: () => ({ guides: getAllGuides() }),
+  headers: () => ({
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+  }),
   head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: 'description', content: DESCRIPTION },
-      { property: 'og:title', content: TITLE },
-      { property: 'og:description', content: DESCRIPTION },
-    ],
+    ...pageSeoHead({
+      path: '/guides',
+      title: TITLE,
+      description: DESCRIPTION,
+    }),
     scripts: [
       {
         src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
@@ -30,9 +34,27 @@ export const Route = createFileRoute('/_public/guides/')({
 
 function GuidesIndexPage() {
   const { guides } = Route.useLoaderData();
+  const { siteUrl } = RootRoute.useLoaderData();
+  const jsonLdItems = [
+    itemListJsonLd(
+      guides.map((g) => ({ name: g.title, url: `${siteUrl}/guides/${g.slug}` })),
+      'Dumpster rental guides',
+    ),
+    breadcrumbJsonLd([
+      { name: 'Home', url: siteUrl },
+      { name: 'Guides', url: `${siteUrl}/guides` },
+    ]),
+  ];
 
   return (
     <>
+      {jsonLdItems.map((item, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(item) }}
+        />
+      ))}
       <div className="border-b-2 border-charcoal-900 bg-charcoal-900 py-12 text-white">
         <div className="container-page">
           <p className="eyebrow text-brand-400">Field manuals</p>

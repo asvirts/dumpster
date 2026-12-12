@@ -393,6 +393,42 @@ export async function getPriorityCities(db: AppDb) {
     .orderBy(asc(cities.state), asc(cities.name));
 }
 
+export type ListedStateSummary = {
+  state: string;
+  stateSlug: string;
+  cityCount: number;
+  operatorCount: number;
+};
+
+/**
+ * Every state with at least one verified, non-broker published operator, along with city and
+ * operator counts. Powers homepage/footer internal linking to state directory pages.
+ */
+export async function getListedStates(db: AppDb): Promise<ListedStateSummary[]> {
+  const rows = await db
+    .select({
+      state: cities.state,
+      stateSlug: cities.stateSlug,
+      cityCount: sql<number>`count(distinct ${cities.id})`,
+      operatorCount: sql<number>`count(distinct ${operators.id})`,
+    })
+    .from(cities)
+    .innerJoin(operatorServiceAreas, eq(operatorServiceAreas.cityId, cities.id))
+    .innerJoin(operators, eq(operators.id, operatorServiceAreas.operatorId))
+    .where(
+      and(
+        eq(operators.isPublished, true),
+        eq(operators.isDemo, false),
+        eq(operators.isBroker, false),
+        eq(operators.verificationStatus, 'verified'),
+      ),
+    )
+    .groupBy(cities.state, cities.stateSlug)
+    .orderBy(asc(cities.state));
+
+  return rows;
+}
+
 function groupBy<T, K extends string, V>(
   items: T[],
   keyFn: (item: T) => K,
