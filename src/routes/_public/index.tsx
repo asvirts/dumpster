@@ -9,14 +9,15 @@ import {
   pageSeoHead,
   webSiteJsonLd,
 } from '../../lib/seo';
-import { getAllSizeSpecs } from '../../lib/sizes';
+import { getAllServiceSpecs } from '../../lib/services';
+import { getRollOffSizeSpecs } from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getHomeData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
 
 const HOME_TITLE = 'Dumpster Rental Near You — Compare Local Haulers & Prices';
 const HOME_DESCRIPTION =
-  'Compare 10–40 yd roll-off dumpster rentals near you. Real local price ranges, permit notes, driveway-safe specs & fast free quotes.';
+  'Compare affordable 10–40 yd roll-off and 2–8 yd commercial dumpster rental prices near you. Local haulers, permit notes, same-day delivery & free quotes.';
 
 export const Route = createFileRoute('/_public/')({
   loader: async () => getHomeData(),
@@ -144,21 +145,21 @@ function HomePage() {
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow text-brand-400">Roll-off sizes</p>
+              <p className="eyebrow text-brand-400">Roll-off &amp; commercial sizes</p>
               <h2 className="mt-2 font-display text-3xl uppercase tracking-tight sm:text-4xl">
-                Pick your container
+                Pick your container &amp; compare prices
               </h2>
               <p className="mt-3 max-w-2xl text-charcoal-300">
-                From compact 10- and 12-yard driveway roll-offs to 40-yard demolition boxes — match
-                the project to the yardage before you overpay for air.
+                From compact 10- and 12-yard driveway roll-offs to 40-yard demolition boxes — plus
+                2–8 yard commercial front-load bins for businesses.
               </p>
             </div>
             <Link to="/sizes" className="btn-outline-light">
-              Compare all sizes
+              Compare all sizes (2–40 yd)
             </Link>
           </div>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {getAllSizeSpecs().map((s) => (
+            {getRollOffSizeSpecs().map((s) => (
               <li key={s.slug}>
                 <Link
                   to="/sizes/$slug"
@@ -186,6 +187,45 @@ function HomePage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* Services by project & debris */}
+      <section className="container-page pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow text-brand-600">By project &amp; debris type</p>
+            <h2 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
+              Specialized dumpster rentals
+            </h2>
+            <p className="mt-2 max-w-2xl text-muted">
+              Match weight rules and local pricing for residential cleanouts, construction sites,
+              concrete, roofing, yard waste, commercial service, and same-day drops.
+            </p>
+          </div>
+          <Link to="/services" className="btn-secondary">
+            All services
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {getAllServiceSpecs().map((svc) => (
+            <li key={svc.slug}>
+              <Link
+                to="/services/$slug"
+                params={{ slug: svc.slug }}
+                className="card block h-full p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-brand-600">{svc.eyebrow}</p>
+                <h3 className="mt-2 text-base font-bold text-ink">{svc.name}</h3>
+                <p className="mt-2 font-mono text-xs font-bold text-charcoal-700">
+                  {svc.typicalPriceRange}
+                </p>
+                <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                  Compare specs &amp; haulers →
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Priority cities */}
@@ -274,7 +314,51 @@ function HomePage() {
               <p className="eyebrow text-muted">Pricing</p>
               <h3 className="mt-2 text-lg font-bold">How much do dumpster rentals cost</h3>
               <p className="mt-2 text-sm text-muted">
-                Typical $250–$850 ranges by size, weight limits, and fees to watch for.
+                Typical $250–$850 local prices by size, weight limits, and fees to watch for.
+              </p>
+            </Link>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: 'dumpster-rental-vs-junk-removal' }}
+              className="card block p-6 text-ink no-underline"
+            >
+              <p className="eyebrow text-muted">Comparison</p>
+              <h3 className="mt-2 text-lg font-bold">Dumpster rental vs. junk removal</h3>
+              <p className="mt-2 text-sm text-muted">
+                1-800-GOT-JUNK?, LoadUp &amp; Junk King prices compared to a local roll-off.
+              </p>
+            </Link>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: 'bagster-vs-dumpster-rental' }}
+              className="card block p-6 text-ink no-underline"
+            >
+              <p className="eyebrow text-muted">Comparison</p>
+              <h3 className="mt-2 text-lg font-bold">Bagster vs. 10-yard dumpster</h3>
+              <p className="mt-2 text-sm text-muted">
+                Real WM Bagster pickup costs vs. local driveway roll-off capacity.
+              </p>
+            </Link>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: 'dumpster-trailer-vs-roll-off' }}
+              className="card block p-6 text-ink no-underline"
+            >
+              <p className="eyebrow text-muted">Comparison</p>
+              <h3 className="mt-2 text-lg font-bold">Dumpster trailer vs. roll-off</h3>
+              <p className="mt-2 text-sm text-muted">
+                Rubber-wheel driveway protection, tight-alley access, and weight caps compared.
+              </p>
+            </Link>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: 'waste-management-vs-local-dumpster-rental' }}
+              className="card block p-6 text-ink no-underline"
+            >
+              <p className="eyebrow text-muted">Comparison</p>
+              <h3 className="mt-2 text-lg font-bold">Waste Management vs. local haulers</h3>
+              <p className="mt-2 text-sm text-muted">
+                Compare national waste brands, brokers &amp; independent local operators.
               </p>
             </Link>
             <Link
@@ -285,7 +369,7 @@ function HomePage() {
               <p className="eyebrow text-muted">Basics</p>
               <h3 className="mt-2 text-lg font-bold">Dumpster size guide</h3>
               <p className="mt-2 text-sm text-muted">
-                Match project scope to 10–40 yard containers.
+                Match project scope to 10–40 yard roll-off containers.
               </p>
             </Link>
             <Link
@@ -293,10 +377,10 @@ function HomePage() {
               params={{ slug: 'what-can-go-in-a-dumpster' }}
               className="card block p-6 text-ink no-underline"
             >
-              <p className="eyebrow text-muted">Basics</p>
+              <p className="eyebrow text-muted">Materials</p>
               <h3 className="mt-2 text-lg font-bold">What can go in a dumpster</h3>
               <p className="mt-2 text-sm text-muted">
-                Allowed materials and common prohibited items.
+                Allowed materials plus rules for mattresses, TVs, tires &amp; yard waste.
               </p>
             </Link>
             <Link
@@ -307,7 +391,7 @@ function HomePage() {
               <p className="eyebrow text-muted">Local</p>
               <h3 className="mt-2 text-lg font-bold">Permit overview</h3>
               <p className="mt-2 text-sm text-muted">
-                When you need a permit for street placement.
+                When you need a street permit and typical $20–$150 municipal fees.
               </p>
             </Link>
           </div>

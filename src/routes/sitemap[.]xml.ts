@@ -4,6 +4,7 @@ import { getDb } from '../lib/db';
 import { getAllGuides } from '../lib/guides';
 import { siteUrl } from '../lib/site';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
+import { getAllServiceSpecs } from '../lib/services';
 import { getAllSizeSpecs } from '../lib/sizes';
 import {
   absoluteUrl,
@@ -40,13 +41,20 @@ export const Route = createFileRoute('/sitemap.xml')({
         };
         const sizesHub: SitemapEntry = {
           loc: absoluteUrl(base, '/sizes'),
-          lastmod: '2026-12-12',
+          lastmod: '2026-12-14',
+          changefreq: 'monthly',
+          priority: 0.8,
+        };
+        const servicesHub: SitemapEntry = {
+          loc: absoluteUrl(base, '/services'),
+          lastmod: '2026-12-14',
           changefreq: 'monthly',
           priority: 0.8,
         };
         entries.push(
           home,
           sizesHub,
+          servicesHub,
           guidesHub,
           { loc: absoluteUrl(base, '/disclosure'), changefreq: 'yearly', priority: 0.3 },
           { loc: absoluteUrl(base, '/privacy'), changefreq: 'yearly', priority: 0.3 },
@@ -56,7 +64,16 @@ export const Route = createFileRoute('/sitemap.xml')({
         for (const s of getAllSizeSpecs()) {
           entries.push({
             loc: absoluteUrl(base, `/sizes/${s.slug}`),
-            lastmod: '2026-12-12',
+            lastmod: '2026-12-14',
+            changefreq: 'monthly',
+            priority: 0.8,
+          });
+        }
+
+        for (const svc of getAllServiceSpecs()) {
+          entries.push({
+            loc: absoluteUrl(base, `/services/${svc.slug}`),
+            lastmod: '2026-12-14',
             changefreq: 'monthly',
             priority: 0.8,
           });

@@ -1,7 +1,12 @@
+export type DumpsterContainerType = 'roll-off' | 'front-load';
+
 export type DumpsterSizeSpec = {
   slug: string;
   yards: number;
   label: string;
+  containerType: DumpsterContainerType;
+  /** Label shown above typicalPriceRange on cards & spec tables. */
+  pricingLabel: string;
   /** Default yardage used to filter /search (matches exact operator_sizes entries). */
   searchYards: number;
   /** Fallback nearby yardages when exact count is sparse (e.g. 12-yard -> 10 & 15 yd). */
@@ -26,9 +31,234 @@ export type DumpsterSizeSpec = {
 
 export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
   {
+    slug: '2-yard',
+    yards: 2,
+    label: '2 Yard Dumpster',
+    containerType: 'front-load',
+    pricingLabel: 'Typical monthly cost',
+    searchYards: 10,
+    nearbyYards: [10],
+    seoTitle: '2 Yard Dumpster Rental: Dimensions & Monthly Cost',
+    seoDescription:
+      'Compare 2-yard commercial dumpster dimensions (6×3×3 ft, ~12 trash bags) & $80–$175/mo weekly pickup prices for small offices, retail shops & cafes.',
+    tagline: 'Compact commercial front-load bin for small shops, offices & tight alleys',
+    directAnswer:
+      'A 2-yard commercial front-load dumpster typically measures 6 ft wide by 3 ft deep by 3 ft tall, holds about 10–12 33-gallon trash bags (400 lbs max), and costs $80–$175 per month for weekly pickup. It fits easily inside narrow alleys or small business enclosures where larger containers cannot fit.',
+    dimensions: '6 ft W × 3 ft D × 3 ft H',
+    typicalPriceRange: '$80–$175/mo',
+    weightAllowance: '~400 lbs per pickup',
+    pickupLoads: '~0.6 pickup truck load',
+    trashBags: '~10–12 33-gal bags',
+    drivewayFit: 'Fits compact parking-space enclosures and narrow rear business alleys.',
+    bestFor: [
+      'Small retail boutiques, salons, and convenience stores',
+      'Small offices (up to ~15–20 employees) generating light paper/trash',
+      'Coffee shops, bakeries, or small takeout cafes with frequent pickup',
+      'Properties with tight alley corrals or strict HOA/commercial space limits',
+    ],
+    watchOutFor: [
+      '2-yard dumpsters are permanent commercial front-load bins billed monthly — not one-time temporary residential roll-offs (for cleanouts, start at a 10-yard roll-off).',
+      'Exceeding the ~400 lb load cap with wet food waste or heavy construction rubble can trigger overweight surcharges or skipped lifts.',
+      'Check contract length, fuel/environmental fees, and automatic renewal clauses before signing a commercial waste agreement.',
+    ],
+    sizeUpSlug: '4-yard',
+    faqs: [
+      {
+        question: 'How big is a 2-yard dumpster and what are its dimensions?',
+        answer:
+          'A standard 2-yard commercial dumpster measures roughly 6 feet wide, 3 feet deep, and 3 feet tall — about the footprint of a standard office desk. It holds 2 cubic yards of trash, roughly equivalent to 10–12 33-gallon trash bags or six 64-gallon rolling carts.',
+      },
+      {
+        question: 'How much does a 2-yard dumpster cost per month?',
+        answer:
+          'A 2-yard front-load dumpster typically costs $80–$175 per month with once-weekly collection, depending on metro landfill rates and pickup frequency. Twice-weekly service generally adds 40–70% to the monthly rate.',
+      },
+      {
+        question: 'Can homeowners rent a 2-yard dumpster for a one-time cleanout?',
+        answer:
+          'Most waste haulers only offer 2-yard containers on ongoing commercial contracts rather than 7-day temporary drops. For a one-time residential cleanout, compare a 10-yard roll-off dumpster, a 3-yard Bagster bag, or single-load junk removal.',
+      },
+      {
+        question: 'How much weight can a 2-yard dumpster hold?',
+        answer:
+          'Most 2-yard commercial front-load containers carry a safe lift limit of roughly 400 pounds per pickup. Heavy construction debris like concrete, tile, or dirt should never be placed in a standard front-load bin.',
+      },
+    ],
+  },
+  {
+    slug: '4-yard',
+    yards: 4,
+    label: '4 Yard Dumpster',
+    containerType: 'front-load',
+    pricingLabel: 'Typical monthly cost',
+    searchYards: 10,
+    nearbyYards: [10],
+    seoTitle: '4 Yard Dumpster Rental: Dimensions & Monthly Cost',
+    seoDescription:
+      'Compare 4-yard commercial dumpster dimensions (6×4.5×4.5 ft, ~24 trash bags) & $110–$225/mo pickup costs for restaurants, offices & multi-unit properties.',
+    tagline: 'Mid-size commercial front-load bin for small restaurants, offices & retail',
+    directAnswer:
+      'A 4-yard commercial front-load dumpster typically measures 6 ft wide by 4.5 ft deep by 4.5 ft tall, holds roughly 20–24 33-gallon trash bags (~800 lbs max), and costs $110–$225 per month for weekly service. It is a staple size for small retail plazas, restaurants, and 10–25 unit apartment buildings.',
+    dimensions: '6 ft W × 4.5 ft D × 4.5 ft H',
+    typicalPriceRange: '$110–$225/mo',
+    weightAllowance: '~800 lbs per pickup',
+    pickupLoads: '~1.2 pickup truck loads',
+    trashBags: '~20–24 33-gal bags',
+    drivewayFit: 'Fits a single commercial parking stall with 40–50 ft of straight truck approach.',
+    bestFor: [
+      'Small restaurants, delis, and cafes with daily bagged waste',
+      'Mid-size offices (20–50 staff) and medical or dental clinics',
+      'Small retail storefronts, strip-mall suites, and churches',
+      'Small apartment buildings or condo associations (10–25 units)',
+    ],
+    watchOutFor: [
+      '4-yard bins use slanted or flat plastic lids that must close completely — overflowing lids often trigger $50–$125 overflow fees.',
+      'Front-load trucks need roughly 23 feet of vertical clearance overhead to lift the container over the cab safely.',
+      'For one-time renovations or cleanouts, a temporary 10- or 12-yard roll-off is cheaper and avoids multi-year commercial contracts.',
+    ],
+    sizeDownSlug: '2-yard',
+    sizeUpSlug: '6-yard',
+    faqs: [
+      {
+        question: 'How big is a 4-yard dumpster and what are its dimensions?',
+        answer:
+          'Most 4-yard commercial dumpsters measure 6 feet wide, 4 to 4.5 feet deep, and about 4.5 to 5 feet tall (often sloped slightly lower in front for easier loading). It holds 4 cubic yards — roughly 20–24 33-gallon trash bags or 1.2 pickup truck beds.',
+      },
+      {
+        question: 'How much does a 4-yard commercial dumpster cost?',
+        answer:
+          'Weekly service for a 4-yard front-load dumpster generally runs $110–$225 per month nationwide. Adding extra weekly pickups, lock bars, or casters increases monthly service charges.',
+      },
+      {
+        question: 'How much weight can a 4-yard dumpster hold?',
+        answer:
+          'Standard 4-yard front-load containers are rated for roughly 800 pounds per pickup. Wet food scraps and soaked cardboard add weight quickly, so restaurants often pair a 4-yard bin with twice-weekly pickups.',
+      },
+      {
+        question: 'Should I choose a 4-yard or 6-yard dumpster for my business?',
+        answer:
+          'Choose a 4-yard bin if your current trash carts stay under 20–24 bags per week and your enclosure depth is under 5 feet. Step up to a 6-yard container if cardboard boxes regularly prop the lid open — stepping up costs less than paying recurring overflow fees.',
+      },
+    ],
+  },
+  {
+    slug: '6-yard',
+    yards: 6,
+    label: '6 Yard Dumpster',
+    containerType: 'front-load',
+    pricingLabel: 'Typical monthly cost',
+    searchYards: 10,
+    nearbyYards: [10],
+    seoTitle: '6 Yard Dumpster Rental: Dimensions & Monthly Cost',
+    seoDescription:
+      'Compare 6-yard dumpster dimensions (6×5×6 ft, ~36 trash bags) & $140–$275/mo commercial service rates for apartments, strip centers & busy restaurants.',
+    tagline: 'High-volume commercial front-load dumpster for apartments, retail & hospitality',
+    directAnswer:
+      'A 6-yard commercial dumpster typically measures 6 ft wide by 5 ft deep by 6 ft tall, holds about 32–36 33-gallon trash bags (~1,200 lbs max), and costs $140–$275 per month for weekly collection. Many models feature a side sliding door so staff can load heavy bags without lifting overhead.',
+    dimensions: '6 ft W × 5 ft D × 6 ft H',
+    typicalPriceRange: '$140–$275/mo',
+    weightAllowance: '~1,200 lbs per pickup',
+    pickupLoads: '~2 pickup truck loads',
+    trashBags: '~32–36 33-gal bags',
+    drivewayFit: 'Requires a dedicated concrete pad (~10×10 ft enclosure) and clear overhead fork clearance.',
+    bestFor: [
+      'Mid-size apartment complexes and HOA communities (25–50 units)',
+      'Full-service restaurants, hotels, and catering kitchens',
+      'Grocery stores, auto shops, and medium retail plazas',
+      'Office parks and commercial warehouses up to ~15,000 sq ft',
+    ],
+    watchOutFor: [
+      'At 6 feet tall, request a sliding side door if employees or tenants load heavy bagged trash daily.',
+      'Breaking down cardboard boxes (or adding a dedicated recycling bin) often lets a 6-yard bin serve twice the volume without adding pickup days.',
+      'Confirm concrete pad thickness (6+ inches reinforced) so front-load truck axles do not crack asphalt parking lots.',
+    ],
+    sizeDownSlug: '4-yard',
+    sizeUpSlug: '8-yard',
+    faqs: [
+      {
+        question: 'How big is a 6-yard dumpster and what are its dimensions?',
+        answer:
+          'A standard 6-yard commercial dumpster measures roughly 6 feet wide, 5 feet deep, and 5.5 to 6 feet high. It holds 6 cubic yards of waste — equal to roughly 32–36 33-gallon garbage bags or two full-size pickup truck beds.',
+      },
+      {
+        question: 'How much does a 6-yard dumpster cost per month?',
+        answer:
+          'Monthly commercial service for a 6-yard dumpster typically costs $140–$275 for one pickup per week. High-cost coastal cities or 2–3× weekly collection schedules commonly range from $300 to $550+ per month.',
+      },
+      {
+        question: 'Can I rent a 6-yard dumpster for a temporary home project?',
+        answer:
+          'A few regional haulers rent 6-yard mini roll-offs for tight city alleys, though most operators start temporary residential rentals at 10 yards. In most metros, a 10-yard roll-off costs nearly the same as a 6-yard drop with 67% more capacity.',
+      },
+      {
+        question: 'How much weight can a 6-yard dumpster hold?',
+        answer:
+          'Most 6-yard front-load containers support up to ~1,200 pounds per lift. Keep bulky remodeling debris, concrete, and pallets out of front-load bins and use a temporary roll-off container for renovations.',
+      },
+    ],
+  },
+  {
+    slug: '8-yard',
+    yards: 8,
+    label: '8 Yard Dumpster',
+    containerType: 'front-load',
+    pricingLabel: 'Typical monthly cost',
+    searchYards: 10,
+    nearbyYards: [10],
+    seoTitle: '8 Yard Dumpster Rental: Dimensions & Monthly Cost',
+    seoDescription:
+      'Compare 8-yard commercial dumpster dimensions (6×6×7 ft, ~48 trash bags) & $175–$350/mo pricing for large apartments, warehouses & shopping centers.',
+    tagline: 'Largest standard front-load dumpster for high-traffic commercial properties',
+    directAnswer:
+      'An 8-yard commercial dumpster typically measures 6 ft wide by 6 ft deep by 6.5–7 ft tall, holds about 45–50 33-gallon trash bags (~1,600 lbs max), and costs $175–$350 per month for weekly service. It is the largest standard front-load container for shopping centers, warehouses, and large apartment properties.',
+    dimensions: '6 ft W × 6 ft D × 6.5–7 ft H',
+    typicalPriceRange: '$175–$350/mo',
+    weightAllowance: '~1,600 lbs per pickup',
+    pickupLoads: '~2.5 pickup truck loads',
+    trashBags: '~45–50 33-gal bags',
+    drivewayFit: 'Needs a reinforced commercial concrete pad and wide straight-in approach for front-load forks.',
+    bestFor: [
+      'Large apartment buildings and multi-family communities (50+ units)',
+      'Shopping centers, big-box retail stores, and distribution warehouses',
+      'Schools, campuses, large restaurants, and hospitality venues',
+      'Commercial properties needing maximum cardboard or trash volume between pickups',
+    ],
+    watchOutFor: [
+      'With walls up to 7 feet tall, side sliding doors are virtually essential for safe employee loading.',
+      'Check lock-bar options if unauthorized illegal dumping from neighboring lots is filling your bin before pickup day.',
+      'For construction build-outs, tenant demo, or heavy debris, rent a temporary 20- to 40-yard commercial roll-off instead of overloading a front-load bin.',
+    ],
+    sizeDownSlug: '6-yard',
+    sizeUpSlug: '10-yard',
+    faqs: [
+      {
+        question: 'How big is an 8-yard dumpster and what are its dimensions?',
+        answer:
+          'Standard 8-yard front-load dumpsters measure 6 feet wide, 6 feet deep, and 6.5 to 7 feet tall. It holds 8 cubic yards of waste — roughly 45–50 33-gallon trash bags or 2.5 pickup truck loads.',
+      },
+      {
+        question: 'How much does an 8-yard dumpster cost per month?',
+        answer:
+          'An 8-yard commercial dumpster typically costs $175–$350 per month for once-weekly pickup, and $350–$700+ per month for 2–3 pickups per week depending on regional disposal fees and recycling bundles.',
+      },
+      {
+        question: 'What is the difference between an 8-yard and a 10-yard dumpster?',
+        answer:
+          'An 8-yard container is a tall, lidded commercial front-load bin serviced on recurring monthly routes, while a 10-yard dumpster is an open-top temporary roll-off delivered for 7–14 day residential cleanouts, remodels, or heavy concrete/dirt hauls.',
+      },
+      {
+        question: 'How much weight can an 8-yard dumpster hold?',
+        answer:
+          'Most 8-yard commercial dumpsters carry a lift limit of approximately 1,600 pounds. They are built for high-volume light commercial trash and cardboard rather than dense construction materials.',
+      },
+    ],
+  },
+  {
     slug: '10-yard',
     yards: 10,
     label: '10 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 10,
     seoTitle: '10 Yard Dumpster Rental: Dimensions, Cost ($250–$450)',
     seoDescription:
@@ -54,17 +284,18 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Heavy concrete or dirt loads usually require a dedicated clean-load container; ask your local hauler before mixing materials.',
       'Confirm the exact weight cap (1 vs. 2 tons) because overage rates run $40–$100+ per extra ton.',
     ],
+    sizeDownSlug: '8-yard',
     sizeUpSlug: '12-yard',
     faqs: [
+      {
+        question: 'How big is a 10-yard dumpster and what are its dimensions?',
+        answer:
+          'Most 10-yard roll-off dumpsters measure roughly 12 feet long, 8 feet wide, and 3.5 to 4 feet tall — smaller than a standard midsize SUV footprint. It holds 10 cubic yards, equal to about 3 full-size pickup truck loads or 50–60 33-gallon trash bags.',
+      },
       {
         question: 'How much does a 10-yard dumpster rental cost?',
         answer:
           'A 10-yard dumpster typically costs $250–$450 for a 7-day rental, including delivery, pickup, and 1–3 tons of disposal. Midwest and Southern markets trend closer to $250–$375, while coastal and Northeast metros often land between $375 and $525.',
-      },
-      {
-        question: 'What are the dimensions of a 10-yard dumpster?',
-        answer:
-          'Most 10-yard roll-off dumpsters measure roughly 12 feet long, 8 feet wide, and 3.5 to 4 feet tall. Exact footprints vary slightly by hauler (some lowboy heavy-debris boxes are shorter and wider), so confirm clearance for tight driveways.',
       },
       {
         question: 'Will a 10-yard dumpster fit in a residential driveway?',
@@ -82,6 +313,8 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     slug: '12-yard',
     yards: 12,
     label: '12 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 12,
     nearbyYards: [10, 15],
     seoTitle: '12 Yard Dumpster Rental: Dimensions, Cost ($275–$475)',
@@ -112,14 +345,14 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     sizeUpSlug: '15-yard',
     faqs: [
       {
+        question: 'How big is a 12-yard dumpster and what are its dimensions?',
+        answer:
+          'A standard 12-yard roll-off measures 12 to 14 feet long, 7.5 to 8 feet wide, and about 3.5 to 4.5 feet high — holding about 3.5–4 pickup truck loads (60–70 trash bags). Many residential operators also offer rubber-wheel 12-yard dump trailers designed specifically to protect concrete and paver driveways.',
+      },
+      {
         question: 'How much does a 12-yard dumpster rental cost?',
         answer:
           'Most 12-yard dumpster rentals run $275–$475 for a standard 7-day rental with 1.5–3 tons included. Pricing sits only $25–$50 above a 10-yard box in most markets, making it strong value when you are close to maxing out a 10-yard container.',
-      },
-      {
-        question: 'What are the dimensions of a 12-yard dumpster?',
-        answer:
-          'A standard 12-yard roll-off measures 12 to 14 feet long, 7.5 to 8 feet wide, and about 3.5 to 4.5 feet high. Many residential haulers also offer rubber-wheel 12-yard dump trailers designed specifically to protect concrete and paver driveways.',
       },
       {
         question: 'How big is a 12-yard dumpster compared to a 10-yard or 15-yard?',
@@ -137,6 +370,8 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     slug: '15-yard',
     yards: 15,
     label: '15 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 15,
     seoTitle: '15 Yard Dumpster Rental: Dimensions, Cost ($325–$525)',
     seoDescription:
@@ -166,14 +401,14 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     sizeUpSlug: '20-yard',
     faqs: [
       {
+        question: 'How big is a 15-yard dumpster and what are its dimensions?',
+        answer:
+          'Most 15-yard roll-off containers measure about 16 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high — holding roughly 4.5 pickup truck loads (80–90 trash bags). That low wall height makes walking in heavy cabinets or tossing debris over the side straightforward for DIY projects.',
+      },
+      {
         question: 'How much does a 15-yard dumpster cost to rent?',
         answer:
           'A 15-yard dumpster typically costs $325–$525 for a 7-day rental including delivery, pickup, and 2–3 tons of weight allowance. High-tipping-fee coastal cities can reach $550–$675, while Midwest and Southern markets frequently start near $300–$375.',
-      },
-      {
-        question: 'What are the dimensions of a 15-yard dumpster?',
-        answer:
-          'Most 15-yard roll-off containers measure about 16 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high. That low wall height makes walking in heavy cabinets or tossing debris over the side straightforward for DIY projects.',
       },
       {
         question: 'Is a 15-yard or 20-yard dumpster better for a kitchen remodel?',
@@ -191,6 +426,8 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     slug: '20-yard',
     yards: 20,
     label: '20 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 20,
     seoTitle: '20 Yard Dumpster Rental: Dimensions, Cost ($350–$575)',
     seoDescription:
@@ -220,19 +457,19 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     sizeUpSlug: '30-yard',
     faqs: [
       {
+        question: 'How big is a 20-yard dumpster and what are its dimensions?',
+        answer:
+          'Standard 20-yard roll-off dumpsters measure roughly 22 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high — holding about 6 full-size pickup truck loads (110–130 trash bags). Because the side walls stay around chest height, it is much easier to load by hand than taller 30- and 40-yard containers.',
+      },
+      {
         question: 'How much does a 20-yard dumpster rental cost?',
         answer:
           'A 20-yard dumpster typically costs $350–$575 nationwide for a 7-day rental with 2–4 tons included. Prices start near $325–$450 in lower-cost Midwest and Texas markets and reach $600–$850 in New York, Boston, and coastal California.',
       },
       {
-        question: 'What are the dimensions of a 20-yard dumpster?',
+        question: 'How much weight can a 20-yard dumpster hold?',
         answer:
-          'Standard 20-yard roll-off dumpsters measure roughly 22 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high. Because the side walls stay around chest height, it is much easier to load by hand than taller 30- and 40-yard containers.',
-      },
-      {
-        question: 'How many pickup truck loads fit in a 20-yard dumpster?',
-        answer:
-          'A 20-yard dumpster holds about 6 standard full-size pickup truck loads (or roughly 110–130 33-gallon contractor trash bags). It offers the lowest cost per cubic yard of any residential roll-off size.',
+          'Most 20-yard dumpster quotes include 2 to 4 tons (4,000–8,000 lbs) in the base price, with maximum safe road-legal haul limits typically around 5–6 tons. Exceeding included tonnage incurs $45–$100+ per extra ton.',
       },
       {
         question: 'Will a 20-yard dumpster handle a full roof replacement?',
@@ -245,6 +482,8 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     slug: '30-yard',
     yards: 30,
     label: '30 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 30,
     seoTitle: '30 Yard Dumpster Rental: Dimensions, Cost ($450–$725)',
     seoDescription:
@@ -274,14 +513,14 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     sizeUpSlug: '40-yard',
     faqs: [
       {
+        question: 'How big is a 30-yard dumpster and what are its dimensions?',
+        answer:
+          'Most 30-yard roll-offs measure 22 feet long, 7.5 to 8 feet wide, and 5.5 to 6 feet high — holding about 9 full-size pickup truck loads (170–190 trash bags). It occupies the same driveway footprint as a 20-yard container but adds 1.5–2 feet of wall height for 50% extra volume.',
+      },
+      {
         question: 'How much does a 30-yard dumpster rental cost?',
         answer:
           'A 30-yard dumpster generally costs $450–$725 for a 7-day rental with 3–5 tons included. Major Northeast and West Coast metros often price between $650 and $950 depending on local landfill tipping fees.',
-      },
-      {
-        question: 'What are the dimensions of a 30-yard dumpster?',
-        answer:
-          'Most 30-yard roll-offs measure 22 feet long, 7.5 to 8 feet wide, and 5.5 to 6 feet high. It occupies the same driveway footprint as a 20-yard container but adds 1.5–2 feet of wall height for 50% extra volume.',
       },
       {
         question: 'What is the weight limit on a 30-yard dumpster?',
@@ -299,6 +538,8 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     slug: '40-yard',
     yards: 40,
     label: '40 Yard Dumpster',
+    containerType: 'roll-off',
+    pricingLabel: 'Typical 7-day price',
     searchYards: 40,
     seoTitle: '40 Yard Dumpster Rental: Dimensions, Cost ($550–$875)',
     seoDescription:
@@ -327,14 +568,14 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     sizeDownSlug: '30-yard',
     faqs: [
       {
+        question: 'How big is a 40-yard dumpster and what are its dimensions?',
+        answer:
+          'Standard 40-yard roll-off containers measure 22 feet long, 7.5 to 8 feet wide, and 7.5 to 8 feet tall — holding about 12 pickup truck loads (230–250 trash bags). Because the walls are 8 feet high, crews typically load through the rear swinging door or use machinery/chutes.',
+      },
+      {
         question: 'How much does a 40-yard dumpster rental cost?',
         answer:
           'A 40-yard dumpster typically costs $550–$875+ for a standard 7-to-14-day rental with 4–6 tons included. Dense coastal metros and heavy C&D loads can exceed $950–$1,200 depending on local transfer-station tipping rates.',
-      },
-      {
-        question: 'What are the dimensions of a 40-yard dumpster?',
-        answer:
-          'Standard 40-yard roll-off containers measure 22 feet long, 7.5 to 8 feet wide, and 7.5 to 8 feet tall. Because the walls are 8 feet high, crews typically load through the rear swinging door or use machinery/chutes.',
       },
       {
         question: 'How much weight can a 40-yard dumpster legally haul?',
@@ -352,6 +593,14 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
 
 export function getAllSizeSpecs(): readonly DumpsterSizeSpec[] {
   return SIZE_SPECS;
+}
+
+export function getRollOffSizeSpecs(): readonly DumpsterSizeSpec[] {
+  return SIZE_SPECS.filter((s) => s.containerType === 'roll-off');
+}
+
+export function getCommercialSizeSpecs(): readonly DumpsterSizeSpec[] {
+  return SIZE_SPECS.filter((s) => s.containerType === 'front-load');
 }
 
 export function getSizeSpecBySlug(slug: string): DumpsterSizeSpec | null {

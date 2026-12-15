@@ -1,14 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { getAllSizeSpecs, getSizeSpecBySlug, sizeSlugForYards } from './sizes';
+import {
+  getAllSizeSpecs,
+  getCommercialSizeSpecs,
+  getRollOffSizeSpecs,
+  getSizeSpecBySlug,
+  sizeSlugForYards,
+} from './sizes';
 
 describe('sizes catalog', () => {
-  test('includes all 6 core residential/commercial roll-off sizes including 12-yard', () => {
-    const specs = getAllSizeSpecs();
-    expect(specs.map((s) => s.yards)).toEqual([10, 12, 15, 20, 30, 40]);
+  test('includes all 6 roll-off sizes and 4 commercial front-load sizes', () => {
+    expect(getRollOffSizeSpecs().map((s) => s.yards)).toEqual([10, 12, 15, 20, 30, 40]);
+    expect(getCommercialSizeSpecs().map((s) => s.yards)).toEqual([2, 4, 6, 8]);
+    expect(getAllSizeSpecs().map((s) => s.yards)).toEqual([2, 4, 6, 8, 10, 12, 15, 20, 30, 40]);
     expect(getSizeSpecBySlug('12-yard')?.yards).toBe(12);
     expect(getSizeSpecBySlug('12-YARD')?.yards).toBe(12);
+    expect(getSizeSpecBySlug('6-yard')?.containerType).toBe('front-load');
     expect(getSizeSpecBySlug('99-yard')).toBeNull();
     expect(sizeSlugForYards(20)).toBe('20-yard');
+    expect(sizeSlugForYards(4)).toBe('4-yard');
   });
 
   test('every size spec has clean SERP metadata within length limits and valid FAQs', () => {

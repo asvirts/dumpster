@@ -6,6 +6,7 @@ import { Route as RootRoute } from '../routes/__root';
 import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
 
 const links = [
+  { href: '/services', label: 'Services' },
   { href: '/sizes', label: 'Sizes' },
   { href: '/guides', label: 'Guides' },
 ] as const;
