@@ -1,14 +1,29 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { ADSENSE_CLIENT } from '../../lib/constants';
-import { getAllGuides } from '../../lib/guides';
+import { getAllGuides, type Guide } from '../../lib/guides';
 import { breadcrumbJsonLd, itemListJsonLd, pageSeoHead, pageTitle } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { Route as RootRoute } from '../__root';
 
-const TITLE = pageTitle('Dumpster Rental Guides');
+const TITLE = pageTitle('Dumpster Rental Guides & Comparisons');
 const DESCRIPTION =
-  'Size guides, 2026 dumpster rental costs, accepted materials, and street permit rules for smarter local bookings.';
+  '2026 dumpster rental prices, size guides, Bagster & junk removal comparisons, accepted items checklists, and municipal street permit rules.';
+
+const CATEGORY_SECTIONS: Array<{ key: string; eyebrow: string; heading: string }> = [
+  { key: 'basics', eyebrow: 'Core planning', heading: 'Pricing, sizes & rental basics' },
+  {
+    key: 'comparisons',
+    eyebrow: 'Compare options',
+    heading: 'Dumpsters vs. junk removal, Bagster & national haulers',
+  },
+  {
+    key: 'materials',
+    eyebrow: 'Disposal rules',
+    heading: 'What can & cannot go in a dumpster',
+  },
+  { key: 'local', eyebrow: 'Municipal rules', heading: 'Permits & placement' },
+];
 
 export const Route = createFileRoute('/_public/guides/')({
   loader: () => ({ guides: getAllGuides() }),
@@ -35,6 +50,21 @@ export const Route = createFileRoute('/_public/guides/')({
 function GuidesIndexPage() {
   const { guides } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
+
+  const knownKeys = new Set(CATEGORY_SECTIONS.map((s) => s.key));
+  const grouped: Array<{ eyebrow: string; heading: string; items: Guide[] }> = CATEGORY_SECTIONS.map(
+    (sec) => ({
+      eyebrow: sec.eyebrow,
+      heading: sec.heading,
+      items: guides.filter((g) => g.category === sec.key),
+    }),
+  ).filter((g) => g.items.length > 0);
+
+  const otherGuides = guides.filter((g) => !knownKeys.has(g.category));
+  if (otherGuides.length > 0) {
+    grouped.push({ eyebrow: 'More guides', heading: 'Additional resources', items: otherGuides });
+  }
+
   const jsonLdItems = [
     itemListJsonLd(
       guides.map((g) => ({ name: g.title, url: `${siteUrl}/guides/${g.slug}` })),
@@ -62,29 +92,38 @@ function GuidesIndexPage() {
             Dumpster rental guides
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
-            Practical education to avoid overages, permit surprises, and wrong-size containers.
+            Practical pricing, sizing, disposal rules, and side-by-side comparisons to avoid weight
+            overages, broker markups, and permit surprises.
           </p>
         </div>
       </div>
-      <div className="container-page space-y-10 py-12">
-        <ul className="grid gap-5 sm:grid-cols-2">
-          {guides.map((g) => (
-            <li key={g.slug}>
-              <Link
-                to="/guides/$slug"
-                params={{ slug: g.slug }}
-                className="card block p-6 text-ink no-underline"
-              >
-                <p className="eyebrow text-muted">{g.category}</p>
-                <h2 className="mt-2 text-lg font-bold">{g.title}</h2>
-                <p className="mt-2 text-sm text-muted">{g.description}</p>
-                <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
-                  Read the guide →
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="container-page space-y-12 py-12">
+        {grouped.map((group) => (
+          <section key={group.heading}>
+            <p className="eyebrow text-brand-600">{group.eyebrow}</p>
+            <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+              {group.heading}
+            </h2>
+            <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+              {group.items.map((g) => (
+                <li key={g.slug}>
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: g.slug }}
+                    className="card block h-full p-6 text-ink no-underline"
+                  >
+                    <p className="eyebrow text-muted">{g.category}</p>
+                    <h3 className="mt-2 text-lg font-bold">{g.title}</h3>
+                    <p className="mt-2 text-sm text-muted">{g.description}</p>
+                    <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                      Read the guide →
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         <PartnerQuoteBox context="guide" variant="compact" />
       </div>

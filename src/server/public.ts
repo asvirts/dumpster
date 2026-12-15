@@ -20,6 +20,7 @@ import {
   getStateDirectory,
   searchOperators,
 } from '../lib/search';
+import { getServiceSpecBySlug } from '../lib/services';
 import { getSizeSpecBySlug } from '../lib/sizes';
 import { stateName } from '../lib/states';
 
@@ -80,6 +81,53 @@ export const getSizePageData = createServerFn({ method: 'GET' })
       spec,
       exactOperatorCount: exactOperatorIds.size,
       nearbyOperatorCount: nearbyOperatorIds.size,
+      cities: priorityCities.map((c) => ({
+        id: c.id,
+        name: c.name,
+        state: c.state,
+        slug: c.slug,
+        stateSlug: c.stateSlug,
+      })),
+    };
+  });
+
+export const getServicePageData = createServerFn({ method: 'GET' })
+  .validator(z.object({ slug: z.string() }))
+  .handler(async ({ data }) => {
+    const spec = getServiceSpecBySlug(data.slug);
+    if (!spec) return null;
+    const db = getDb();
+    const { filterCriteria } = spec;
+
+    const [priorityCities, searchRes] = await Promise.all([
+      getPriorityCities(db),
+      searchOperators(db, {
+        material: filterCriteria.material,
+        sameDayOnly: filterCriteria.sameDayOnly,
+        drivewayOnly: filterCriteria.drivewayOnly,
+        size: filterCriteria.minYards,
+        verifiedOnly: true,
+        excludeBrokers: true,
+        sort: 'quality',
+      }),
+    ]);
+
+    return {
+      spec,
+      matchingOperatorCount: searchRes.operators.length,
+      featuredOperators: searchRes.operators.slice(0, 8).map((op) => ({
+        id: op.id,
+        name: op.name,
+        slug: op.slug,
+        hq: op.hqCity && op.hqState ? `${op.hqCity}, ${op.hqState}` : null,
+        price:
+          op.pricingMin != null && op.pricingMax != null
+            ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
+            : null,
+        sizes: op.sizes,
+        sameDayCapable: Boolean(op.sameDayCapable),
+        drivewaySuitable: Boolean(op.drivewaySuitable),
+      })),
       cities: priorityCities.map((c) => ({
         id: c.id,
         name: c.name,

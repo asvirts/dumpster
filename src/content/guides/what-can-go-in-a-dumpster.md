@@ -1,7 +1,7 @@
 ---
 title: What Can Go in a Dumpster? Allowed & Prohibited Items
 description: Complete checklist of accepted dumpster materials, banned hazardous items, per-item surcharge rules (mattresses, tires, appliances) & heavy-debris limits.
-updated: 2026-12-12
+updated: 2026-12-14
 category: basics
 ---
 
@@ -24,17 +24,17 @@ Dense materials are legal to dispose of, but they weigh far more than household 
 
 - **Concrete, brick, asphalt, and clean fill dirt** weigh 1.5–2+ tons per cubic yard. Most local operators require a dedicated **heavy-debris [10-yard dumpster](/sizes/10-yard)** (sometimes half-loaded on a 20-yard box) and prohibit mixing household trash into clean concrete loads so the load can be crushed and recycled.
 - **Roofing shingles** are accepted by almost all haulers, typically in [15-yard](/sizes/15-yard) or [20-yard dumpsters](/sizes/20-yard), but multi-layer roofs quickly exceed 2–3 ton caps. Confirm your included tonnage before tearing off.
-- **Yard waste & green debris** (branches, brush, sod) is accepted in many markets, though several states and metros like [Seattle](/dumpster-rental/wa/seattle) and [San Francisco](/dumpster-rental/ca/san-francisco) require clean green-waste separation for composting.
+- **Yard waste & green debris** (branches, brush, sod) is accepted in many markets, though several states and metros like [Seattle](/dumpster-rental/wa/seattle) and [San Francisco](/dumpster-rental/ca/san-francisco) require clean green-waste separation for composting. See our [yard waste dumpster rules guide](/guides/can-you-put-yard-waste-in-a-dumpster).
 
 ## Common Surcharge Items That Surprise Renters
 
 Even non-toxic household items can trigger extra fees at local transfer stations:
 
-1. **Mattresses & box springs**: Banned from standard trash in states like Massachusetts ([Boston](/dumpster-rental/ma/boston)), Connecticut ([Hartford](/dumpster-rental/ct/hartford)), Rhode Island ([Providence](/dumpster-rental/ri/providence)), and California, or billed $25–$75 each elsewhere.
+1. **[Mattresses & box springs](/guides/can-you-put-a-mattress-in-a-dumpster)**: Banned from standard trash in states like Massachusetts ([Boston](/dumpster-rental/ma/boston)), Connecticut ([Hartford](/dumpster-rental/ct/hartford)), Rhode Island ([Providence](/dumpster-rental/ri/providence)), Oregon, and California, or billed $25–$75 each elsewhere.
 2. **Appliances with refrigerants**: Refrigerators, freezers, dehumidifiers, and window AC units cannot be dumped unless Freon is professionally evacuated and tagged.
-3. **Tires**: Prohibited in most landfills unless shredded; haulers either ban them or charge $15–$50 per tire.
+3. **[Tires](/guides/can-you-put-tires-in-a-dumpster)**: Prohibited in most landfills unless shredded; haulers either ban them or charge $15–$50 per tire.
 4. **Paint & stains**: Wet latex or oil-based paint is banned. Dried, completely hardened latex paint (mixed with cat litter or paint hardener, lids removed) is accepted in many — but not all — jurisdictions.
-5. **Electronics (e-waste)**: TVs, monitors, and computers are banned from landfill disposal in over half of US states.
+5. **[Electronics & TVs (e-waste)](/guides/can-you-put-a-tv-in-a-dumpster)**: TVs, monitors, and computers are banned from landfill disposal in over half of US states.
 
 ## 4-Step Checklist Before You Load
 
@@ -57,4 +57,4 @@ If a driver spots a banned item before hauling, they may ask you to remove it or
 ### Can I throw concrete and regular trash in the same dumpster?
 Usually no, or only in very small quantities. Mixing concrete, brick, or dirt with regular construction or household trash prevents recycling, spikes your tonnage bill, and can push a large container over legal road weight limits. Rent a dedicated 10-yard clean-load box for heavy inert debris.
 
-**Related guides:** [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Compare all sizes](/sizes) · [Dumpster size guide](/guides/dumpster-size-guide) · [Permits overview](/guides/dumpster-permits-overview)
+**Related guides:** [Can you put a mattress in a dumpster?](/guides/can-you-put-a-mattress-in-a-dumpster) · [Can you put a TV in a dumpster?](/guides/can-you-put-a-tv-in-a-dumpster) · [Can you put tires in a dumpster?](/guides/can-you-put-tires-in-a-dumpster) · [Can you put yard waste in a dumpster?](/guides/can-you-put-yard-waste-in-a-dumpster) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost)

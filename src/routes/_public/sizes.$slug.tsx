@@ -1,11 +1,19 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
   pageSeoHead,
 } from '../../lib/seo';
-import { getAllSizeSpecs, getSizeSpecBySlug } from '../../lib/sizes';
+import {
+  getCommercialSizeSpecs,
+  getRollOffSizeSpecs,
+  getSizeSpecBySlug,
+} from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getSizePageData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
@@ -35,7 +43,8 @@ function SizeDetailPage() {
   const { spec, exactOperatorCount, nearbyOperatorCount, cities } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
 
-  const allSizes = getAllSizeSpecs();
+  const isCommercial = spec.containerType === 'front-load';
+  const siblingSizes = isCommercial ? getCommercialSizeSpecs() : getRollOffSizeSpecs();
   const sizeDown = spec.sizeDownSlug ? getSizeSpecBySlug(spec.sizeDownSlug) : null;
   const sizeUp = spec.sizeUpSlug ? getSizeSpecBySlug(spec.sizeUpSlug) : null;
   const url = `${siteUrl}/sizes/${spec.slug}`;
@@ -49,8 +58,9 @@ function SizeDetailPage() {
     faqJsonLd(spec.faqs),
   ];
 
-  const operatorCoverageText =
-    exactOperatorCount > 0
+  const operatorCoverageText = isCommercial
+    ? 'Compare commercial waste & temporary roll-off quotes by city or ZIP'
+    : exactOperatorCount > 0
       ? `${exactOperatorCount} verified local hauler${exactOperatorCount === 1 ? '' : 's'} nationwide list ${spec.yards}-yard containers`
       : nearbyOperatorCount > 0
         ? `${nearbyOperatorCount} verified local haulers nationwide offer ${spec.yards}-yard or nearby ${spec.nearbyYards?.join('/')} yd containers`
@@ -83,7 +93,11 @@ function SizeDetailPage() {
             <span className="text-brand-400">{spec.label}</span>
           </nav>
 
-          <p className="eyebrow mt-6 text-brand-400">{spec.yards}-yard roll-off guide</p>
+          <p className="eyebrow mt-6 text-brand-400">
+            {isCommercial
+              ? `${spec.yards}-yard commercial front-load guide`
+              : `${spec.yards}-yard roll-off dimensions & pricing`}
+          </p>
           <h1 className="mt-3 font-display text-3xl uppercase leading-tight tracking-tight sm:text-5xl">
             <span className="text-brand-500">{spec.yards} Yard</span> Dumpster Rental
           </h1>
@@ -100,42 +114,50 @@ function SizeDetailPage() {
         </div>
       </div>
 
-      <div className="container-page space-y-12 py-12">
-        {/* Spec strip */}
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-              Typical dimensions
-            </p>
-            <p className="mt-2 font-mono text-lg font-bold text-ink">{spec.dimensions}</p>
-          </div>
-          <div className="card p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-              Typical 7-day price
-            </p>
-            <p className="mt-2 font-mono text-lg font-bold text-brand-600">
-              {spec.typicalPriceRange}
-            </p>
-          </div>
-          <div className="card p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-              Capacity
-            </p>
-            <p className="mt-2 font-semibold text-ink">{spec.pickupLoads}</p>
-            <p className="mt-0.5 font-mono text-xs text-muted">{spec.trashBags}</p>
-          </div>
-          <div className="card p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-              Weight allowance
-            </p>
-            <p className="mt-2 font-mono text-lg font-bold text-ink">{spec.weightAllowance}</p>
+      <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
+        {/* Dimensions & Spec strip */}
+        <section>
+          <p className="eyebrow text-brand-600">Dimensions &amp; capacity</p>
+          <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
+            How big is a {spec.yards}-yard dumpster?
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="card p-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                {spec.yards}-yard dimensions
+              </p>
+              <p className="mt-2 font-mono text-lg font-bold text-ink">{spec.dimensions}</p>
+            </div>
+            <div className="card p-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                {spec.pricingLabel}
+              </p>
+              <p className="mt-2 font-mono text-lg font-bold text-brand-600">
+                {spec.typicalPriceRange}
+              </p>
+            </div>
+            <div className="card p-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                Capacity
+              </p>
+              <p className="mt-2 font-semibold text-ink">{spec.pickupLoads}</p>
+              <p className="mt-0.5 font-mono text-xs text-muted">{spec.trashBags}</p>
+            </div>
+            <div className="card p-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                Weight limit
+              </p>
+              <p className="mt-2 font-mono text-lg font-bold text-ink">{spec.weightAllowance}</p>
+            </div>
           </div>
         </section>
+
+        <PartnerQuoteBox context="guide" size={String(spec.yards)} slug={spec.slug} />
 
         {/* Best for + Watch out for */}
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="card p-6">
-            <p className="eyebrow text-brand-600">Best projects</p>
+            <p className="eyebrow text-brand-600">Best fit</p>
             <h2 className="mt-2 font-display text-2xl uppercase tracking-tight text-ink">
               What a {spec.yards}-yard dumpster fits
             </h2>
@@ -145,7 +167,10 @@ function SizeDetailPage() {
               ))}
             </ul>
             <p className="mt-4 border-t border-border pt-4 text-sm text-charcoal-700">
-              <strong className="text-ink">Driveway fit:</strong> {spec.drivewayFit}
+              <strong className="text-ink">
+                {isCommercial ? 'Site & enclosure fit:' : 'Driveway fit:'}
+              </strong>{' '}
+              {spec.drivewayFit}
             </p>
           </div>
 
@@ -189,7 +214,8 @@ function SizeDetailPage() {
         <section>
           <p className="eyebrow text-brand-600">Compare sizes</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
-            How a {spec.yards}-yard compares to other roll-offs
+            How a {spec.yards}-yard compares to other{' '}
+            {isCommercial ? 'commercial bins' : 'roll-offs'}
           </h2>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full border-2 border-charcoal-900 text-left text-sm">
@@ -198,17 +224,19 @@ function SizeDetailPage() {
                   <th className="px-4 py-3">Size</th>
                   <th className="px-4 py-3">Dimensions</th>
                   <th className="px-4 py-3">Capacity</th>
-                  <th className="px-4 py-3">Typical 7-day price</th>
+                  <th className="px-4 py-3">{spec.pricingLabel}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-white">
-                {allSizes.map((s) => {
+                {siblingSizes.map((s) => {
                   const isCurrent = s.slug === spec.slug;
                   return (
                     <tr key={s.slug} className={isCurrent ? 'bg-brand-50 font-semibold' : ''}>
                       <td className="px-4 py-3">
                         {isCurrent ? (
-                          <span className="font-bold text-brand-700">{s.yards} yard (this size)</span>
+                          <span className="font-bold text-brand-700">
+                            {s.yards} yard (this size)
+                          </span>
                         ) : (
                           <Link
                             to="/sizes/$slug"
@@ -222,7 +250,9 @@ function SizeDetailPage() {
                       <td className="px-4 py-3 font-mono text-xs text-charcoal-700">
                         {s.dimensions}
                       </td>
-                      <td className="px-4 py-3 text-charcoal-700">{s.pickupLoads}</td>
+                      <td className="px-4 py-3 text-charcoal-700">
+                        {isCommercial ? s.trashBags : s.pickupLoads}
+                      </td>
                       <td className="px-4 py-3 font-mono text-xs font-bold text-brand-700">
                         {s.typicalPriceRange}
                       </td>
@@ -232,6 +262,11 @@ function SizeDetailPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-muted">
+            <Link to="/sizes" className="font-semibold text-brand-600">
+              Compare all 2–40 yard commercial &amp; roll-off dumpster sizes →
+            </Link>
+          </p>
         </section>
 
         {/* Rent by city */}
@@ -265,7 +300,7 @@ function SizeDetailPage() {
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
-            {spec.label} FAQ
+            {spec.label} dimensions &amp; pricing FAQ
           </h2>
           <dl className="mt-5 space-y-5">
             {spec.faqs.map((f) => (
@@ -286,12 +321,17 @@ function SizeDetailPage() {
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
             <li>
               <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
-                2026 dumpster rental costs
+                2026 dumpster rental prices
               </Link>
             </li>
             <li>
               <Link to="/guides/$slug" params={{ slug: 'dumpster-size-guide' }}>
                 Complete dumpster size guide
+              </Link>
+            </li>
+            <li>
+              <Link to="/guides/$slug" params={{ slug: 'residential-vs-commercial' }}>
+                Residential vs. commercial rentals
               </Link>
             </li>
             <li>
@@ -307,6 +347,8 @@ function SizeDetailPage() {
           </ul>
         </section>
       </div>
+
+      <MobileMonetizationBar context="guide" size={String(spec.yards)} slug={spec.slug} />
     </>
   );
 }

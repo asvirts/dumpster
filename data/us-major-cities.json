@@ -1,6 +1,6 @@
 {
   "description": "Major US cities for dumpster rental coverage. Each state gets at least one representative city. Use these as starting points for verified local operator research. Coordinates are city-center approximations. Permit and pricing notes are realistic templates — always verify with local sources before publishing.",
-  "lastUpdated": "2026-08-09",
+  "lastUpdated": "2026-12-14",
   "cities": [
     {"id": "city-birmingham", "name": "Birmingham", "state": "AL", "slug": "birmingham", "lat": 33.5186, "lng": -86.8104, "notes": "AL metro. Verify Jefferson County ROW rules."},
     {"id": "city-anchorage", "name": "Anchorage", "state": "AK", "slug": "anchorage", "lat": 61.2181, "lng": -149.9003, "notes": "AK largest city. Winter logistics matter."},
@@ -70,6 +70,34 @@
     {"id": "city-milwaukee", "name": "Milwaukee", "state": "WI", "slug": "milwaukee", "lat": 43.0389, "lng": -87.9065},
     {"id": "city-madison", "name": "Madison", "state": "WI", "slug": "madison", "lat": 43.0731, "lng": -89.4012, "notes": "WI capital / tech."},
     {"id": "city-cheyenne", "name": "Cheyenne", "state": "WY", "slug": "cheyenne", "lat": 41.1400, "lng": -104.8202},
-    {"id": "city-washington", "name": "Washington", "state": "DC", "slug": "washington", "lat": 38.9072, "lng": -77.0369, "notes": "District of Columbia. Federal + local rules."}
+    {"id": "city-washington", "name": "Washington", "state": "DC", "slug": "washington", "lat": 38.9072, "lng": -77.0369, "notes": "District of Columbia. Federal + local rules."},
+    {"id": "city-cincinnati", "name": "Cincinnati", "state": "OH", "slug": "cincinnati", "lat": 39.1031, "lng": -84.5120, "notes": "High-demand OH metro (1,900/mo). DOTE ROW permit for street placement."},
+    {"id": "city-colorado-springs", "name": "Colorado Springs", "state": "CO", "slug": "colorado-springs", "lat": 38.8339, "lng": -104.8214, "notes": "High-demand Front Range metro (1,300/mo)."},
+    {"id": "city-rochester-ny", "name": "Rochester", "state": "NY", "slug": "rochester", "lat": 43.1566, "lng": -77.6088, "notes": "Western NY metro (1,000/mo). DES street obstruction permit."},
+    {"id": "city-knoxville", "name": "Knoxville", "state": "TN", "slug": "knoxville", "lat": 35.9606, "lng": -83.9207, "notes": "East TN metro (1,000/mo)."},
+    {"id": "city-san-diego", "name": "San Diego", "state": "CA", "slug": "san-diego", "lat": 32.7157, "lng": -117.1611, "notes": "SoCal coastal metro (880/mo). Strict CA C&D diversion."},
+    {"id": "city-sacramento", "name": "Sacramento", "state": "CA", "slug": "sacramento", "lat": 38.5816, "lng": -121.4944, "notes": "CA capital metro (880/mo, +69.5% YoY)."},
+    {"id": "city-syracuse", "name": "Syracuse", "state": "NY", "slug": "syracuse", "lat": 43.0481, "lng": -76.1474, "notes": "Central NY metro (880/mo)."},
+    {"id": "city-toledo", "name": "Toledo", "state": "OH", "slug": "toledo", "lat": 41.6528, "lng": -83.5379, "notes": "NW Ohio metro (880/mo)."},
+    {"id": "city-dayton", "name": "Dayton", "state": "OH", "slug": "dayton", "lat": 39.7589, "lng": -84.1916, "notes": "SW Ohio metro (880/mo)."},
+    {"id": "city-el-paso", "name": "El Paso", "state": "TX", "slug": "el-paso", "lat": 31.7619, "lng": -106.4850, "notes": "West TX metro (720/mo, low competition)."},
+    {"id": "city-san-jose", "name": "San Jose", "state": "CA", "slug": "san-jose", "lat": 37.3382, "lng": -121.8863, "notes": "Silicon Valley metro (720/mo, $18.60 CPC)."},
+    {"id": "city-tucson", "name": "Tucson", "state": "AZ", "slug": "tucson", "lat": 32.2226, "lng": -110.9747, "notes": "Southern AZ metro (720/mo)."},
+    {"id": "city-akron", "name": "Akron", "state": "OH", "slug": "akron", "lat": 41.0814, "lng": -81.5190, "notes": "NE Ohio metro (720/mo, +84.4% YoY)."},
+    {"id": "city-chattanooga", "name": "Chattanooga", "state": "TN", "slug": "chattanooga", "lat": 35.0456, "lng": -85.3097, "notes": "SE Tennessee metro (720/mo)."},
+    {"id": "city-fort-wayne", "name": "Fort Wayne", "state": "IN", "slug": "fort-wayne", "lat": 41.0793, "lng": -85.1394, "notes": "NE Indiana metro (720/mo, +84.4% YoY)."},
+    {"id": "city-worcester", "name": "Worcester", "state": "MA", "slug": "worcester", "lat": 42.2626, "lng": -71.8023, "notes": "Central MA metro (720/mo, +83.3% YoY)."},
+    {"id": "city-fort-worth", "name": "Fort Worth", "state": "TX", "slug": "fort-worth", "lat": 32.7555, "lng": -97.3308, "notes": "West DFW metro (590/mo, $15.29 CPC, +84.6% YoY)."},
+    {"id": "city-fresno", "name": "Fresno", "state": "CA", "slug": "fresno", "lat": 36.7378, "lng": -119.7871, "notes": "Central Valley CA metro (590/mo, $14.46 CPC)."},
+    {"id": "city-long-island", "name": "Long Island", "state": "NY", "slug": "long-island", "lat": 40.7891, "lng": -73.1350, "notes": "Nassau/Suffolk NY market (590/mo, $15.58 CPC, +84.6% YoY)."},
+    {"id": "city-greensboro", "name": "Greensboro", "state": "NC", "slug": "greensboro", "lat": 36.0726, "lng": -79.7920, "notes": "Piedmont Triad NC metro (590/mo)."},
+    {"id": "city-lexington", "name": "Lexington", "state": "KY", "slug": "lexington", "lat": 38.0406, "lng": -84.5037, "notes": "Central KY metro (590/mo, $13.15 CPC)."},
+    {"id": "city-albany-ny", "name": "Albany", "state": "NY", "slug": "albany", "lat": 42.6526, "lng": -73.7562, "notes": "NY Capital Region (480/mo)."},
+    {"id": "city-fort-lauderdale", "name": "Fort Lauderdale", "state": "FL", "slug": "fort-lauderdale", "lat": 26.1224, "lng": -80.1373, "notes": "Broward County FL (480/mo, Comp 21, $38.51 avg CPC)."},
+    {"id": "city-sarasota", "name": "Sarasota", "state": "FL", "slug": "sarasota", "lat": 27.3364, "lng": -82.5307, "notes": "Gulf Coast FL metro (480/mo, $15.53 CPC)."},
+    {"id": "city-savannah", "name": "Savannah", "state": "GA", "slug": "savannah", "lat": 32.0809, "lng": -81.0912, "notes": "Coastal GA metro (480/mo, Comp 32, $15.39 CPC)."},
+    {"id": "city-greenville-sc", "name": "Greenville", "state": "SC", "slug": "greenville", "lat": 34.8526, "lng": -82.3940, "notes": "Upstate SC metro (480/mo, $13.34 CPC)."},
+    {"id": "city-st-petersburg", "name": "St. Petersburg", "state": "FL", "slug": "st-petersburg", "lat": 27.7676, "lng": -82.6403, "notes": "Pinellas County FL (390/mo, $23.40 CPC)."},
+    {"id": "city-green-bay", "name": "Green Bay", "state": "WI", "slug": "green-bay", "lat": 44.5133, "lng": -88.0133, "notes": "NE Wisconsin metro (480/mo, +50% YoY, +190% Trends)."}
   ]
 }

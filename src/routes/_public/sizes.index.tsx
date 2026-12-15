@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
 import { SearchForm } from '../../components/SearchForm';
 import {
   breadcrumbJsonLd,
@@ -6,13 +7,17 @@ import {
   itemListJsonLd,
   pageSeoHead,
 } from '../../lib/seo';
-import { getAllSizeSpecs } from '../../lib/sizes';
+import {
+  getAllSizeSpecs,
+  getCommercialSizeSpecs,
+  getRollOffSizeSpecs,
+} from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { Route as RootRoute } from '../__root';
 
-const TITLE = 'Dumpster Rental Sizes (10–40 Yard): Dimensions & Prices';
+const TITLE = 'Dumpster Rental Sizes (2–40 Yard): Dimensions & Prices';
 const DESCRIPTION =
-  'Compare 10, 12, 15, 20, 30 & 40 yard roll-off dumpster dimensions, pickup truck loads, weight allowances & 2026 prices before booking a local hauler.';
+  'Compare 10–40 yd roll-off and 2–8 yd commercial front-load dumpster dimensions, capacities, weight limits & 2026 prices before booking a local hauler.';
 
 const HUB_FAQS = [
   {
@@ -26,6 +31,11 @@ const HUB_FAQS = [
       'Choose a 10-yard box for single-car garage cleanouts, small bathroom remodels, or heavy concrete/dirt loads. Step up to a 12- or 15-yard container if you are clearing bulky furniture, tearing out flooring, or remodeling a kitchen — the extra space typically adds only $25–$75.',
   },
   {
+    question: 'What is the difference between 2–8 yard commercial dumpsters and 10–40 yard roll-offs?',
+    answer:
+      '2-, 4-, 6-, and 8-yard dumpsters are lidded front-load bins serviced on recurring monthly schedules for restaurants, offices, retail plazas, and apartments. 10- to 40-yard dumpsters are open-top temporary roll-off containers rented for 7–14 days for cleanouts, remodels, roofing, and construction.',
+  },
+  {
     question: 'How do I avoid overpaying for the wrong dumpster size?',
     answer:
       'Match both volume and material density. Renting one size up almost always costs less than paying for a second haul, except with heavy debris like concrete, brick, or dirt where smaller 10-yard boxes prevent highway weight overages.',
@@ -33,7 +43,11 @@ const HUB_FAQS = [
 ];
 
 export const Route = createFileRoute('/_public/sizes/')({
-  loader: () => ({ sizes: getAllSizeSpecs() }),
+  loader: () => ({
+    rollOffSizes: getRollOffSizeSpecs(),
+    commercialSizes: getCommercialSizeSpecs(),
+    allSizes: getAllSizeSpecs(),
+  }),
   headers: () => ({
     'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
   }),
@@ -47,16 +61,16 @@ export const Route = createFileRoute('/_public/sizes/')({
 });
 
 function SizesIndexPage() {
-  const { sizes } = Route.useLoaderData();
+  const { rollOffSizes, commercialSizes, allSizes } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
 
   const jsonLdItems = [
     itemListJsonLd(
-      sizes.map((s) => ({
+      allSizes.map((s) => ({
         name: `${s.label} (${s.dimensions})`,
         url: `${siteUrl}/sizes/${s.slug}`,
       })),
-      'Roll-off dumpster sizes',
+      'Roll-off and commercial dumpster sizes',
     ),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
@@ -87,13 +101,14 @@ function SizesIndexPage() {
             <span className="mx-2 text-charcoal-600">/</span>
             <span className="text-brand-400">Sizes</span>
           </nav>
-          <p className="eyebrow mt-6 text-brand-400">Roll-off container specs</p>
+          <p className="eyebrow mt-6 text-brand-400">Container dimensions &amp; specs</p>
           <h1 className="mt-3 font-display text-3xl uppercase leading-tight tracking-tight sm:text-5xl">
-            Dumpster rental <span className="text-brand-500">sizes</span> (10–40 yard)
+            Dumpster rental <span className="text-brand-500">sizes</span> (2–40 yard)
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
             Compare exact dimensions, pickup-truck equivalents, included weight limits, and typical
-            2026 local pricing across every residential and commercial roll-off size.
+            2026 prices across temporary 10–40 yard roll-offs and recurring 2–8 yard commercial
+            front-load bins.
           </p>
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
@@ -102,10 +117,11 @@ function SizesIndexPage() {
       </div>
 
       <div className="container-page space-y-12 py-12">
+        {/* Roll-off table */}
         <section>
-          <p className="eyebrow text-brand-600">Side-by-side chart</p>
+          <p className="eyebrow text-brand-600">Temporary rentals · 7–14 days</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
-            Roll-off dumpster dimensions &amp; cost comparison
+            Roll-off dumpster dimensions &amp; prices (10–40 yard)
           </h2>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full border-2 border-charcoal-900 text-left text-sm shadow-[4px_4px_0_0_#121417]">
@@ -119,7 +135,7 @@ function SizesIndexPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-white">
-                {sizes.map((s) => (
+                {rollOffSizes.map((s) => (
                   <tr key={s.slug}>
                     <td className="px-4 py-3 font-bold text-ink">
                       <Link
@@ -147,13 +163,14 @@ function SizesIndexPage() {
           </div>
         </section>
 
+        {/* Roll-off cards */}
         <section>
-          <p className="eyebrow text-brand-600">Detailed specs</p>
+          <p className="eyebrow text-brand-600">Detailed roll-off specs</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
-            Explore each container size
+            Explore residential &amp; construction roll-off sizes
           </h2>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {sizes.map((s) => (
+            {rollOffSizes.map((s) => (
               <li key={s.slug}>
                 <Link
                   to="/sizes/$slug"
@@ -173,13 +190,92 @@ function SizesIndexPage() {
                   <p className="mt-1 font-mono text-xs text-muted">{s.dimensions}</p>
                   <p className="mt-3 text-sm leading-relaxed text-charcoal-700">{s.tagline}</p>
                   <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
-                    Specs, pricing &amp; FAQ →
+                    Dimensions, pricing &amp; FAQ →
                   </p>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
+
+        {/* Commercial front-load section */}
+        <section id="commercial-sizes">
+          <p className="eyebrow text-brand-600">Recurring business waste · monthly service</p>
+          <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+            Commercial front-load dumpster sizes (2–8 yard)
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+            Lidded 2-, 4-, 6-, and 8-yard front-load containers serve restaurants, offices, retail
+            plazas, and apartment buildings on weekly collection routes.
+          </p>
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full border-2 border-charcoal-900 text-left text-sm shadow-[4px_4px_0_0_#121417]">
+              <thead>
+                <tr className="border-b-2 border-charcoal-900 bg-charcoal-900 font-mono text-xs uppercase tracking-wider text-white">
+                  <th className="px-4 py-3">Size</th>
+                  <th className="px-4 py-3">Typical dimensions</th>
+                  <th className="px-4 py-3">Bag capacity</th>
+                  <th className="px-4 py-3">Lift weight limit</th>
+                  <th className="px-4 py-3">Typical monthly cost</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border bg-white">
+                {commercialSizes.map((s) => (
+                  <tr key={s.slug}>
+                    <td className="px-4 py-3 font-bold text-ink">
+                      <Link
+                        to="/sizes/$slug"
+                        params={{ slug: s.slug }}
+                        className="text-ink no-underline hover:text-brand-600"
+                      >
+                        {s.yards} yard →
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-charcoal-700">
+                      {s.dimensions}
+                    </td>
+                    <td className="px-4 py-3 text-charcoal-700">{s.trashBags}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-charcoal-700">
+                      {s.weightAllowance}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs font-bold text-brand-700">
+                      {s.typicalPriceRange}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {commercialSizes.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  to="/sizes/$slug"
+                  params={{ slug: s.slug }}
+                  className="card block h-full p-5 text-ink no-underline"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="font-display text-3xl text-brand-500">
+                      {s.yards}
+                      <span className="ml-1 font-mono text-xs font-semibold uppercase text-muted">
+                        yd
+                      </span>
+                    </p>
+                    <p className="font-mono text-xs font-bold text-ink">{s.typicalPriceRange}</p>
+                  </div>
+                  <h3 className="mt-2.5 text-base font-bold text-ink">{s.label}</h3>
+                  <p className="mt-1 font-mono text-xs text-muted">{s.dimensions}</p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-charcoal-700">{s.tagline}</p>
+                  <p className="mt-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-600">
+                    Dimensions &amp; pricing →
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <PartnerQuoteBox context="guide" variant="compact" />
 
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>

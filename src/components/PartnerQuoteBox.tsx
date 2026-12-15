@@ -89,7 +89,7 @@ function PhoneIcon() {
 
 export interface PartnerQuoteBoxProps {
   id?: string;
-  context: 'home' | 'city' | 'state' | 'search' | 'operator' | 'compare' | 'guide';
+  context: 'home' | 'city' | 'state' | 'search' | 'operator' | 'compare' | 'guide' | 'service';
   city?: string;
   state?: string;
   citySlug?: string;
@@ -143,6 +143,11 @@ export function PartnerQuoteBox({
     eyebrow = 'Ready to price your project?';
     heading = 'Compare local dumpster quotes';
     subtext = 'Pick your container size and get free quotes from local operators in minutes.';
+  } else if (context === 'service') {
+    eyebrow = 'Fast local quote match';
+    heading = 'Compare verified local dumpster quotes';
+    subtext =
+      'Check live container availability, weight allowances, and transparent flat-rate pricing near you.';
   }
 
   return (

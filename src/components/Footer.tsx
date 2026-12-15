@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { BRAND } from '../lib/constants';
-import { getAllSizeSpecs } from '../lib/sizes';
+import { getAllServiceSpecs } from '../lib/services';
+import { getRollOffSizeSpecs } from '../lib/sizes';
 
 const popularCities = [
   { name: 'New York, NY', state: 'ny', city: 'new-york' },
@@ -8,23 +9,27 @@ const popularCities = [
   { name: 'Philadelphia, PA', state: 'pa', city: 'philadelphia' },
   { name: 'Washington, DC', state: 'dc', city: 'washington' },
   { name: 'Seattle, WA', state: 'wa', city: 'seattle' },
-  { name: 'Minneapolis, MN', state: 'mn', city: 'minneapolis' },
+  { name: 'Columbus, OH', state: 'oh', city: 'columbus' },
   { name: 'Houston, TX', state: 'tx', city: 'houston' },
   { name: 'Dallas, TX', state: 'tx', city: 'dallas' },
   { name: 'Austin, TX', state: 'tx', city: 'austin' },
+  { name: 'Miami, FL', state: 'fl', city: 'miami' },
   { name: 'Tampa, FL', state: 'fl', city: 'tampa' },
   { name: 'Los Angeles, CA', state: 'ca', city: 'los-angeles' },
   { name: 'Phoenix, AZ', state: 'az', city: 'phoenix' },
   { name: 'Atlanta, GA', state: 'ga', city: 'atlanta' },
   { name: 'Denver, CO', state: 'co', city: 'denver' },
+  { name: 'Nashville, TN', state: 'tn', city: 'nashville' },
 ] as const;
 
 const guides = [
   { name: 'How much do dumpster rentals cost', slug: 'how-much-do-dumpster-rentals-cost' },
+  { name: 'Dumpster rental vs. junk removal', slug: 'dumpster-rental-vs-junk-removal' },
+  { name: 'Bagster vs. dumpster rental', slug: 'bagster-vs-dumpster-rental' },
+  { name: 'Dumpster trailer vs. roll-off', slug: 'dumpster-trailer-vs-roll-off' },
+  { name: 'Waste Management vs. local haulers', slug: 'waste-management-vs-local-dumpster-rental' },
   { name: 'Dumpster size guide', slug: 'dumpster-size-guide' },
-  { name: 'Dumpster rental cost factors', slug: 'dumpster-rental-cost-factors' },
   { name: 'What can go in a dumpster', slug: 'what-can-go-in-a-dumpster' },
-  { name: 'Residential vs. commercial', slug: 'residential-vs-commercial' },
   { name: 'Permit overview', slug: 'dumpster-permits-overview' },
 ] as const;
 
@@ -32,7 +37,7 @@ export function Footer() {
   return (
     <footer className="mt-16 bg-charcoal-900 text-charcoal-200">
       <div className="hazard-bar" aria-hidden="true" />
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Link to="/" className="flex items-center gap-2.5 text-white no-underline hover:text-white">
             <img
@@ -66,10 +71,34 @@ export function Footer() {
             ))}
           </ul>
         </nav>
+        <nav aria-label="Dumpster services">
+          <p className="eyebrow text-brand-400">Services</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            {getAllServiceSpecs().map((svc) => (
+              <li key={svc.slug}>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: svc.slug }}
+                  className="text-charcoal-300 no-underline hover:text-brand-400"
+                >
+                  {svc.shortLabel}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                to="/services"
+                className="font-semibold text-white no-underline hover:text-brand-400"
+              >
+                All services →
+              </Link>
+            </li>
+          </ul>
+        </nav>
         <nav aria-label="Dumpster sizes">
           <p className="eyebrow text-brand-400">Sizes</p>
           <ul className="mt-4 space-y-2 text-sm">
-            {getAllSizeSpecs().map((s) => (
+            {getRollOffSizeSpecs().map((s) => (
               <li key={s.slug}>
                 <Link
                   to="/sizes/$slug"
@@ -83,9 +112,18 @@ export function Footer() {
             <li>
               <Link
                 to="/sizes"
+                hash="commercial-sizes"
+                className="text-charcoal-300 no-underline hover:text-brand-400"
+              >
+                2–8 yard commercial bins
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/sizes"
                 className="font-semibold text-white no-underline hover:text-brand-400"
               >
-                All sizes →
+                All sizes (2–40 yd) →
               </Link>
             </li>
           </ul>

@@ -510,20 +510,56 @@ function CityPage() {
           <section className="card p-6">
             <p className="eyebrow text-brand-600">Read next</p>
             <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
-              Related guides
+              Related services &amp; guides
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm font-medium">
+            <ul className="mt-4 grid gap-2.5 text-sm font-medium sm:grid-cols-2">
               <li>
-                <Link to="/sizes">Compare dumpster sizes (10–40 yard)</Link>
+                <Link to="/sizes">Compare dumpster sizes (2–40 yard)</Link>
               </li>
               <li>
-                <Link to="/guides/$slug" params={{ slug: 'dumpster-size-guide' }}>
-                  Dumpster size guide
+                <Link to="/services">Browse dumpster rentals by project</Link>
+              </li>
+              {sameDayCount > 0 && (
+                <li>
+                  <Link to="/services/$slug" params={{ slug: 'same-day-dumpster-rental' }}>
+                    Same-day dumpster rental options
+                  </Link>
+                </li>
+              )}
+              {availableMaterials.includes('concrete') && (
+                <li>
+                  <Link to="/services/$slug" params={{ slug: 'concrete-dumpster-rental' }}>
+                    Concrete &amp; dirt dumpster rentals
+                  </Link>
+                </li>
+              )}
+              {availableMaterials.includes('roofing') && (
+                <li>
+                  <Link to="/services/$slug" params={{ slug: 'roofing-dumpster-rental' }}>
+                    Roofing &amp; shingle dumpster rentals
+                  </Link>
+                </li>
+              )}
+              {availableMaterials.includes('yard') && (
+                <li>
+                  <Link to="/services/$slug" params={{ slug: 'yard-waste-dumpster-rental' }}>
+                    Yard waste &amp; brush dumpster rentals
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
+                  2026 dumpster rental prices
                 </Link>
               </li>
               <li>
-                <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
-                  How much do dumpster rentals cost
+                <Link to="/guides/$slug" params={{ slug: 'dumpster-rental-vs-junk-removal' }}>
+                  Dumpster rental vs. junk removal
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides/$slug" params={{ slug: 'bagster-vs-dumpster-rental' }}>
+                  Bagster vs. 10-yard dumpster
                 </Link>
               </li>
               <li>
@@ -533,12 +569,12 @@ function CityPage() {
               </li>
               <li>
                 <Link to="/guides/$slug" params={{ slug: 'dumpster-permits-overview' }}>
-                  Permit overview
+                  Street permit rules
                 </Link>
               </li>
               <li>
                 <Link to="/guides/$slug" params={{ slug: 'dumpster-rental-cost-factors' }}>
-                  Cost factors
+                  Cost factors &amp; hidden fees
                 </Link>
               </li>
             </ul>
