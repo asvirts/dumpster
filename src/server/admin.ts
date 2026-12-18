@@ -86,6 +86,8 @@ export const getAdminDashboard = createServerFn({ method: 'GET' })
 
 type ParsedEventMeta = {
   partner?: string | null;
+  category?: string | null;
+  linkId?: string | null;
   src?: string | null;
   city?: string | null;
   state?: string | null;
@@ -140,6 +142,7 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
       ]);
 
     const partnerMap = new Map<string, { partner: string; clicks: number; calls: number }>();
+    const categoryMap = new Map<string, { category: string; clicks: number; calls: number }>();
     const placementMap = new Map<string, { src: string; clicks: number; calls: number }>();
     const cityMap = new Map<string, { label: string; clicks: number; calls: number }>();
 
@@ -150,6 +153,8 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
         type: row.type,
         path: row.path,
         partner: meta.partner ?? 'unknown',
+        category: meta.category ?? null,
+        linkId: meta.linkId ?? null,
         src: meta.src ?? 'direct',
         city: meta.city ?? null,
         state: meta.state ?? null,
@@ -169,6 +174,16 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
       if (isCall) pEntry.calls++;
       else pEntry.clicks++;
       partnerMap.set(partnerKey, pEntry);
+
+      if (!isCall && meta.category) {
+        const catEntry = categoryMap.get(meta.category) ?? {
+          category: meta.category,
+          clicks: 0,
+          calls: 0,
+        };
+        catEntry.clicks++;
+        categoryMap.set(meta.category, catEntry);
+      }
 
       const srcKey = meta.src || 'unspecified';
       const sEntry = placementMap.get(srcKey) ?? { src: srcKey, clicks: 0, calls: 0 };
@@ -199,6 +214,7 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
         calls30d,
       },
       byPartner: [...partnerMap.values()].sort(byTotalDesc),
+      byCategory: [...categoryMap.values()].sort(byTotalDesc),
       byPlacement: [...placementMap.values()].sort(byTotalDesc),
       topCities: [...cityMap.values()].sort(byTotalDesc).slice(0, 15),
       recent,

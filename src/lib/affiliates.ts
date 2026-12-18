@@ -1,3 +1,9 @@
+import {
+  ANGI_CATEGORY_CATALOG,
+  extractCjLinkId,
+  isAngiCategoryId,
+  type AngiCategoryId,
+} from './angi-links';
 import { formatPhone } from './geo';
 import { isSafeHttpUrl } from './urls';
 
@@ -61,7 +67,7 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
     defaultUrl: 'https://www.angi.com/nearme/dumpster-rental/',
     ctaLabel: 'Get Free Quotes',
     badge: 'Nationwide network',
-    blurb: 'Enter your ZIP code to match with local dumpster & hauling pros.',
+    blurb: 'Enter your ZIP code to match with prescreened local waste & hauling pros.',
   },
   bark: {
     id: 'bark',
@@ -114,6 +120,7 @@ export const PARTNER_ORDER: readonly AffiliatePartnerId[] = [
 
 export type AffiliateClickContext = {
   src?: string;
+  cat?: string;
   city?: string;
   state?: string;
   citySlug?: string;
@@ -149,6 +156,8 @@ export type PublicMonetizationConfig = {
   dumpsterPartners: PublicPartnerInfo[];
   junkPartners: PublicPartnerInfo[];
   usingFallbackDefaults: boolean;
+  /** True when Angi CJ is configured and contextual home-project pro cross-sells should render. */
+  projectCrossSellEnabled: boolean;
 };
 
 export type PartnerEnvStatusRow = {
@@ -175,13 +184,18 @@ function cleanSubIdSegment(value: string | undefined): string {
 
 export function buildSubId(ctx: {
   src?: string;
+  cat?: string;
   state?: string;
   city?: string;
   size?: string;
   slug?: string;
 }): string {
+  const catSegment =
+    ctx.cat && ctx.cat.trim().toLowerCase() !== 'waste' ? cleanSubIdSegment(ctx.cat) : '';
+
   const parts = [
     cleanSubIdSegment(ctx.src),
+    catSegment,
     cleanSubIdSegment(ctx.state),
     cleanSubIdSegment(ctx.city || ctx.slug),
     ctx.size ? cleanSubIdSegment(`${ctx.size}yd`) : '',
@@ -212,39 +226,87 @@ function interpolateTemplate(
   );
 }
 
+function appendSubIdToUrl(
+  targetUrl: string,
+  subIdParam: string,
+  subId: string,
+  hadSubIdPlaceholder: boolean,
+): string {
+  const parsed = new URL(targetUrl);
+  if (subId && !hadSubIdPlaceholder && !parsed.searchParams.has(subIdParam)) {
+    const hasRedirectUrlParam = [...parsed.searchParams.keys()].some(
+      (k) => k.toLowerCase() === 'url',
+    );
+    if (hasRedirectUrlParam) {
+      const rebuilt = new URLSearchParams();
+      rebuilt.set(subIdParam, subId);
+      for (const [k, v] of parsed.searchParams.entries()) {
+        rebuilt.append(k, v);
+      }
+      parsed.search = rebuilt.toString();
+    } else {
+      parsed.searchParams.set(subIdParam, subId);
+    }
+  }
+  return parsed.toString();
+}
+
+export type PartnerRedirectResult = {
+  url: string;
+  configured: boolean;
+  subId: string;
+  category?: AngiCategoryId;
+  linkId?: string;
+};
+
 export function buildPartnerTargetUrl(
   id: AffiliatePartnerId,
   envMap: AffiliateEnv,
   ctx: AffiliateClickContext = {},
-): { url: string; configured: boolean; subId: string } {
+): PartnerRedirectResult {
   const partner = PARTNER_CATALOG[id];
-  const subId = buildSubId(ctx);
+  const requestedCat =
+    id === 'angi' && isAngiCategoryId(ctx.cat?.trim().toLowerCase())
+      ? (ctx.cat!.trim().toLowerCase() as AngiCategoryId)
+      : undefined;
+  const subId = buildSubId({
+    src: ctx.src,
+    cat: requestedCat,
+    state: ctx.state,
+    city: ctx.city,
+    size: ctx.size,
+    slug: ctx.slug,
+  });
   const raw = envMap[partner.envKey]?.trim();
 
   if (raw) {
     const hadSubIdPlaceholder = /\{subid\}/i.test(raw);
     const interpolated = interpolateTemplate(raw, ctx, subId);
     if (isSafeHttpUrl(interpolated)) {
-      const parsed = new URL(interpolated);
-      if (subId && !hadSubIdPlaceholder && !parsed.searchParams.has(partner.subIdParam)) {
-        const hasRedirectUrlParam = [...parsed.searchParams.keys()].some(
-          (k) => k.toLowerCase() === 'url',
-        );
-        if (hasRedirectUrlParam) {
-          const rebuilt = new URLSearchParams();
-          rebuilt.set(partner.subIdParam, subId);
-          for (const [k, v] of parsed.searchParams.entries()) {
-            rebuilt.append(k, v);
-          }
-          parsed.search = rebuilt.toString();
-        } else {
-          parsed.searchParams.set(partner.subIdParam, subId);
-        }
+      if (id === 'angi' && requestedCat && requestedCat !== 'waste') {
+        const entry = ANGI_CATEGORY_CATALOG[requestedCat];
+        return {
+          url: appendSubIdToUrl(entry.clickUrl, partner.subIdParam, subId, false),
+          configured: true,
+          subId,
+          category: requestedCat,
+          linkId: entry.cjLinkId,
+        };
       }
+
+      const finalUrl = appendSubIdToUrl(
+        interpolated,
+        partner.subIdParam,
+        subId,
+        hadSubIdPlaceholder,
+      );
+      const linkId = id === 'angi' ? (extractCjLinkId(finalUrl) ?? undefined) : undefined;
       return {
-        url: parsed.toString(),
+        url: finalUrl,
         configured: true,
         subId,
+        ...(id === 'angi' ? { category: 'waste' as const } : {}),
+        ...(linkId ? { linkId } : {}),
       };
     }
   }
@@ -315,6 +377,8 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     }
   }
 
+  const angiConfigured = isPartnerConfigured(PARTNER_CATALOG.angi, envMap);
+
   let dumpsterPartners: PublicPartnerInfo[];
   let usingFallbackDefaults = false;
 
@@ -333,6 +397,22 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
   let junkPartners: PublicPartnerInfo[];
   if (configuredJunk.length > 0) {
     junkPartners = configuredJunk;
+  } else if (angiConfigured) {
+    // Angi's Waste Material Removal funnel also matches local junk-removal haulers, so keep
+    // JunkRemovalCallout live and monetized until dedicated junk partners (LoadUp / GOT-JUNK) are added.
+    junkPartners = [
+      {
+        id: 'angi',
+        name: PARTNER_CATALOG.angi.name,
+        publicTitle: 'Compare Local Junk Haulers',
+        category: 'junk',
+        network: PARTNER_CATALOG.angi.network,
+        ctaLabel: 'Compare Junk Removal Quotes',
+        badge: 'Full-service pickup',
+        blurb: 'Match with prescreened local waste & junk removal pros for small cleanouts.',
+        configured: true,
+      },
+    ];
   } else if (usingFallbackDefaults) {
     junkPartners = [toPublicPartner(PARTNER_CATALOG.loadup, false)];
   } else {
@@ -344,6 +424,7 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     dumpsterPartners,
     junkPartners,
     usingFallbackDefaults,
+    projectCrossSellEnabled: angiConfigured,
   };
 }
 
@@ -354,6 +435,7 @@ export function buildPartnerGoPath(
   const params = new URLSearchParams();
   const entries: Array<[keyof AffiliateClickContext, string | undefined]> = [
     ['src', ctx.src],
+    ['cat', ctx.cat],
     ['city', ctx.city],
     ['state', ctx.state],
     ['citySlug', ctx.citySlug],

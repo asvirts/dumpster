@@ -1,6 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import {
+  HeroQuoteCta,
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -100,10 +106,11 @@ function ServicesIndexPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
           </div>
+          <HeroQuoteCta context="service_hub" label="Compare Free Dumpster Quotes" />
         </div>
       </div>
 
-      <div className="container-page space-y-12 py-12">
+      <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
         <section>
           <p className="eyebrow text-brand-600">Browse by project or debris</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
@@ -136,6 +143,12 @@ function ServicesIndexPage() {
 
         <PartnerQuoteBox context="service" />
 
+        <ProjectProsBox
+          context="service_hub"
+          categories={getDefaultProjectCategories(4)}
+          heading="Need a contractor for your project too?"
+        />
+
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>
           <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
@@ -151,6 +164,8 @@ function ServicesIndexPage() {
           </dl>
         </section>
       </div>
+
+      <MobileMonetizationBar context="service_hub" />
     </>
   );
 }

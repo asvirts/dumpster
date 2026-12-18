@@ -1,6 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import {
+  HeroQuoteCta,
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -113,10 +119,11 @@ function SizesIndexPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
           </div>
+          <HeroQuoteCta context="size_hub" label="Compare Free Dumpster Quotes" />
         </div>
       </div>
 
-      <div className="container-page space-y-12 py-12">
+      <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
         {/* Roll-off table */}
         <section>
           <p className="eyebrow text-brand-600">Temporary rentals · 7–14 days</p>
@@ -275,7 +282,13 @@ function SizesIndexPage() {
           </ul>
         </section>
 
-        <PartnerQuoteBox context="guide" variant="compact" />
+        <PartnerQuoteBox context="size" />
+
+        <ProjectProsBox
+          context="size_hub"
+          categories={getDefaultProjectCategories(4)}
+          heading="Planning a remodel, roof, or cleanout? Compare pros"
+        />
 
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>
@@ -292,6 +305,8 @@ function SizesIndexPage() {
           </dl>
         </section>
       </div>
+
+      <MobileMonetizationBar context="size_hub" />
     </>
   );
 }

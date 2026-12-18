@@ -1,9 +1,14 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
 import {
+  HeroQuoteCta,
   MobileMonetizationBar,
   PartnerQuoteBox,
+  trackAffiliateClick,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { buildPartnerGoPath } from '../../lib/affiliates';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import {
   breadcrumbJsonLd,
   itemListJsonLd,
@@ -50,9 +55,11 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/')({
 
 function StateDirectoryPage() {
   const { state, cities, operators } = Route.useLoaderData();
-  const { siteUrl } = RootRoute.useLoaderData();
+  const { siteUrl, monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const listed = cities.filter((c) => c.operatorCount > 0);
   const url = `${siteUrl}/dumpster-rental/${state.slug}`;
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
 
   const jsonLdItems = [
     itemListJsonLd(
@@ -98,6 +105,12 @@ function StateDirectoryPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm key={state.slug} initialQ={state.name} />
           </div>
+          <HeroQuoteCta
+            context="state"
+            label={`Get free quotes in ${state.name}`}
+            state={state.abbr}
+            stateSlug={state.slug}
+          />
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {operators.length === 0
               ? `Compare dumpster quotes across ${state.name} below`
@@ -152,38 +165,81 @@ function StateDirectoryPage() {
             </h2>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {operators.map((op) => (
-                <li key={op.slug} className="card p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-bold text-ink">
-                        <Link
-                          to="/operator/$slug"
-                          params={{ slug: op.slug }}
-                          className="text-ink no-underline hover:text-brand-600"
-                        >
-                          {op.name}
-                        </Link>
-                      </h3>
-                      {op.hq && (
-                        <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
-                          {op.hq}
-                        </p>
+                <li key={op.slug} className="card flex flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-ink">
+                          <Link
+                            to="/operator/$slug"
+                            params={{ slug: op.slug }}
+                            className="text-ink no-underline hover:text-brand-600"
+                          >
+                            {op.name}
+                          </Link>
+                        </h3>
+                        {op.hq && (
+                          <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
+                            {op.hq}
+                          </p>
+                        )}
+                      </div>
+                      {op.price && (
+                        <p className="font-mono text-sm font-bold text-brand-600">{op.price}</p>
                       )}
                     </div>
-                    {op.price && (
-                      <p className="font-mono text-sm font-bold text-brand-600">{op.price}</p>
+                    {op.cityNames.length > 0 && (
+                      <p className="mt-3 text-xs text-muted">
+                        Serves: {op.cityNames.slice(0, 5).join(', ')}
+                      </p>
                     )}
                   </div>
-                  {op.cityNames.length > 0 && (
-                    <p className="mt-3 text-xs text-muted">
-                      Serves: {op.cityNames.slice(0, 5).join(', ')}
-                    </p>
-                  )}
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {primaryPartner && (
+                      <a
+                        href={buildPartnerGoPath(primaryPartner.id, {
+                          src: 'state_op',
+                          state: state.abbr,
+                          stateSlug: state.slug,
+                          slug: op.slug,
+                          from: pathname,
+                        })}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        onClick={() =>
+                          trackAffiliateClick(primaryPartner.id, {
+                            src: 'state_op',
+                            cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                            state: state.abbr,
+                            slug: op.slug,
+                          })
+                        }
+                        className="btn-primary py-1.5 text-xs"
+                      >
+                        Get Free Quotes →
+                      </a>
+                    )}
+                    <Link
+                      to="/operator/$slug"
+                      params={{ slug: op.slug }}
+                      className="btn-secondary py-1.5 text-xs"
+                    >
+                      View Specs
+                    </Link>
+                  </div>
                 </li>
               ))}
             </ul>
           </section>
         )}
+
+        <ProjectProsBox
+          context="state"
+          categories={getDefaultProjectCategories(4)}
+          state={state.abbr}
+          stateSlug={state.slug}
+          heading={`Compare home project pros in ${state.name}`}
+        />
       </div>
 
       <MobileMonetizationBar

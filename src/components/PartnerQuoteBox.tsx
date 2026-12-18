@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
 import { Route as RootRoute } from '../routes/__root';
@@ -14,6 +15,7 @@ export function trackAffiliateClick(
   partner: AffiliatePartnerId,
   ctx: {
     src?: string;
+    cat?: string;
     city?: string;
     state?: string;
     size?: string;
@@ -23,6 +25,7 @@ export function trackAffiliateClick(
   gtagEvent('affiliate_click', {
     partner,
     src: ctx.src,
+    category: ctx.cat,
     city: ctx.city,
     state: ctx.state,
     size: ctx.size,
@@ -87,9 +90,26 @@ function PhoneIcon() {
   );
 }
 
+const QUICK_SIZES = [
+  { value: '10', label: '10 yd' },
+  { value: '15', label: '15 yd' },
+  { value: '20', label: '20 yd', popular: true },
+  { value: '30', label: '30 yd' },
+  { value: '40', label: '40 yd' },
+] as const;
+
 export interface PartnerQuoteBoxProps {
   id?: string;
-  context: 'home' | 'city' | 'state' | 'search' | 'operator' | 'compare' | 'guide' | 'service';
+  context:
+    | 'home'
+    | 'city'
+    | 'state'
+    | 'search'
+    | 'operator'
+    | 'compare'
+    | 'guide'
+    | 'service'
+    | 'size';
   city?: string;
   state?: string;
   citySlug?: string;
@@ -118,10 +138,18 @@ export function PartnerQuoteBox({
 }: PartnerQuoteBoxProps) {
   const { monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [pickedSize, setPickedSize] = useState<string>(size?.trim() ?? '');
 
   const call = monetization.call;
   const partners = monetization.dumpsterPartners;
   if (!call && partners.length === 0) return null;
+
+  const activeSize = size?.trim() || pickedSize;
+  const showSizePicker =
+    !size &&
+    variant !== 'compact' &&
+    context !== 'operator' &&
+    context !== 'compare';
 
   const areaLabel =
     locationLabel || (city && state ? `${city}, ${state}` : city || state || '');
@@ -139,6 +167,11 @@ export function PartnerQuoteBox({
     eyebrow = 'Fast quote match';
     heading = 'Compare free dumpster quotes';
     subtext = `Check live rates for ${operatorName}${areaLabel ? ` and nearby haulers in ${areaLabel}` : ''} to confirm container availability.`;
+  } else if (context === 'size' && activeSize) {
+    eyebrow = `${activeSize}-yard container quotes`;
+    heading = `Compare free ${activeSize}-yard dumpster quotes`;
+    subtext =
+      'Enter your ZIP code to compare local container availability, tonnage caps, and flat-rate quotes.';
   } else if (context === 'guide') {
     eyebrow = 'Ready to price your project?';
     heading = 'Compare local dumpster quotes';
@@ -168,6 +201,51 @@ export function PartnerQuoteBox({
           <p className="mt-1.5 text-sm leading-relaxed text-muted">{subtext}</p>
         </div>
 
+        {showSizePicker && (
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+              Optional · select container size
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Container size">
+              {QUICK_SIZES.map((s) => {
+                const selected = pickedSize === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setPickedSize(selected ? '' : s.value)}
+                    className={[
+                      'cursor-pointer border-2 px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wide transition',
+                      selected
+                        ? 'border-charcoal-900 bg-charcoal-900 text-brand-400'
+                        : 'border-charcoal-200 bg-surface text-charcoal-700 hover:border-charcoal-900 hover:bg-white',
+                    ].join(' ')}
+                  >
+                    {s.label}
+                    {'popular' in s && s.popular && !selected && (
+                      <span className="ml-1 text-[10px] text-brand-600">★</span>
+                    )}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-pressed={pickedSize === ''}
+                onClick={() => setPickedSize('')}
+                className={[
+                  'cursor-pointer border-2 px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wide transition',
+                  pickedSize === ''
+                    ? 'border-charcoal-900 bg-charcoal-900 text-white'
+                    : 'border-charcoal-200 bg-surface text-charcoal-600 hover:border-charcoal-900 hover:bg-white',
+                ].join(' ')}
+              >
+                Any size
+              </button>
+            </div>
+          </div>
+        )}
+
         {call && (
           <div className="border-2 border-charcoal-900 bg-charcoal-900 p-4 text-white">
             <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-400">
@@ -182,7 +260,7 @@ export function PartnerQuoteBox({
                   path: pathname,
                   city,
                   state,
-                  size,
+                  size: activeSize || undefined,
                   slug,
                 })
               }
@@ -200,7 +278,7 @@ export function PartnerQuoteBox({
         )}
 
         {partners.length === 1 && variant !== 'compact' && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {(() => {
               const partner = partners[0];
               const href = buildPartnerGoPath(partner.id, {
@@ -210,10 +288,16 @@ export function PartnerQuoteBox({
                 citySlug,
                 stateSlug,
                 zip,
-                size,
+                size: activeSize || undefined,
                 slug,
                 from: pathname,
               });
+              const dynamicLabel = activeSize
+                ? `Compare Free ${activeSize}-Yard Quotes${areaLabel ? ` in ${areaLabel}` : ''}`
+                : areaLabel
+                  ? `Get Free Quotes in ${areaLabel}`
+                  : partner.ctaLabel;
+
               return (
                 <>
                   <a
@@ -223,20 +307,25 @@ export function PartnerQuoteBox({
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
+                        cat: partner.id === 'angi' ? 'waste' : undefined,
                         city,
                         state,
-                        size,
+                        size: activeSize || undefined,
                         slug,
                       })
                     }
                     className={[
                       call ? 'btn-secondary' : 'btn-primary',
-                      'w-full justify-center',
+                      'w-full justify-center text-center',
                     ].join(' ')}
                   >
-                    {partner.ctaLabel} →
+                    {dynamicLabel} →
                   </a>
-                  <p className="text-center text-xs text-muted">{partner.blurb}</p>
+                  <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[11px] text-charcoal-600">
+                    <li>✓ Free quotes, no obligation</li>
+                    <li>✓ Prescreened local pros</li>
+                    <li>✓ ZIP-matched in under 60 sec</li>
+                  </ul>
                 </>
               );
             })()}
@@ -244,13 +333,7 @@ export function PartnerQuoteBox({
         )}
 
         {(partners.length > 1 || (partners.length > 0 && variant === 'compact')) && (
-          <div
-            className={
-              variant === 'compact'
-                ? 'flex flex-wrap gap-2.5'
-                : 'space-y-3'
-            }
-          >
+          <div className={variant === 'compact' ? 'flex flex-wrap gap-2.5' : 'space-y-3'}>
             {partners.map((partner, idx) => {
               const href = buildPartnerGoPath(partner.id, {
                 src: context,
@@ -259,7 +342,7 @@ export function PartnerQuoteBox({
                 citySlug,
                 stateSlug,
                 zip,
-                size,
+                size: activeSize || undefined,
                 slug,
                 from: pathname,
               });
@@ -275,9 +358,10 @@ export function PartnerQuoteBox({
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
+                        cat: partner.id === 'angi' ? 'waste' : undefined,
                         city,
                         state,
-                        size,
+                        size: activeSize || undefined,
                         slug,
                       })
                     }
@@ -311,9 +395,10 @@ export function PartnerQuoteBox({
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
+                        cat: partner.id === 'angi' ? 'waste' : undefined,
                         city,
                         state,
-                        size,
+                        size: activeSize || undefined,
                         slug,
                       })
                     }
@@ -340,6 +425,222 @@ export function PartnerQuoteBox({
         </p>
       </div>
     </section>
+  );
+}
+
+export interface HeroQuoteCtaProps {
+  context: string;
+  label?: string;
+  city?: string;
+  state?: string;
+  citySlug?: string;
+  stateSlug?: string;
+  size?: string;
+  slug?: string;
+  /** Prefer scrolling to #quotes instead of direct clickout when multiple online partners are active */
+  fallbackAnchor?: string;
+}
+
+/**
+ * Direct hero-level conversion button(s). When a single online partner is configured (e.g. Angi),
+ * links straight to `/go/$partner` to eliminate extra scroll-and-click friction.
+ */
+export function HeroQuoteCta({
+  context,
+  label,
+  city,
+  state,
+  citySlug,
+  stateSlug,
+  size,
+  slug,
+  fallbackAnchor = '#quotes',
+}: HeroQuoteCtaProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const call = monetization.call;
+  const partners = monetization.dumpsterPartners;
+  const primaryPartner = partners[0] ?? null;
+
+  if (!call && !primaryPartner) return null;
+
+  const src = `${context}_hero`;
+  const ctaText = label || 'Compare Free Local Quotes';
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      {call && (
+        <a
+          href={`tel:${call.phone}`}
+          onClick={() =>
+            trackCallClick({
+              partner: call.partner,
+              src,
+              path: pathname,
+              city,
+              state,
+              size,
+              slug,
+            })
+          }
+          className="btn-primary"
+        >
+          <PhoneIcon />
+          <span>Call {call.displayPhone} for Quotes</span>
+        </a>
+      )}
+      {primaryPartner && partners.length === 1 ? (
+        <a
+          href={buildPartnerGoPath(primaryPartner.id, {
+            src,
+            city,
+            state,
+            citySlug,
+            stateSlug,
+            size,
+            slug,
+            from: pathname,
+          })}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          onClick={() =>
+            trackAffiliateClick(primaryPartner.id, {
+              src,
+              cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+              city,
+              state,
+              size,
+              slug,
+            })
+          }
+          className={call ? 'btn-outline-light' : 'btn-primary'}
+        >
+          {ctaText} →
+        </a>
+      ) : primaryPartner ? (
+        <a href={fallbackAnchor} className={call ? 'btn-outline-light' : 'btn-primary'}>
+          {ctaText}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+export interface InlineQuoteStripProps {
+  context: string;
+  heading?: string;
+  subtext?: string;
+  ctaLabel?: string;
+  city?: string;
+  state?: string;
+  citySlug?: string;
+  stateSlug?: string;
+  size?: string;
+  slug?: string;
+}
+
+/**
+ * Compact above-the-fold or sticky-sidebar quote bar for guides and city sidebars.
+ */
+export function InlineQuoteStrip({
+  context,
+  heading = 'Compare free local dumpster quotes',
+  subtext = 'Check live availability and flat-rate pricing from prescreened local haulers.',
+  ctaLabel,
+  city,
+  state,
+  citySlug,
+  stateSlug,
+  size,
+  slug,
+}: InlineQuoteStripProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const call = monetization.call;
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
+  if (!call && !primaryPartner) return null;
+
+  const src = `${context}_inline`;
+
+  return (
+    <aside
+      className="border-2 border-charcoal-900 bg-white p-4 shadow-[4px_4px_0_0_#121417]"
+      aria-label={heading}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-600">
+            Free quote match
+          </p>
+          <p className="mt-0.5 font-display text-base uppercase tracking-tight text-ink">
+            {heading}
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtext}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {call && (
+            <a
+              href={`tel:${call.phone}`}
+              onClick={() =>
+                trackCallClick({
+                  partner: call.partner,
+                  src,
+                  path: pathname,
+                  city,
+                  state,
+                  size,
+                  slug,
+                })
+              }
+              className="btn-primary whitespace-nowrap text-xs"
+            >
+              <PhoneIcon />
+              <span>{call.displayPhone}</span>
+            </a>
+          )}
+          {primaryPartner && (
+            <a
+              href={buildPartnerGoPath(primaryPartner.id, {
+                src,
+                city,
+                state,
+                citySlug,
+                stateSlug,
+                size,
+                slug,
+                from: pathname,
+              })}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              onClick={() =>
+                trackAffiliateClick(primaryPartner.id, {
+                  src,
+                  cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                  city,
+                  state,
+                  size,
+                  slug,
+                })
+              }
+              className={[
+                call ? 'btn-secondary' : 'btn-primary',
+                'whitespace-nowrap text-xs',
+              ].join(' ')}
+            >
+              {ctaLabel || primaryPartner.ctaLabel} →
+            </a>
+          )}
+        </div>
+      </div>
+      <p className="mt-2.5 text-[10px] text-muted">
+        Affiliate partner link ·{' '}
+        <Link to="/disclosure" className="underline hover:text-brand-600">
+          Disclosure
+        </Link>
+      </p>
+    </aside>
   );
 }
 
@@ -380,9 +681,10 @@ export function JunkRemovalCallout({
       <div className="mt-4 flex flex-wrap gap-2.5">
         {junkPartners.map((partner, idx) => (
           <a
-            key={partner.id}
+            key={`${partner.id}-${idx}`}
             href={buildPartnerGoPath(partner.id, {
               src: `${context}_junk`,
+              cat: partner.id === 'angi' ? 'waste' : undefined,
               city,
               state,
               size,
@@ -394,6 +696,7 @@ export function JunkRemovalCallout({
             onClick={() =>
               trackAffiliateClick(partner.id, {
                 src: `${context}_junk`,
+                cat: partner.id === 'angi' ? 'waste' : undefined,
                 city,
                 state,
                 size,
@@ -487,6 +790,7 @@ export function MobileMonetizationBar({
             onClick={() =>
               trackAffiliateClick(primaryPartner.id, {
                 src: `${context}_mobile_bar`,
+                cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
                 city,
                 state,
                 size,

@@ -1,4 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
+import {
+  ANGI_CATEGORY_CATALOG,
+  ANGI_CATEGORY_ORDER,
+  ANGI_CJ_ADVERTISER_ID,
+  ANGI_CJ_PUBLISHER_ID,
+} from '../../lib/angi-links';
 import { getAdminMonetization } from '../../server/admin';
 
 export const Route = createFileRoute('/admin/monetization')({
@@ -7,7 +13,10 @@ export const Route = createFileRoute('/admin/monetization')({
 });
 
 function AdminMonetizationPage() {
-  const { envStatus, summary, byPartner, byPlacement, topCities, recent } = Route.useLoaderData();
+  const { envStatus, summary, byPartner, byCategory, byPlacement, topCities, recent } =
+    Route.useLoaderData();
+
+  const angiActive = envStatus.partners.some((p) => p.id === 'angi' && p.configured);
 
   return (
     <div className="space-y-8">
@@ -54,9 +63,10 @@ function AdminMonetizationPage() {
       <section>
         <h2 className="text-base font-bold text-ink">Partner env configuration</h2>
         <p className="mt-1 text-xs text-muted">
-          Set these in Cloudflare Workers settings or <code>.dev.vars</code>. See{' '}
-          <code>docs/monetization.md</code> for template placeholders (<code>{'{city}'}</code>,{' '}
-          <code>{'{state}'}</code>, <code>{'{size}'}</code>, <code>{'{subid}'}</code>).
+          Set these in <code>wrangler.jsonc</code>, Cloudflare Workers settings, or{' '}
+          <code>.dev.vars</code>. See <code>docs/monetization.md</code> for template placeholders (
+          <code>{'{city}'}</code>, <code>{'{state}'}</code>, <code>{'{size}'}</code>,{' '}
+          <code>{'{subid}'}</code>).
         </p>
         <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
           <table className="w-full min-w-[640px] text-left text-sm">
@@ -75,7 +85,9 @@ function AdminMonetizationPage() {
                   Pay-Per-Call {envStatus.callDisplayPhone ? `(${envStatus.callDisplayPhone})` : ''}
                 </td>
                 <td className="px-4 py-3">Phone quote line</td>
-                <td className="px-4 py-3">{envStatus.callPartner ?? 'Service Direct / eLocal / Angi'}</td>
+                <td className="px-4 py-3">
+                  {envStatus.callPartner ?? 'Service Direct / eLocal / Angi'}
+                </td>
                 <td className="px-4 py-3 font-mono text-xs">PAY_PER_CALL_PHONE</td>
                 <td className="px-4 py-3">
                   <span
@@ -123,7 +135,7 @@ function AdminMonetizationPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-4">
         <section className="rounded-xl border border-border bg-white p-4">
           <h3 className="text-sm font-bold text-ink">By partner (recent 500)</h3>
           {byPartner.length === 0 ? (
@@ -131,10 +143,28 @@ function AdminMonetizationPage() {
           ) : (
             <ul className="mt-3 divide-y divide-border text-sm">
               {byPartner.map((row) => (
-                <li key={row.partner} className="flex items-center justify-between py-2">
-                  <span className="font-medium text-ink">{row.partner}</span>
-                  <span className="font-mono text-xs text-muted">
+                <li key={row.partner} className="flex items-center justify-between gap-2 py-2">
+                  <span className="truncate font-medium text-ink">{row.partner}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
                     {row.clicks} clicks · {row.calls} calls
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-xl border border-border bg-white p-4">
+          <h3 className="text-sm font-bold text-ink">By category (recent 500)</h3>
+          {byCategory.length === 0 ? (
+            <p className="mt-3 text-xs text-muted">No category-tagged clicks yet.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {byCategory.map((row) => (
+                <li key={row.category} className="flex items-center justify-between gap-2 py-2">
+                  <span className="truncate font-mono text-xs text-ink">{row.category}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
+                    {row.clicks} clicks
                   </span>
                 </li>
               ))}
@@ -149,9 +179,9 @@ function AdminMonetizationPage() {
           ) : (
             <ul className="mt-3 divide-y divide-border text-sm">
               {byPlacement.map((row) => (
-                <li key={row.src} className="flex items-center justify-between py-2">
-                  <span className="font-mono text-xs text-ink">{row.src}</span>
-                  <span className="font-mono text-xs text-muted">
+                <li key={row.src} className="flex items-center justify-between gap-2 py-2">
+                  <span className="truncate font-mono text-xs text-ink">{row.src}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
                     {row.clicks} clicks · {row.calls} calls
                   </span>
                 </li>
@@ -167,9 +197,9 @@ function AdminMonetizationPage() {
           ) : (
             <ul className="mt-3 divide-y divide-border text-sm">
               {topCities.map((row) => (
-                <li key={row.label} className="flex items-center justify-between py-2">
-                  <span className="font-medium text-ink">{row.label}</span>
-                  <span className="font-mono text-xs text-muted">
+                <li key={row.label} className="flex items-center justify-between gap-2 py-2">
+                  <span className="truncate font-medium text-ink">{row.label}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
                     {row.clicks} clicks · {row.calls} calls
                   </span>
                 </li>
@@ -180,14 +210,84 @@ function AdminMonetizationPage() {
       </div>
 
       <section>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-ink">
+              Angi CJ category links (PID {ANGI_CJ_PUBLISHER_ID} · CID {ANGI_CJ_ADVERTISER_ID})
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Contextual high-EPC home-project cross-sell links active across services, sizes,
+              guides, cities, states, search, and operator pages when <code>AFFILIATE_ANGI_URL</code>{' '}
+              is configured.
+            </p>
+          </div>
+          <span
+            className={[
+              'badge',
+              angiActive ? 'badge-verified' : 'bg-charcoal-100 text-charcoal-600',
+            ].join(' ')}
+          >
+            {angiActive ? `${ANGI_CATEGORY_ORDER.length} links active` : 'Inactive'}
+          </span>
+        </div>
+        <details className="mt-3 rounded-xl border border-border bg-white">
+          <summary className="cursor-pointer px-4 py-3 text-xs font-semibold uppercase tracking-wider text-ink">
+            View all {ANGI_CATEGORY_ORDER.length} configured Angi CJ category links &amp; EPC
+            benchmarks
+          </summary>
+          <div className="overflow-x-auto border-t border-border">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="border-b border-border bg-surface uppercase text-muted">
+                <tr>
+                  <th className="px-4 py-2.5">Category</th>
+                  <th className="px-4 py-2.5">CJ Link Name</th>
+                  <th className="px-4 py-2.5">Link ID</th>
+                  <th className="px-4 py-2.5">3M EPC</th>
+                  <th className="px-4 py-2.5">7D EPC</th>
+                  <th className="px-4 py-2.5">Route</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {ANGI_CATEGORY_ORDER.map((id) => {
+                  const entry = ANGI_CATEGORY_CATALOG[id];
+                  const route = id === 'waste' ? '/go/angi' : `/go/angi?cat=${id}`;
+                  return (
+                    <tr key={id}>
+                      <td className="px-4 py-2 font-mono font-semibold text-ink">{id}</td>
+                      <td className="px-4 py-2 text-charcoal-800">{entry.cjName}</td>
+                      <td className="px-4 py-2 font-mono text-muted">{entry.cjLinkId}</td>
+                      <td className="px-4 py-2 font-mono font-semibold text-emerald-700">
+                        {entry.epc3m}
+                      </td>
+                      <td className="px-4 py-2 font-mono text-muted">{entry.epc7d}</td>
+                      <td className="px-4 py-2 font-mono text-muted">
+                        <a
+                          href={`${route}${route.includes('?') ? '&' : '?'}src=admin_test`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline hover:text-brand-600"
+                        >
+                          {route}
+                        </a>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section>
         <h2 className="text-base font-bold text-ink">Recent outbound events</h2>
         <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
-          <table className="w-full min-w-[680px] text-left text-xs">
+          <table className="w-full min-w-[720px] text-left text-xs">
             <thead className="border-b border-border bg-surface uppercase text-muted">
               <tr>
                 <th className="px-4 py-3">Time (UTC)</th>
                 <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Partner</th>
+                <th className="px-4 py-3">Partner / Category</th>
                 <th className="px-4 py-3">Placement</th>
                 <th className="px-4 py-3">Location / Size</th>
                 <th className="px-4 py-3">Source page</th>
@@ -198,7 +298,14 @@ function AdminMonetizationPage() {
                 <tr key={r.id}>
                   <td className="px-4 py-2.5 font-mono text-muted">{r.createdAt}</td>
                   <td className="px-4 py-2.5 font-mono">{r.type}</td>
-                  <td className="px-4 py-2.5 font-semibold text-ink">{r.partner}</td>
+                  <td className="px-4 py-2.5">
+                    <span className="font-semibold text-ink">{r.partner}</span>
+                    {r.category && (
+                      <span className="ml-1.5 rounded bg-charcoal-100 px-1.5 py-0.5 font-mono text-[10px] text-charcoal-700">
+                        {r.category}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-2.5 font-mono">{r.src}</td>
                   <td className="px-4 py-2.5">
                     {[r.city, r.state].filter(Boolean).join(', ') || r.slug || '—'}

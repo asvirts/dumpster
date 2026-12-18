@@ -1,6 +1,12 @@
 import { createFileRoute, Link, useRouteContext } from '@tanstack/react-router';
-import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import {
+  HeroQuoteCta,
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { BRAND } from '../../lib/constants';
 import { faqs as HOME_FAQS } from '../../lib/home-faqs';
 import {
@@ -69,6 +75,9 @@ function HomePage() {
             <div className="mx-auto mt-8 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3 shadow-[6px_6px_0_0_#ff4d00]">
               <SearchForm />
             </div>
+            <div className="flex justify-center">
+              <HeroQuoteCta context="home" label="Compare Free Local Dumpster Quotes" />
+            </div>
             <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
               City, state, or ZIP — compare local specs and request free quotes
             </p>
@@ -99,6 +108,11 @@ function HomePage() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Quote CTA Band */}
+      <section className="container-page pt-12">
+        <PartnerQuoteBox context="home" />
       </section>
 
       {/* How it works */}
@@ -133,11 +147,6 @@ function HomePage() {
             </p>
           </div>
         </div>
-      </section>
-
-      {/* Quote CTA Band */}
-      <section className="container-page pb-16">
-        <PartnerQuoteBox context="home" />
       </section>
 
       {/* Sizes */}
@@ -226,6 +235,16 @@ function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Related home project contractors */}
+      <section className="container-page pt-12">
+        <ProjectProsBox
+          context="home"
+          categories={getDefaultProjectCategories(6)}
+          heading="Planning a bigger project? Compare local pros"
+          subtext="Renting a dumpster for a roof tear-off, remodel, siding job, deck replacement, driveway pour, or move? Compare free quotes from prescreened local contractors too."
+        />
       </section>
 
       {/* Priority cities */}
@@ -399,7 +418,7 @@ function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section className="container-page py-16">
+      <section className="container-page py-16 pb-24 sm:pb-16">
         <div className="max-w-3xl">
           <p className="eyebrow text-brand-600">FAQ</p>
           <h2 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
@@ -425,6 +444,8 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      <MobileMonetizationBar context="home" />
     </>
   );
 }

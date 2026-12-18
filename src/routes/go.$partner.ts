@@ -28,6 +28,7 @@ export const Route = createFileRoute('/go/$partner')({
 
         const ctx = {
           src: clean('src', 64),
+          cat: clean('cat', 40),
           city: clean('city', 100),
           state: clean('state', 40),
           citySlug: clean('citySlug', 100),
@@ -38,7 +39,10 @@ export const Route = createFileRoute('/go/$partner')({
           from: clean('from', 240),
         };
 
-        const { url, configured, subId } = resolvePartnerRedirect(rawPartner, ctx);
+        const { url, configured, subId, category, linkId } = resolvePartnerRedirect(
+          rawPartner,
+          ctx,
+        );
 
         try {
           const db = getDb();
@@ -49,6 +53,8 @@ export const Route = createFileRoute('/go/$partner')({
             queryJson: JSON.stringify({
               partner: rawPartner,
               configured,
+              category: category ?? null,
+              linkId: linkId ?? null,
               src: ctx.src ?? null,
               city: ctx.city ?? null,
               state: ctx.state ?? null,

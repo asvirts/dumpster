@@ -8,7 +8,12 @@ import {
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import {
+  getDefaultProjectCategories,
+  getProjectCategoriesForMaterials,
+} from '../../lib/angi-links';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 import { getSearchData } from '../../server/public';
 
@@ -78,6 +83,9 @@ function SearchPage() {
   const sort = search.sort ?? 'quality';
 
   const zip = /^\d{5}$/.test(q.trim()) ? q.trim() : undefined;
+  const projectPros = material
+    ? getProjectCategoriesForMaterials([material], 3)
+    : getDefaultProjectCategories(3);
 
   const markers = results
     .filter((o) => o.hqLat != null && o.hqLng != null)
@@ -155,6 +163,7 @@ function SearchPage() {
           <div className="space-y-4">
             <PartnerQuoteBox
               context="search"
+              variant={results.length === 0 ? 'empty-area' : 'default'}
               city={city?.name}
               state={city?.state}
               citySlug={city?.slug}
@@ -164,7 +173,7 @@ function SearchPage() {
               locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
             />
 
-            {(size === '10' || material === 'household') && (
+            {(size === '10' || size === '12' || material === 'household' || results.length === 0) && (
               <JunkRemovalCallout
                 context="search"
                 city={city?.name}
@@ -174,28 +183,14 @@ function SearchPage() {
             )}
 
             {results.length === 0 ? (
-              <div className="space-y-4">
-                <div className="card p-8 text-center">
-                  <p className="font-display text-xl uppercase tracking-tight text-ink">
-                    No directory listings match those filters
-                  </p>
-                  <p className="mt-2 text-sm text-muted">
-                    Use the quote comparison options above to check live local availability in your
-                    ZIP code, or clear filters to browse all listed operators.
-                  </p>
-                </div>
-                <PartnerQuoteBox
-                  id=""
-                  context="search"
-                  variant="empty-area"
-                  city={city?.name}
-                  state={city?.state}
-                  citySlug={city?.slug}
-                  stateSlug={city?.stateSlug}
-                  zip={zip}
-                  size={size}
-                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
-                />
+              <div className="card p-8 text-center">
+                <p className="font-display text-xl uppercase tracking-tight text-ink">
+                  No directory listings match those filters
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Use the quote comparison box above to check live local availability in your ZIP
+                  code, or clear filters to browse all listed operators.
+                </p>
               </div>
             ) : (
               results.map((op) => {
@@ -211,6 +206,17 @@ function SearchPage() {
                 );
               })
             )}
+
+            <ProjectProsBox
+              context="search"
+              categories={projectPros}
+              city={city?.name}
+              state={city?.state}
+              citySlug={city?.slug}
+              stateSlug={city?.stateSlug}
+              zip={zip}
+              size={size || undefined}
+            />
 
             {compareIds.length > 0 && (
               <div

@@ -1,9 +1,13 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import {
+  HeroQuoteCta,
+  JunkRemovalCallout,
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { getProjectCategoriesForSize } from '../../lib/angi-links';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -48,6 +52,7 @@ function SizeDetailPage() {
   const sizeDown = spec.sizeDownSlug ? getSizeSpecBySlug(spec.sizeDownSlug) : null;
   const sizeUp = spec.sizeUpSlug ? getSizeSpecBySlug(spec.sizeUpSlug) : null;
   const url = `${siteUrl}/sizes/${spec.slug}`;
+  const showJunkCallout = spec.yards <= 12;
 
   const jsonLdItems = [
     breadcrumbJsonLd([
@@ -108,6 +113,12 @@ function SizeDetailPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
           </div>
+          <HeroQuoteCta
+            context="size"
+            label={`Compare ${spec.yards}-Yard Dumpster Quotes`}
+            size={String(spec.yards)}
+            slug={spec.slug}
+          />
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {operatorCoverageText} · brokers excluded
           </p>
@@ -152,7 +163,7 @@ function SizeDetailPage() {
           </div>
         </section>
 
-        <PartnerQuoteBox context="guide" size={String(spec.yards)} slug={spec.slug} />
+        <PartnerQuoteBox context="size" size={String(spec.yards)} slug={spec.slug} />
 
         {/* Best for + Watch out for */}
         <section className="grid gap-6 lg:grid-cols-2">
@@ -209,6 +220,18 @@ function SizeDetailPage() {
             </div>
           </div>
         </section>
+
+        {showJunkCallout && (
+          <JunkRemovalCallout context="size" size={String(spec.yards)} slug={spec.slug} />
+        )}
+
+        <ProjectProsBox
+          context="size"
+          categories={getProjectCategoriesForSize(spec.slug)}
+          size={String(spec.yards)}
+          slug={spec.slug}
+          heading={`Common ${spec.yards}-yard projects — compare local pros`}
+        />
 
         {/* Full size comparison table */}
         <section>
@@ -348,7 +371,7 @@ function SizeDetailPage() {
         </section>
       </div>
 
-      <MobileMonetizationBar context="guide" size={String(spec.yards)} slug={spec.slug} />
+      <MobileMonetizationBar context="size" size={String(spec.yards)} slug={spec.slug} />
     </>
   );
 }

@@ -8,6 +8,7 @@ import {
   type AffiliateEnv,
   type AffiliatePartnerId,
   type PartnerEnvStatusRow,
+  type PartnerRedirectResult,
   type PublicMonetizationConfig,
 } from './affiliates';
 
@@ -22,7 +23,7 @@ export function getPublicMonetization(): PublicMonetizationConfig {
 export function resolvePartnerRedirect(
   id: AffiliatePartnerId,
   ctx: AffiliateClickContext = {},
-): { url: string; configured: boolean; subId: string } {
+): PartnerRedirectResult {
   return buildPartnerTargetUrl(id, readWorkerEnv(), ctx);
 }
 

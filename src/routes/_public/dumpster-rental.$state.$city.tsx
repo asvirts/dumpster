@@ -2,11 +2,17 @@ import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
 import {
+  HeroQuoteCta,
+  InlineQuoteStrip,
+  JunkRemovalCallout,
   MobileMonetizationBar,
   PartnerQuoteBox,
-  trackCallClick,
+  trackAffiliateClick,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { buildPartnerGoPath } from '../../lib/affiliates';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
 import {
@@ -141,7 +147,7 @@ function CityPage() {
     faqJsonLd(faqs),
   ];
 
-  const call = monetization.call;
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
 
   return (
     <>
@@ -186,28 +192,14 @@ function CityPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm key={city.id} initialQ={`${city.name}, ${city.state}`} />
           </div>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {call && (
-              <a
-                href={`tel:${call.phone}`}
-                onClick={() =>
-                  trackCallClick({
-                    partner: call.partner,
-                    src: 'city_hero',
-                    path: pathname,
-                    city: city.name,
-                    state: city.state,
-                  })
-                }
-                className="btn-primary"
-              >
-                Call {call.displayPhone} for Quotes
-              </a>
-            )}
-            <a href="#quotes" className={call ? 'btn-outline-light' : 'btn-primary'}>
-              Get free quotes in {city.name}
-            </a>
-          </div>
+          <HeroQuoteCta
+            context="city"
+            label={`Get free quotes in ${city.name}`}
+            city={city.name}
+            state={city.state}
+            citySlug={city.slug}
+            stateSlug={city.stateSlug}
+          />
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {ops.length === 0
               ? `Compare dumpster quotes in ${city.name}, ${city.state} below`
@@ -319,6 +311,7 @@ function CityPage() {
                       <th className="px-3 py-2.5">Sizes</th>
                       <th className="px-3 py-2.5">Driveway</th>
                       <th className="px-3 py-2.5">Same-day</th>
+                      {primaryPartner && <th className="px-3 py-2.5 text-right">Quotes</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -347,6 +340,35 @@ function CityPage() {
                         <td className="px-3 py-2.5 text-xs text-charcoal-700">
                           {op.sameDayCapable ? 'Yes' : 'Next-day+'}
                         </td>
+                        {primaryPartner && (
+                          <td className="px-3 py-2.5 text-right">
+                            <a
+                              href={buildPartnerGoPath(primaryPartner.id, {
+                                src: 'city_table',
+                                city: city.name,
+                                state: city.state,
+                                citySlug: city.slug,
+                                stateSlug: city.stateSlug,
+                                slug: op.slug,
+                                from: pathname,
+                              })}
+                              target="_blank"
+                              rel="sponsored noopener noreferrer"
+                              onClick={() =>
+                                trackAffiliateClick(primaryPartner.id, {
+                                  src: 'city_table',
+                                  cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                                  city: city.name,
+                                  state: city.state,
+                                  slug: op.slug,
+                                })
+                              }
+                              className="font-mono text-xs font-bold uppercase tracking-wider text-brand-600 no-underline hover:underline"
+                            >
+                              Quote →
+                            </a>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -465,6 +487,17 @@ function CityPage() {
             </div>
           </section>
 
+          <JunkRemovalCallout context="city" city={city.name} state={city.state} />
+
+          <ProjectProsBox
+            context="city"
+            categories={getDefaultProjectCategories(4)}
+            city={city.name}
+            state={city.state}
+            citySlug={city.slug}
+            stateSlug={city.stateSlug}
+          />
+
           <section className="card p-6">
             <p className="eyebrow text-brand-600">FAQ</p>
             <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
@@ -581,13 +614,23 @@ function CityPage() {
           </section>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
           <MapView
             markers={markers}
             centerLat={city.lat}
             centerLng={city.lng}
             zoom={10}
             heightClass="h-80"
+          />
+          <InlineQuoteStrip
+            context="city_sidebar"
+            heading={`Fast quotes in ${city.name}`}
+            subtext="Compare free local roll-off pricing & availability by ZIP."
+            ctaLabel="Get Free Quotes"
+            city={city.name}
+            state={city.state}
+            citySlug={city.slug}
+            stateSlug={city.stateSlug}
           />
           <div className="card p-4 text-sm text-muted">
             Map pins use operator HQ coordinates for illustration. Confirm delivery service area

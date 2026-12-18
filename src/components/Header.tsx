@@ -74,7 +74,12 @@ export function Header() {
                     href={headerGoHref}
                     target="_blank"
                     rel="sponsored noopener noreferrer"
-                    onClick={() => trackAffiliateClick(primaryPartner.id, { src: 'header' })}
+                    onClick={() =>
+                      trackAffiliateClick(primaryPartner.id, {
+                        src: 'header',
+                        cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                      })
+                    }
                     className="btn-outline-light px-3 py-2 text-xs"
                   >
                     Get Quotes
@@ -86,7 +91,12 @@ export function Header() {
                 href={headerGoHref}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                onClick={() => trackAffiliateClick(primaryPartner.id, { src: 'header' })}
+                onClick={() =>
+                  trackAffiliateClick(primaryPartner.id, {
+                    src: 'header',
+                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                  })
+                }
                 className="btn-primary px-4 py-2 text-xs"
               >
                 Get Free Quotes
@@ -153,7 +163,10 @@ export function Header() {
                     target="_blank"
                     rel="sponsored noopener noreferrer"
                     onClick={() => {
-                      trackAffiliateClick(primaryPartner.id, { src: 'header_mobile' });
+                      trackAffiliateClick(primaryPartner.id, {
+                        src: 'header_mobile',
+                        cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                      });
                       setMobileOpen(false);
                     }}
                     className="btn-outline-light mt-2"
@@ -168,7 +181,10 @@ export function Header() {
                 target="_blank"
                 rel="sponsored noopener noreferrer"
                 onClick={() => {
-                  trackAffiliateClick(primaryPartner.id, { src: 'header_mobile' });
+                  trackAffiliateClick(primaryPartner.id, {
+                    src: 'header_mobile',
+                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                  });
                   setMobileOpen(false);
                 }}
                 className="btn-primary mt-2"

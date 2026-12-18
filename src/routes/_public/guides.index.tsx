@@ -1,5 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getAllGuides, type Guide } from '../../lib/guides';
 import { breadcrumbJsonLd, itemListJsonLd, pageSeoHead, pageTitle } from '../../lib/seo';
@@ -97,7 +102,7 @@ function GuidesIndexPage() {
           </p>
         </div>
       </div>
-      <div className="container-page space-y-12 py-12">
+      <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
         {grouped.map((group) => (
           <section key={group.heading}>
             <p className="eyebrow text-brand-600">{group.eyebrow}</p>
@@ -125,8 +130,15 @@ function GuidesIndexPage() {
           </section>
         ))}
 
-        <PartnerQuoteBox context="guide" variant="compact" />
+        <PartnerQuoteBox context="guide" />
+
+        <ProjectProsBox
+          context="guide_hub"
+          categories={getDefaultProjectCategories(4)}
+        />
       </div>
+
+      <MobileMonetizationBar context="guide_hub" />
     </>
   );
 }

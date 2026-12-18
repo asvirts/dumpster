@@ -1,9 +1,15 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
 import {
+  HeroQuoteCta,
+  JunkRemovalCallout,
   MobileMonetizationBar,
   PartnerQuoteBox,
+  trackAffiliateClick,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
+import { buildPartnerGoPath } from '../../lib/affiliates';
+import { getProjectCategoriesForService } from '../../lib/angi-links';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -38,13 +44,17 @@ export const Route = createFileRoute('/_public/services/$slug')({
 
 function ServiceDetailPage() {
   const { spec, matchingOperatorCount, featuredOperators, cities } = Route.useLoaderData();
-  const { siteUrl } = RootRoute.useLoaderData();
+  const { siteUrl, monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
 
   const url = `${siteUrl}/services/${spec.slug}`;
   const recommendedSizes = spec.recommendedSizeSlugs
     .map((slug) => getSizeSpecBySlug(slug))
     .filter((s): s is DumpsterSizeSpec => Boolean(s));
   const otherServices = getAllServiceSpecs().filter((s) => s.slug !== spec.slug);
+  const showJunkCallout =
+    spec.slug === 'residential-dumpster-rental' || spec.slug === 'same-day-dumpster-rental';
 
   const jsonLdItems = [
     breadcrumbJsonLd([
@@ -98,6 +108,11 @@ function ServiceDetailPage() {
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
           </div>
+          <HeroQuoteCta
+            context="service"
+            label={`Get Free ${spec.shortLabel} Quotes`}
+            slug={spec.slug}
+          />
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {coverageText} · brokers excluded
           </p>
@@ -195,6 +210,15 @@ function ServiceDetailPage() {
           </div>
         </section>
 
+        {showJunkCallout && <JunkRemovalCallout context="service" slug={spec.slug} />}
+
+        <ProjectProsBox
+          context="service"
+          categories={getProjectCategoriesForService(spec.slug)}
+          slug={spec.slug}
+          heading={`Hiring a pro for your ${spec.shortLabel.toLowerCase()} project?`}
+        />
+
         {/* Verified matching operators */}
         {featuredOperators.length > 0 && (
           <section>
@@ -215,40 +239,72 @@ function ServiceDetailPage() {
             </div>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {featuredOperators.map((op) => (
-                <li key={op.id} className="card p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-bold text-ink">
-                        <Link
-                          to="/operator/$slug"
-                          params={{ slug: op.slug }}
-                          className="text-ink no-underline hover:text-brand-600"
-                        >
-                          {op.name}
-                        </Link>
-                      </h3>
-                      {op.hq && (
-                        <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
-                          {op.hq}
-                        </p>
+                <li key={op.id} className="card flex flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-ink">
+                          <Link
+                            to="/operator/$slug"
+                            params={{ slug: op.slug }}
+                            className="text-ink no-underline hover:text-brand-600"
+                          >
+                            {op.name}
+                          </Link>
+                        </h3>
+                        {op.hq && (
+                          <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
+                            {op.hq}
+                          </p>
+                        )}
+                      </div>
+                      {op.price && (
+                        <p className="font-mono text-sm font-bold text-brand-600">{op.price}</p>
                       )}
                     </div>
-                    {op.price && (
-                      <p className="font-mono text-sm font-bold text-brand-600">{op.price}</p>
-                    )}
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {op.sizes.length > 0 && (
+                        <span className="chip bg-charcoal-100 text-charcoal-800">
+                          {op.sizes.join(', ')} yd
+                        </span>
+                      )}
+                      {op.sameDayCapable && (
+                        <span className="chip bg-brand-100 text-brand-800">Same-day</span>
+                      )}
+                      {op.drivewaySuitable && (
+                        <span className="chip bg-charcoal-100 text-charcoal-800">Driveway-safe</span>
+                      )}
+                    </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {op.sizes.length > 0 && (
-                      <span className="chip bg-charcoal-100 text-charcoal-800">
-                        {op.sizes.join(', ')} yd
-                      </span>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {primaryPartner && (
+                      <a
+                        href={buildPartnerGoPath(primaryPartner.id, {
+                          src: 'service_op',
+                          slug: op.slug,
+                          from: pathname,
+                        })}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        onClick={() =>
+                          trackAffiliateClick(primaryPartner.id, {
+                            src: 'service_op',
+                            cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                            slug: op.slug,
+                          })
+                        }
+                        className="btn-primary py-1.5 text-xs"
+                      >
+                        Get Free Quotes →
+                      </a>
                     )}
-                    {op.sameDayCapable && (
-                      <span className="chip bg-brand-100 text-brand-800">Same-day</span>
-                    )}
-                    {op.drivewaySuitable && (
-                      <span className="chip bg-charcoal-100 text-charcoal-800">Driveway-safe</span>
-                    )}
+                    <Link
+                      to="/operator/$slug"
+                      params={{ slug: op.slug }}
+                      className="btn-secondary py-1.5 text-xs"
+                    >
+                      View Specs
+                    </Link>
                   </div>
                 </li>
               ))}

@@ -120,6 +120,7 @@ export function OperatorCard({
             onClick={() =>
               trackAffiliateClick(primaryPartner.id, {
                 src: 'operator_card',
+                cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
                 city: op.hqCity ?? undefined,
                 state: op.hqState ?? undefined,
                 slug: op.slug,

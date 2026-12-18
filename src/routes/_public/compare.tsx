@@ -1,6 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PartnerQuoteBox } from '../../components/PartnerQuoteBox';
+import {
+  MobileMonetizationBar,
+  PartnerQuoteBox,
+} from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
+import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
@@ -75,83 +80,88 @@ function ComparePage() {
   ];
 
   return (
-    <div className="container-page py-10">
-      <p className="eyebrow text-brand-600">Head to head</p>
-      <h1 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
-        Compare dumpster operators
-      </h1>
-      <p className="mt-2 text-muted">Side-by-side spec sheet for up to 4 operators.</p>
+    <>
+      <div className="container-page py-10 pb-24 sm:pb-10">
+        <p className="eyebrow text-brand-600">Head to head</p>
+        <h1 className="mt-2 font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">
+          Compare dumpster operators
+        </h1>
+        <p className="mt-2 text-muted">Side-by-side spec sheet for up to 4 operators.</p>
 
-      {items.length < 2 ? (
-        <div className="card mt-8 p-8 text-center">
-          <p className="font-display text-xl uppercase tracking-tight text-ink">
-            Select at least 2 operators
-          </p>
-          <p className="mt-2 text-sm text-muted">Use the Compare checkboxes on search results.</p>
-          <Link to="/search" className="btn-primary mt-5 inline-flex">
-            Back to search
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-8 overflow-x-auto border-2 border-charcoal-900 bg-white shadow-[4px_4px_0_0_#121417]">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="bg-charcoal-900 text-white">
-                <th className="p-3 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
-                  Feature
-                </th>
-                {items.map(({ operator: op }) => (
-                  <th key={op.id} className="border-l-2 border-charcoal-700 p-3 align-bottom">
-                    <Link
-                      to="/operator/$slug"
-                      params={{ slug: op.slug }}
-                      className="font-bold text-white no-underline hover:text-brand-400"
-                    >
-                      {op.name}
-                    </Link>
-                    <div className="mt-2">
-                      <VerifiedBadge
-                        lastVerifiedAt={
-                          op.verificationStatus === 'verified' ? op.lastVerifiedAt : null
-                        }
-                        isBroker={op.isBroker}
-                        isDemo={op.isDemo}
-                      />
-                    </div>
+        {items.length < 2 ? (
+          <div className="card mt-8 p-8 text-center">
+            <p className="font-display text-xl uppercase tracking-tight text-ink">
+              Select at least 2 operators
+            </p>
+            <p className="mt-2 text-sm text-muted">Use the Compare checkboxes on search results.</p>
+            <Link to="/search" className="btn-primary mt-5 inline-flex">
+              Back to search
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8 overflow-x-auto border-2 border-charcoal-900 bg-white shadow-[4px_4px_0_0_#121417]">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-charcoal-900 text-white">
+                  <th className="p-3 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
+                    Feature
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((f, i) => (
-                <tr
-                  key={f.label}
-                  className={[
-                    'border-t-2 border-charcoal-100',
-                    i % 2 === 1 ? 'bg-charcoal-50' : '',
-                  ].join(' ')}
-                >
-                  <th className="p-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted">
-                    {f.label}
-                  </th>
-                  {items.map((item) => (
-                    <td
-                      key={item.operator.id}
-                      className="border-l-2 border-charcoal-100 p-3 font-mono text-xs font-medium text-charcoal-800"
-                    >
-                      {f.value(item)}
-                    </td>
+                  {items.map(({ operator: op }) => (
+                    <th key={op.id} className="border-l-2 border-charcoal-700 p-3 align-bottom">
+                      <Link
+                        to="/operator/$slug"
+                        params={{ slug: op.slug }}
+                        className="font-bold text-white no-underline hover:text-brand-400"
+                      >
+                        {op.name}
+                      </Link>
+                      <div className="mt-2">
+                        <VerifiedBadge
+                          lastVerifiedAt={
+                            op.verificationStatus === 'verified' ? op.lastVerifiedAt : null
+                          }
+                          isBroker={op.isBroker}
+                          isDemo={op.isDemo}
+                        />
+                      </div>
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {fields.map((f, i) => (
+                  <tr
+                    key={f.label}
+                    className={[
+                      'border-t-2 border-charcoal-100',
+                      i % 2 === 1 ? 'bg-charcoal-50' : '',
+                    ].join(' ')}
+                  >
+                    <th className="p-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted">
+                      {f.label}
+                    </th>
+                    {items.map((item) => (
+                      <td
+                        key={item.operator.id}
+                        className="border-l-2 border-charcoal-100 p-3 font-mono text-xs font-medium text-charcoal-800"
+                      >
+                        {f.value(item)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      <div className="mt-8">
-        <PartnerQuoteBox context="compare" />
+        <div className="mt-8 space-y-6">
+          <PartnerQuoteBox context="compare" />
+          <ProjectProsBox context="compare" categories={getDefaultProjectCategories(3)} />
+        </div>
       </div>
-    </div>
+
+      <MobileMonetizationBar context="compare" />
+    </>
   );
 }

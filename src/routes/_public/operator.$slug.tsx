@@ -1,10 +1,12 @@
-import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import {
+  HeroQuoteCta,
   MobileMonetizationBar,
   PartnerQuoteBox,
-  trackCallClick,
 } from '../../components/PartnerQuoteBox';
+import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
+import { getProjectCategoriesForMaterials } from '../../lib/angi-links';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
 import { formatCurrency, formatDate } from '../../lib/geo';
 import {
@@ -83,8 +85,7 @@ function OperatorPage() {
     otherOperators,
   } = Route.useLoaderData();
   const search = Route.useSearch();
-  const { siteUrl, monetization } = RootRoute.useLoaderData();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { siteUrl } = RootRoute.useLoaderData();
 
   const priceLabel = hasPublishedPrice
     ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
@@ -121,8 +122,6 @@ function OperatorPage() {
       { name: op.name, url: `${siteUrl}/operator/${op.slug}` },
     ]),
   ];
-
-  const call = monetization.call;
 
   return (
     <>
@@ -202,33 +201,22 @@ function OperatorPage() {
               )}
             </div>
           </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            {call && (
-              <a
-                href={`tel:${call.phone}`}
-                onClick={() =>
-                  trackCallClick({
-                    partner: call.partner,
-                    src: 'operator_hero',
-                    path: pathname,
-                    city: primaryCity?.name,
-                    state: primaryCity?.state,
-                    slug: op.slug,
-                  })
-                }
-                className="btn-primary"
-              >
-                Call for Instant Quote · {call.displayPhone}
-              </a>
-            )}
-            <a href="#quotes" className={call ? 'btn-outline-light' : 'btn-primary'}>
-              Compare Free Quotes
-            </a>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <HeroQuoteCta
+              context="operator"
+              label="Compare Free Quotes"
+              city={primaryCity?.name ?? op.hqCity ?? undefined}
+              state={primaryCity?.state ?? op.hqState ?? undefined}
+              citySlug={primaryCity?.slug}
+              stateSlug={primaryCity?.stateSlug}
+              size={search.size}
+              slug={op.slug}
+            />
             {primaryCity && (
               <Link
                 to="/dumpster-rental/$state/$city"
                 params={{ state: primaryCity.stateSlug, city: primaryCity.slug }}
-                className="btn-outline-light"
+                className="btn-outline-light mt-4"
               >
                 All {primaryCity.name} options
               </Link>
@@ -424,9 +412,19 @@ function OperatorPage() {
               </ul>
             </section>
           )}
+          <ProjectProsBox
+            context="operator"
+            categories={getProjectCategoriesForMaterials(materials, 4)}
+            city={primaryCity?.name ?? op.hqCity ?? undefined}
+            state={primaryCity?.state ?? op.hqState ?? undefined}
+            citySlug={primaryCity?.slug}
+            stateSlug={primaryCity?.stateSlug}
+            size={search.size}
+            slug={op.slug}
+          />
         </div>
 
-        <aside className="space-y-6">
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
           <PartnerQuoteBox
             context="operator"
             operatorName={op.name}
