@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, sql } from 'drizzle-orm';
 import type { AppDb } from './db';
 import {
   cities,
@@ -8,6 +8,20 @@ import {
   operators,
 } from './schema';
 import { distanceMiles } from './geo';
+
+/** Cloudflare D1 enforces a 100 bound-parameter ceiling per SQL statement; stay well below it. */
+export const D1_IN_CHUNK_SIZE = 50;
+
+export function chunkArray<T>(items: readonly T[], size = D1_IN_CHUNK_SIZE): T[][] {
+  if (size <= 0) {
+    throw new RangeError('chunk size must be positive');
+  }
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
 
 export type SearchFilters = {
   q?: string;
@@ -21,6 +35,7 @@ export type SearchFilters = {
   verifiedOnly?: boolean;
   excludeBrokers?: boolean;
   sort?: 'quality' | 'price' | 'distance';
+  limit?: number;
 };
 
 export type OperatorResult = {
@@ -96,7 +111,11 @@ export async function findCityByQuery(db: AppDb, q: string) {
 export async function searchOperators(
   db: AppDb,
   filters: SearchFilters,
-): Promise<{ operators: OperatorResult[]; city: typeof cities.$inferSelect | null }> {
+): Promise<{
+  operators: OperatorResult[];
+  totalCount: number;
+  city: typeof cities.$inferSelect | null;
+}> {
   let city: typeof cities.$inferSelect | null = null;
 
   if (filters.citySlug && filters.state) {
@@ -129,62 +148,68 @@ export async function searchOperators(
     conditions.push(eq(operators.sameDayCapable, true));
   }
 
-  let operatorIds: string[] | null = null;
-
+  // Filter relational tables via SQL EXISTS subqueries rather than IN(operatorIds):
+  // Cloudflare D1 rejects any query with >100 bound parameters.
   if (city) {
-    const areas = await db
-      .select({ operatorId: operatorServiceAreas.operatorId })
-      .from(operatorServiceAreas)
-      .where(eq(operatorServiceAreas.cityId, city.id));
-    operatorIds = [...new Set(areas.map((a) => a.operatorId))];
-    if (operatorIds.length === 0) {
-      return { operators: [], city };
-    }
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(operatorServiceAreas)
+          .where(
+            and(
+              eq(operatorServiceAreas.operatorId, operators.id),
+              eq(operatorServiceAreas.cityId, city.id),
+            ),
+          ),
+      ),
+    );
   } else if (filters.zip) {
-    const areas = await db
-      .select({ operatorId: operatorServiceAreas.operatorId })
-      .from(operatorServiceAreas)
-      .where(eq(operatorServiceAreas.zip, filters.zip));
-    operatorIds = [...new Set(areas.map((a) => a.operatorId))];
-    if (operatorIds.length === 0) {
-      return { operators: [], city: null };
-    }
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(operatorServiceAreas)
+          .where(
+            and(
+              eq(operatorServiceAreas.operatorId, operators.id),
+              eq(operatorServiceAreas.zip, filters.zip),
+            ),
+          ),
+      ),
+    );
   }
 
   if (filters.size) {
-    const sized = await db
-      .select({ operatorId: operatorSizes.operatorId })
-      .from(operatorSizes)
-      .where(eq(operatorSizes.yards, filters.size));
-    const sizeIds = new Set(sized.map((s) => s.operatorId));
-    if (operatorIds) {
-      operatorIds = operatorIds.filter((id) => sizeIds.has(id));
-    } else {
-      operatorIds = [...sizeIds];
-    }
-    if (operatorIds.length === 0) {
-      return { operators: [], city };
-    }
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(operatorSizes)
+          .where(
+            and(
+              eq(operatorSizes.operatorId, operators.id),
+              eq(operatorSizes.yards, filters.size),
+            ),
+          ),
+      ),
+    );
   }
 
   if (filters.material) {
-    const mat = await db
-      .select({ operatorId: operatorMaterials.operatorId })
-      .from(operatorMaterials)
-      .where(eq(operatorMaterials.material, filters.material));
-    const matIds = new Set(mat.map((m) => m.operatorId));
-    if (operatorIds) {
-      operatorIds = operatorIds.filter((id) => matIds.has(id));
-    } else {
-      operatorIds = [...matIds];
-    }
-    if (operatorIds.length === 0) {
-      return { operators: [], city };
-    }
-  }
-
-  if (operatorIds) {
-    conditions.push(inArray(operators.id, operatorIds));
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(operatorMaterials)
+          .where(
+            and(
+              eq(operatorMaterials.operatorId, operators.id),
+              eq(operatorMaterials.material, filters.material),
+            ),
+          ),
+      ),
+    );
   }
 
   const sort = filters.sort ?? 'quality';
@@ -193,34 +218,64 @@ export async function searchOperators(
       ? [asc(operators.pricingMin), desc(operators.qualityScore)]
       : [desc(operators.qualityScore), asc(operators.pricingMin)];
 
+  const effectiveLimit =
+    filters.limit != null && filters.limit > 0 ? Math.floor(filters.limit) : 100;
+
+  const whereClause = and(...conditions);
   const rows = await db
     .select()
     .from(operators)
-    .where(and(...conditions))
+    .where(whereClause)
     .orderBy(...orderBy)
-    .limit(100);
+    .limit(effectiveLimit);
 
   if (rows.length === 0) {
-    return { operators: [], city };
+    return { operators: [], totalCount: 0, city };
   }
 
-  const ids = rows.map((r) => r.id);
-  const [sizes, materials, areas] = await Promise.all([
-    db.select().from(operatorSizes).where(inArray(operatorSizes.operatorId, ids)),
-    db
-      .select()
-      .from(operatorMaterials)
-      .where(inArray(operatorMaterials.operatorId, ids)),
-    db
-      .select({
-        operatorId: operatorServiceAreas.operatorId,
-        cityName: cities.name,
-        state: cities.state,
-      })
-      .from(operatorServiceAreas)
-      .leftJoin(cities, eq(operatorServiceAreas.cityId, cities.id))
-      .where(inArray(operatorServiceAreas.operatorId, ids)),
+  const idChunks = chunkArray(
+    rows.map((r) => r.id),
+    D1_IN_CHUNK_SIZE,
+  );
+  const [sizeChunks, materialChunks, areaChunks, totalCount] = await Promise.all([
+    Promise.all(
+      idChunks.map((chunk) =>
+        db.select().from(operatorSizes).where(inArray(operatorSizes.operatorId, chunk)),
+      ),
+    ),
+    Promise.all(
+      idChunks.map((chunk) =>
+        db
+          .select()
+          .from(operatorMaterials)
+          .where(inArray(operatorMaterials.operatorId, chunk)),
+      ),
+    ),
+    Promise.all(
+      idChunks.map((chunk) =>
+        db
+          .select({
+            operatorId: operatorServiceAreas.operatorId,
+            cityName: cities.name,
+            state: cities.state,
+          })
+          .from(operatorServiceAreas)
+          .leftJoin(cities, eq(operatorServiceAreas.cityId, cities.id))
+          .where(inArray(operatorServiceAreas.operatorId, chunk)),
+      ),
+    ),
+    rows.length === effectiveLimit
+      ? db
+          .select({ c: sql<number>`count(*)` })
+          .from(operators)
+          .where(whereClause)
+          .then((r) => Number(r[0]?.c ?? rows.length))
+      : Promise.resolve(rows.length),
   ]);
+
+  const sizes = sizeChunks.flat();
+  const materials = materialChunks.flat();
+  const areas = areaChunks.flat();
 
   const sizesByOp = groupBy(sizes, (s) => s.operatorId, (s) => s.yards);
   const matsByOp = groupBy(materials, (m) => m.operatorId, (m) => m.material);
@@ -274,7 +329,7 @@ export async function searchOperators(
     }
   }
 
-  return { operators: results, city };
+  return { operators: results, totalCount, city };
 }
 
 export async function getOperatorBySlug(db: AppDb, slug: string) {

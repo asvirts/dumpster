@@ -1,0 +1,245 @@
+import { Database } from 'bun:sqlite';
+import { describe, expect, test } from 'bun:test';
+import { drizzle } from 'drizzle-orm/bun-sqlite';
+import type { AppDb } from './db';
+import * as schema from './schema';
+import { D1_IN_CHUNK_SIZE, chunkArray, searchOperators } from './search';
+
+const D1_MAX_BOUND_PARAMS = 100;
+
+function createTestDb() {
+  const sqlite = new Database(':memory:');
+  sqlite.exec(`
+    CREATE TABLE cities (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      state TEXT NOT NULL,
+      slug TEXT NOT NULL,
+      state_slug TEXT NOT NULL,
+      lat REAL NOT NULL,
+      lng REAL NOT NULL,
+      local_permit_summary TEXT,
+      typical_pricing_notes TEXT,
+      special_rules TEXT,
+      is_priority INTEGER DEFAULT 0 NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now')) NOT NULL
+    );
+    CREATE TABLE operators (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      slug TEXT NOT NULL,
+      phone TEXT,
+      email TEXT,
+      website TEXT,
+      description TEXT,
+      hq_city TEXT,
+      hq_state TEXT,
+      hq_lat REAL,
+      hq_lng REAL,
+      pricing_min REAL,
+      pricing_max REAL,
+      pricing_notes TEXT,
+      included_tonnage REAL,
+      overage_rate REAL,
+      driveway_suitable INTEGER DEFAULT 0,
+      driveway_notes TEXT,
+      same_day_capable INTEGER DEFAULT 0,
+      is_broker INTEGER DEFAULT 0 NOT NULL,
+      verification_status TEXT DEFAULT 'pending' NOT NULL,
+      last_verified_at TEXT,
+      verified_by TEXT,
+      verification_notes TEXT,
+      insurance_verified INTEGER DEFAULT 0,
+      license_notes TEXT,
+      quality_score REAL DEFAULT 50,
+      is_published INTEGER DEFAULT 0 NOT NULL,
+      is_demo INTEGER DEFAULT 0 NOT NULL,
+      org_id TEXT,
+      claim_status TEXT DEFAULT 'unclaimed' NOT NULL,
+      claim_requested_at TEXT,
+      claim_requested_by_user_id TEXT,
+      claim_message TEXT,
+      claim_requested_by_email TEXT,
+      lead_notify_email TEXT,
+      stripe_customer_id TEXT,
+      complimentary_leads_remaining INTEGER DEFAULT 1 NOT NULL,
+      lead_emails_opt_out INTEGER DEFAULT 0 NOT NULL,
+      auto_unlock_enabled INTEGER DEFAULT 0 NOT NULL,
+      auto_unlock_weekly_cap INTEGER DEFAULT 10 NOT NULL,
+      stripe_payment_method_id TEXT,
+      stripe_payment_method_label TEXT,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now')) NOT NULL
+    );
+    CREATE TABLE operator_sizes (
+      id TEXT PRIMARY KEY NOT NULL,
+      operator_id TEXT NOT NULL,
+      yards INTEGER NOT NULL
+    );
+    CREATE TABLE operator_materials (
+      id TEXT PRIMARY KEY NOT NULL,
+      operator_id TEXT NOT NULL,
+      material TEXT NOT NULL
+    );
+    CREATE TABLE operator_service_areas (
+      id TEXT PRIMARY KEY NOT NULL,
+      operator_id TEXT NOT NULL,
+      city_id TEXT,
+      zip TEXT
+    );
+  `);
+
+  const recordedQueries: Array<{ query: string; paramCount: number }> = [];
+  const db = drizzle(sqlite, {
+    schema,
+    logger: {
+      logQuery(query, params) {
+        recordedQueries.push({ query, paramCount: params.length });
+        if (params.length > D1_MAX_BOUND_PARAMS) {
+          throw new Error(
+            `Query exceeded Cloudflare D1 ${D1_MAX_BOUND_PARAMS} bound-parameter limit (${params.length}): ${query}`,
+          );
+        }
+      },
+    },
+  }) as unknown as AppDb;
+
+  return { sqlite, db, recordedQueries };
+}
+
+function seedManyOperators(sqlite: Database, count: number) {
+  sqlite
+    .prepare(
+      `INSERT INTO cities (id, name, state, slug, state_slug, lat, lng, is_priority)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run('city-htx', 'Houston', 'TX', 'houston', 'tx', 29.7604, -95.3698, 1);
+
+  const insertOp = sqlite.prepare(
+    `INSERT INTO operators (
+       id, name, slug, hq_city, hq_state, hq_lat, hq_lng,
+       pricing_min, pricing_max, driveway_suitable, same_day_capable,
+       is_broker, verification_status, quality_score, is_published, is_demo
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertSize = sqlite.prepare(
+    `INSERT INTO operator_sizes (id, operator_id, yards) VALUES (?, ?, ?)`,
+  );
+  const insertMat = sqlite.prepare(
+    `INSERT INTO operator_materials (id, operator_id, material) VALUES (?, ?, ?)`,
+  );
+  const insertArea = sqlite.prepare(
+    `INSERT INTO operator_service_areas (id, operator_id, city_id, zip) VALUES (?, ?, ?, ?)`,
+  );
+
+  for (let i = 1; i <= count; i++) {
+    const id = `op-${i}`;
+    insertOp.run(
+      id,
+      `Hauler ${i}`,
+      `hauler-${i}`,
+      'Houston',
+      'TX',
+      29.76,
+      -95.37,
+      300 + i,
+      500 + i,
+      1,
+      i % 2 === 0 ? 1 : 0,
+      0,
+      'verified',
+      1000 - i,
+      1,
+      0,
+    );
+    insertSize.run(`sz-${i}-20`, id, 20);
+    if (i % 3 === 0) insertSize.run(`sz-${i}-30`, id, 30);
+    insertMat.run(`mat-${i}-construction`, id, 'construction');
+    if (i % 4 === 0) insertMat.run(`mat-${i}-concrete`, id, 'concrete');
+    insertArea.run(`area-${i}`, id, 'city-htx', '77001');
+  }
+}
+
+describe('chunkArray', () => {
+  test('splits arrays into D1-safe slices and handles empty / edge cases', () => {
+    expect(chunkArray([], 50)).toEqual([]);
+    expect(chunkArray([1, 2, 3], 50)).toEqual([[1, 2, 3]]);
+    expect(chunkArray([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(() => chunkArray([1], 0)).toThrow(RangeError);
+  });
+});
+
+describe('searchOperators under D1 100 bound-parameter limit', () => {
+  test('handles >100 matching operators on material, size, city, and ZIP filters without exceeding D1 param limit', async () => {
+    const { sqlite, db, recordedQueries } = createTestDb();
+    const totalSeeded = 135;
+    seedManyOperators(sqlite, totalSeeded);
+
+    // Full search page (default limit=100) matching all 135 construction operators.
+    const fullRes = await searchOperators(db, {
+      material: 'construction',
+      verifiedOnly: true,
+      excludeBrokers: true,
+      sort: 'quality',
+    });
+
+    expect(fullRes.operators.length).toBe(100);
+    expect(fullRes.totalCount).toBe(totalSeeded);
+    expect(fullRes.operators[0]?.id).toBe('op-1');
+    expect(fullRes.operators[0]?.sizes).toContain(20);
+    expect(fullRes.operators[0]?.materials).toContain('construction');
+    expect(fullRes.operators[0]?.serviceCityNames).toEqual(['Houston, TX']);
+    expect(fullRes.operators[99]?.id).toBe('op-100');
+    expect(fullRes.operators[99]?.sizes).toContain(20);
+
+    // Service page pattern (limit=8) still returns exact nationwide totalCount > 100.
+    const serviceRes = await searchOperators(db, {
+      material: 'construction',
+      verifiedOnly: true,
+      excludeBrokers: true,
+      sort: 'quality',
+      limit: 8,
+    });
+
+    expect(serviceRes.operators.length).toBe(8);
+    expect(serviceRes.totalCount).toBe(totalSeeded);
+
+    // Combined city + size + material + sameDay filters.
+    const comboRes = await searchOperators(db, {
+      state: 'TX',
+      citySlug: 'houston',
+      size: 30,
+      material: 'concrete',
+      sameDayOnly: true,
+      verifiedOnly: true,
+      excludeBrokers: true,
+    });
+
+    // Multiples of lcm(2, 3, 4) = 12 in 1..135 -> floor(135 / 12) = 11.
+    expect(comboRes.operators.length).toBe(11);
+    expect(comboRes.totalCount).toBe(11);
+    expect(comboRes.city?.slug).toBe('houston');
+    expect(comboRes.operators.every((op) => op.sizes.includes(30))).toBe(true);
+    expect(comboRes.operators.every((op) => op.materials.includes('concrete'))).toBe(true);
+
+    // ZIP filter when no city matches directly.
+    const zipRes = await searchOperators(db, {
+      zip: '77001',
+      size: 20,
+      verifiedOnly: true,
+      excludeBrokers: true,
+      limit: 10,
+    });
+    expect(zipRes.operators.length).toBe(10);
+    expect(zipRes.totalCount).toBe(totalSeeded);
+
+    // Every single query issued across all searches stayed <= D1_IN_CHUNK_SIZE (well below 100).
+    expect(recordedQueries.length).toBeGreaterThan(0);
+    for (const q of recordedQueries) {
+      expect(q.paramCount).toBeLessThanOrEqual(D1_IN_CHUNK_SIZE);
+    }
+
+    sqlite.close();
+  });
+});

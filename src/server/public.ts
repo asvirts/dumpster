@@ -109,13 +109,14 @@ export const getServicePageData = createServerFn({ method: 'GET' })
         verifiedOnly: true,
         excludeBrokers: true,
         sort: 'quality',
+        limit: 8,
       }),
     ]);
 
     return {
       spec,
-      matchingOperatorCount: searchRes.operators.length,
-      featuredOperators: searchRes.operators.slice(0, 8).map((op) => ({
+      matchingOperatorCount: searchRes.totalCount,
+      featuredOperators: searchRes.operators.map((op) => ({
         id: op.id,
         name: op.name,
         slug: op.slug,
@@ -265,6 +266,7 @@ export const getOperatorData = createServerFn({ method: 'GET' })
             verifiedOnly: true,
             excludeBrokers: true,
             sort: 'quality',
+            limit: 5,
           })
         : null,
     ]);
