@@ -56,6 +56,7 @@ export const Route = createFileRoute('/sitemap.xml')({
           sizesHub,
           servicesHub,
           guidesHub,
+          { loc: absoluteUrl(base, '/about'), lastmod: '2026-12-18', changefreq: 'monthly', priority: 0.5 },
           { loc: absoluteUrl(base, '/disclosure'), changefreq: 'yearly', priority: 0.3 },
           { loc: absoluteUrl(base, '/privacy'), changefreq: 'yearly', priority: 0.3 },
           { loc: absoluteUrl(base, '/terms'), changefreq: 'yearly', priority: 0.3 },

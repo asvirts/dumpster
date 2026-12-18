@@ -154,6 +154,11 @@ export function Footer() {
           <p className="eyebrow mt-6 text-brand-400">Company &amp; legal</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
+              <Link to="/about" className="text-charcoal-300 no-underline hover:text-brand-400">
+                About us
+              </Link>
+            </li>
+            <li>
               <Link to="/disclosure" className="text-charcoal-300 no-underline hover:text-brand-400">
                 Affiliate disclosure
               </Link>

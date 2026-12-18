@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicCompareRouteImport } from './routes/_public/compare'
 import { Route as PublicDisclosureRouteImport } from './routes/_public/disclosure'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
@@ -60,6 +61,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicAboutRoute = PublicAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicCompareRoute = PublicCompareRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/about': typeof PublicAboutRoute
   '/compare': typeof PublicCompareRoute
   '/disclosure': typeof PublicDisclosureRoute
   '/privacy': typeof PublicPrivacyRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/about': typeof PublicAboutRoute
   '/compare': typeof PublicCompareRoute
   '/disclosure': typeof PublicDisclosureRoute
   '/privacy': typeof PublicPrivacyRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_public/about': typeof PublicAboutRoute
   '/_public/compare': typeof PublicCompareRoute
   '/_public/disclosure': typeof PublicDisclosureRoute
   '/_public/privacy': typeof PublicPrivacyRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/about'
     | '/compare'
     | '/disclosure'
     | '/privacy'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
   to:
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/about'
     | '/compare'
     | '/disclosure'
     | '/privacy'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/_public/about'
     | '/_public/compare'
     | '/_public/disclosure'
     | '/_public/privacy'
@@ -402,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/about': {
+      id: '/_public/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof PublicAboutRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/compare': {
@@ -569,6 +588,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface PublicRouteChildren {
+  PublicAboutRoute: typeof PublicAboutRoute
   PublicCompareRoute: typeof PublicCompareRoute
   PublicDisclosureRoute: typeof PublicDisclosureRoute
   PublicPrivacyRoute: typeof PublicPrivacyRoute
@@ -587,6 +607,7 @@ interface PublicRouteChildren {
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicAboutRoute: PublicAboutRoute,
   PublicCompareRoute: PublicCompareRoute,
   PublicDisclosureRoute: PublicDisclosureRoute,
   PublicPrivacyRoute: PublicPrivacyRoute,

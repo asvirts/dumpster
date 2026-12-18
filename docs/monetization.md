@@ -69,7 +69,8 @@ If `{subid}` is not used in the template and the URL does not already define the
 
 ## Legal & Network Approval Pages
 
-The footer links to three public policy pages included in `/sitemap.xml`:
+The footer links to four public trust and policy pages included in `/sitemap.xml`:
+- `/about` — Editorial Methodology, Verification Standards & Promotional Compliance
 - `/disclosure` — FTC Affiliate & Advertising Disclosure
 - `/privacy` — Privacy Policy (analytics, third-party affiliate cookies, AdSense)
 - `/terms` — Terms of Use

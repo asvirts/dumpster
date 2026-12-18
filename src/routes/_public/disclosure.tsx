@@ -78,7 +78,8 @@ function DisclosurePage() {
 
         <h2>Questions</h2>
         <p>
-          For questions about our partner relationships, please see our{' '}
+          Learn more about our directory methodology on our{' '}
+          <Link to="/about">About Us</Link> page, or review our{' '}
           <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Use</Link>.
         </p>
       </div>
