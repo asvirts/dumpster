@@ -5,6 +5,12 @@
   Cache-Control: public, max-age=300
   X-Content-Type-Options: nosniff
 
+# IndexNow ownership verification key — plain text UTF-8 at the site root.
+/f17702e8892d0bf4207595216a21f654.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+  X-Content-Type-Options: nosniff
+
 # Brand & guide static images/icons — cache at edge and in browsers for 7 days.
 /og-image.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400

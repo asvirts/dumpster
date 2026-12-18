@@ -12,6 +12,14 @@ import { VERIFICATION_STATUSES } from '../lib/constants';
 import { getDb } from '../lib/db';
 import { slugify } from '../lib/geo';
 import {
+  collectOperatorImpactPaths,
+  getIndexNowServerStatus,
+  getOperatorCityIds,
+  getRecentIndexNowLogs,
+  queueIndexNowAutoPing,
+  submitAndLogIndexNow,
+} from '../lib/indexnow.server';
+import {
   cities,
   events,
   operatorMaterials,
@@ -20,6 +28,7 @@ import {
   operatorSizes,
 } from '../lib/schema';
 import { adminMiddleware } from './admin-auth';
+import { getSitemapEntries } from './sitemap';
 
 export const getAdminSession = createServerFn({ method: 'GET' })
   .middleware([adminMiddleware])
@@ -323,6 +332,14 @@ const operatorFormSchema = z.object({
   cityIds: z.array(z.string()).optional(),
 });
 
+function isPublicOperator(op: {
+  isPublished: boolean;
+  isDemo: boolean;
+  isBroker: boolean;
+} | null | undefined): boolean {
+  return Boolean(op && op.isPublished && !op.isDemo && !op.isBroker);
+}
+
 export const adminCreateOperator = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
   .validator(operatorFormSchema)
@@ -331,7 +348,19 @@ export const adminCreateOperator = createServerFn({ method: 'POST' })
       return { ok: false as const, error: 'Name is required' };
     }
     try {
-      const id = await createOperator(getDb(), data as OperatorFormData, context.adminEmail);
+      const db = getDb();
+      const id = await createOperator(db, data as OperatorFormData, context.adminEmail);
+      const created = await db.query.operators.findFirst({ where: eq(operators.id, id) });
+      if (isPublicOperator(created)) {
+        const paths = await collectOperatorImpactPaths(db, {
+          slugs: [created?.slug],
+          cityIds: data.cityIds ?? [],
+        });
+        queueIndexNowAutoPing(db, paths, {
+          trigger: 'operator:create',
+          actor: context.adminEmail,
+        });
+      }
       return { ok: true as const, id };
     } catch (err) {
       return {
@@ -368,6 +397,10 @@ export const adminUpdateOperator = createServerFn({ method: 'POST' })
   .handler(async ({ data: payload, context }) => {
     const db = getDb();
     const actor = context.adminEmail;
+    const [before, beforeCityIds] = await Promise.all([
+      db.query.operators.findFirst({ where: eq(operators.id, payload.id) }),
+      getOperatorCityIds(db, payload.id),
+    ]);
 
     if (payload.intent === 'delete') {
       await db.delete(operators).where(eq(operators.id, payload.id));
@@ -377,6 +410,13 @@ export const adminUpdateOperator = createServerFn({ method: 'POST' })
         entityId: payload.id,
         actor,
       });
+      if (isPublicOperator(before)) {
+        const paths = await collectOperatorImpactPaths(db, {
+          slugs: [before?.slug],
+          cityIds: beforeCityIds,
+        });
+        queueIndexNowAutoPing(db, paths, { trigger: 'operator:delete', actor });
+      }
       return { ok: true as const, deleted: true };
     }
 
@@ -401,11 +441,27 @@ export const adminUpdateOperator = createServerFn({ method: 'POST' })
         entityId: payload.id,
         actor,
       });
+      const becamePublic = status === 'verified' && before && !before.isDemo && !before.isBroker;
+      if (becamePublic || isPublicOperator(before)) {
+        const paths = await collectOperatorImpactPaths(db, {
+          slugs: [before?.slug],
+          cityIds: beforeCityIds,
+        });
+        queueIndexNowAutoPing(db, paths, { trigger: `operator:${payload.intent}`, actor });
+      }
       return { ok: true as const, deleted: false };
     }
 
     try {
       await updateOperator(db, payload.id, payload.data as OperatorFormData, actor);
+      const after = await db.query.operators.findFirst({ where: eq(operators.id, payload.id) });
+      if (isPublicOperator(before) || isPublicOperator(after)) {
+        const paths = await collectOperatorImpactPaths(db, {
+          slugs: [before?.slug, after?.slug],
+          cityIds: [...beforeCityIds, ...(payload.data.cityIds ?? [])],
+        });
+        queueIndexNowAutoPing(db, paths, { trigger: 'operator:update', actor });
+      }
       return { ok: true as const, deleted: false };
     } catch (err) {
       return {
@@ -426,7 +482,7 @@ export const adminUpdateCity = createServerFn({ method: 'POST' })
       isPriority: z.boolean(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const db = getDb();
     await db
       .update(cities)
@@ -438,6 +494,16 @@ export const adminUpdateCity = createServerFn({ method: 'POST' })
         updatedAt: new Date().toISOString(),
       })
       .where(eq(cities.id, data.id));
+
+    const city = await db.query.cities.findFirst({ where: eq(cities.id, data.id) });
+    if (city) {
+      queueIndexNowAutoPing(
+        db,
+        [`/dumpster-rental/${city.stateSlug}/${city.slug}`, `/dumpster-rental/${city.stateSlug}`, '/'],
+        { trigger: 'city:update', actor: context.adminEmail },
+      );
+    }
+
     return { ok: true as const, id: data.id };
   });
 
@@ -558,3 +624,60 @@ export const adminImportCsv = createServerFn({ method: 'POST' })
       errors,
     };
   });
+
+export const getAdminIndexNow = createServerFn({ method: 'GET' })
+  .middleware([adminMiddleware])
+  .handler(async () => {
+    const db = getDb();
+    const status = getIndexNowServerStatus();
+    const [entries, logs] = await Promise.all([
+      getSitemapEntries(status.siteBaseUrl),
+      getRecentIndexNowLogs(db, 30),
+    ]);
+    return {
+      status,
+      sitemapCount: entries.length,
+      logs,
+    };
+  });
+
+export const adminSubmitIndexNow = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .validator(
+    z.discriminatedUnion('mode', [
+      z.object({
+        mode: z.literal('sitemap'),
+      }),
+      z.object({
+        mode: z.literal('urls'),
+        rawUrls: z.string().min(1),
+      }),
+    ]),
+  )
+  .handler(async ({ data, context }) => {
+    const db = getDb();
+    const status = getIndexNowServerStatus();
+
+    const targetUrls =
+      data.mode === 'sitemap'
+        ? (await getSitemapEntries(status.siteBaseUrl)).map((e) => e.loc)
+        : data.rawUrls
+            .split(/[\r\n,]+/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+    const result = await submitAndLogIndexNow(db, targetUrls, {
+      trigger: data.mode === 'sitemap' ? 'admin:sitemap' : 'admin:manual',
+      actor: context.adminEmail,
+      timeoutMs: 10_000,
+    });
+
+    return {
+      ok: result.ok,
+      submittedCount: result.submittedCount,
+      totalNormalized: result.urls.length,
+      batches: result.batches,
+      skippedReason: result.skippedReason ?? null,
+    };
+  });
+

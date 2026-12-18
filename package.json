@@ -18,6 +18,7 @@
     "types": "wrangler types",
     "test": "bun test",
     "verify": "bun run types && bun run check && bun test && bun run build",
+    "indexnow:submit": "bun run scripts/submit-indexnow.ts",
     "release": "bun run db:migrate:remote && wrangler deploy",
     "deploy": "bun run build && wrangler deploy"
   },

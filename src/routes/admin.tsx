@@ -5,6 +5,7 @@ import { getAdminSession } from '../server/admin';
 const NAV = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/monetization', label: 'Monetization' },
+  { href: '/admin/indexnow', label: 'IndexNow' },
   { href: '/admin/operators', label: 'Operators' },
   { href: '/admin/import', label: 'Import' },
   { href: '/admin/cities', label: 'Cities' },
@@ -33,11 +34,13 @@ function AdminLayout() {
         ? 'Operators'
         : pathname.startsWith('/admin/monetization')
           ? 'Monetization'
-          : pathname.startsWith('/admin/import')
-            ? 'CSV import'
-            : pathname.startsWith('/admin/cities')
-              ? 'Cities'
-              : 'Dashboard';
+          : pathname.startsWith('/admin/indexnow')
+            ? 'IndexNow'
+            : pathname.startsWith('/admin/import')
+              ? 'CSV import'
+              : pathname.startsWith('/admin/cities')
+                ? 'Cities'
+                : 'Dashboard';
 
   return (
     <div className="flex min-h-screen bg-slate-100 text-ink">

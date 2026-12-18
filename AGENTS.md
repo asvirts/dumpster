@@ -21,7 +21,7 @@ bun test
 bun run build
 ```
 
-Admin is at `/admin` (including `/admin/monetization`). Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `bun run dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
+Admin is at `/admin` (including `/admin/monetization` and `/admin/indexnow`). Local bypass: `ADMIN_BYPASS=1` in `.dev.vars` **only** under `bun run dev`. Production: set secrets `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` and put Access on `/admin*` (Worker verifies the Access JWT).
 
 ## Stack
 
@@ -32,6 +32,7 @@ Admin is at `/admin` (including `/admin/monetization`). Local bypass: `ADMIN_BYP
 - MapLibre + OpenFreeMap tiles
 - Affiliate clickouts (`/go/$partner`) + Pay-Per-Call (`/api/track-call`) configured via env vars (see `docs/monetization.md`)
 - Google AdSense on `/guides` pages only
+- IndexNow instant indexing (`INDEXNOW_KEY` + `public/<key>.txt`, auto-pings on admin edits, `/admin/indexnow`, and `bun run indexnow:submit`)
 
 ## Documentation
 

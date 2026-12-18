@@ -28,6 +28,7 @@ Local admin bypass: `.dev.vars` with `ADMIN_BYPASS=1` works only under `bun run 
 | `bun run db:seed:local` | Seed cities + seeded operators |
 | `bun run db:migrate:remote` | Apply migrations to remote D1 (includes `0002_lead_capture`) |
 | `bun run db:seed:remote` | Seed remote D1 (cities + seeded operators; verify before marketing) |
+| `bun run indexnow:submit` | Verify live IndexNow key file and submit sitemap URLs (supports `--dry-run`, `--urls`, `--git-diff`) |
 | `bun run deploy` | Build + `wrangler deploy` |
 
 ## Cloudflare setup

@@ -23,6 +23,7 @@ import { Route as PublicTermsRouteImport } from './routes/_public/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCitiesRouteImport } from './routes/admin/cities'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
+import { Route as AdminIndexnowRouteImport } from './routes/admin/indexnow'
 import { Route as AdminMonetizationRouteImport } from './routes/admin/monetization'
 import { Route as ApiTrackCallRouteImport } from './routes/api/track-call'
 import { Route as GoPartnerRouteImport } from './routes/go.$partner'
@@ -106,6 +107,11 @@ const AdminCitiesRoute = AdminCitiesRouteImport.update({
 const AdminImportRoute = AdminImportRouteImport.update({
   id: '/import',
   path: '/import',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIndexnowRoute = AdminIndexnowRouteImport.update({
+  id: '/indexnow',
+  path: '/indexnow',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMonetizationRoute = AdminMonetizationRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof PublicTermsRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
   '/go/$partner': typeof GoPartnerRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/terms': typeof PublicTermsRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
   '/go/$partner': typeof GoPartnerRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/_public/terms': typeof PublicTermsRoute
   '/admin/cities': typeof AdminCitiesRoute
   '/admin/import': typeof AdminImportRoute
+  '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
   '/go/$partner': typeof GoPartnerRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/cities'
     | '/admin/import'
+    | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
     | '/go/$partner'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/cities'
     | '/admin/import'
+    | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
     | '/go/$partner'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/_public/terms'
     | '/admin/cities'
     | '/admin/import'
+    | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
     | '/go/$partner'
@@ -477,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/admin/import'
       preLoaderRoute: typeof AdminImportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/indexnow': {
+      id: '/admin/indexnow'
+      path: '/indexnow'
+      fullPath: '/admin/indexnow'
+      preLoaderRoute: typeof AdminIndexnowRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/monetization': {
@@ -631,6 +650,7 @@ const PublicRouteWithChildren =
 interface AdminRouteChildren {
   AdminCitiesRoute: typeof AdminCitiesRoute
   AdminImportRoute: typeof AdminImportRoute
+  AdminIndexnowRoute: typeof AdminIndexnowRoute
   AdminMonetizationRoute: typeof AdminMonetizationRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminOperatorsIdRoute: typeof AdminOperatorsIdRoute
@@ -641,6 +661,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCitiesRoute: AdminCitiesRoute,
   AdminImportRoute: AdminImportRoute,
+  AdminIndexnowRoute: AdminIndexnowRoute,
   AdminMonetizationRoute: AdminMonetizationRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminOperatorsIdRoute: AdminOperatorsIdRoute,

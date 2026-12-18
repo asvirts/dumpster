@@ -20,6 +20,8 @@ declare global {
       PAY_PER_CALL_LABEL?: string;
       PAY_PER_CALL_HOURS?: string;
       PAY_PER_CALL_PARTNER?: string;
+      /** Public IndexNow ownership key (8-128 chars) hosted at /<INDEXNOW_KEY>.txt */
+      INDEXNOW_KEY?: string;
     }
   }
 }

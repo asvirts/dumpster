@@ -99,6 +99,9 @@ function AdminDashboardPage() {
         <Link to="/admin/monetization" className="btn-secondary">
           Monetization &amp; clicks
         </Link>
+        <Link to="/admin/indexnow" className="btn-secondary">
+          IndexNow indexing
+        </Link>
       </div>
     </>
   );

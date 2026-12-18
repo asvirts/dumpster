@@ -1,0 +1,63 @@
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/guides/**'
+      - 'src/lib/sizes.ts'
+      - 'src/lib/services.ts'
+      - 'src/lib/home-faqs.ts'
+      - 'src/routes/_public/**'
+      - 'migrations/**'
+      - 'public/*.txt'
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Optional comma or newline-separated URLs/paths (leave blank to submit full sitemap)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run only (do not post to IndexNow)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-main
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - name: Wait for Cloudflare Workers Build rollout
+        if: github.event_name == 'push'
+        run: sleep 45
+      - name: Submit changed URLs to IndexNow
+        if: github.event_name == 'push'
+        run: |
+          bun run scripts/submit-indexnow.ts \
+            --git-diff "${{ github.event.before }}..${{ github.sha }}" \
+            --wait-for-key 180
+      - name: Submit sitemap or custom URLs to IndexNow (manual)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          MANUAL_URLS: ${{ inputs.urls }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ -n "$MANUAL_URLS" ]; then
+            ARGS+=(--urls "$MANUAL_URLS")
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          bun run scripts/submit-indexnow.ts "${ARGS[@]}"
