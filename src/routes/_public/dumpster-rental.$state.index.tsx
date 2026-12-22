@@ -205,7 +205,7 @@ function StateDirectoryPage() {
                           from: pathname,
                         })}
                         target="_blank"
-                        rel="sponsored noopener noreferrer"
+                        rel="sponsored noopener"
                         onClick={() =>
                           trackAffiliateClick(primaryPartner.id, {
                             src: 'state_op',

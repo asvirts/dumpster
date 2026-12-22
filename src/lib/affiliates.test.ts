@@ -194,7 +194,7 @@ describe('affiliates', () => {
 
   test('enables Angi junk-removal coverage and project cross-sell when only Angi is configured', () => {
     const res = resolvePublicMonetization({
-      AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101957784-17142837',
+      AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837',
     });
     expect(res.usingFallbackDefaults).toBe(false);
     expect(res.projectCrossSellEnabled).toBe(true);
@@ -216,7 +216,7 @@ describe('affiliates', () => {
 
   test('routes Angi category links to verified CJ click URLs with category in sid', () => {
     const env = {
-      AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101957784-17142837',
+      AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837',
     };
 
     const primary = buildPartnerTargetUrl('angi', env, {
@@ -228,7 +228,7 @@ describe('affiliates', () => {
     expect(primary.category).toBe('waste');
     expect(primary.linkId).toBe('17142837');
     expect(primary.url).toBe(
-      'https://www.jdoqocy.com/click-101957784-17142837?sid=city_tx_austin',
+      'https://www.jdoqocy.com/click-101952308-17142837?sid=city_tx_austin',
     );
 
     const roofing = buildPartnerTargetUrl('angi', env, {
@@ -240,7 +240,7 @@ describe('affiliates', () => {
     expect(roofing.category).toBe('roofing');
     expect(roofing.linkId).toBe('17142826');
     expect(roofing.url).toBe(
-      'https://www.anrdoezrs.net/click-101957784-17142826?sid=service_pros_roofing_roofing-dumpster-rental',
+      'https://www.anrdoezrs.net/click-101952308-17142826?sid=service_pros_roofing_roofing-dumpster-rental',
     );
 
     // Invalid category safely falls back to primary Waste Material Removal URL
@@ -253,7 +253,7 @@ describe('affiliates', () => {
     expect(unknownCat.configured).toBe(true);
     expect(unknownCat.category).toBe('waste');
     expect(unknownCat.url).toBe(
-      'https://www.jdoqocy.com/click-101957784-17142837?sid=city_pros_tx_dallas',
+      'https://www.jdoqocy.com/click-101952308-17142837?sid=city_pros_tx_dallas',
     );
 
     // Unconfigured Angi never emits CJ category URLs (zero-leakage)

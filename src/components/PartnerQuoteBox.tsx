@@ -303,7 +303,7 @@ export function PartnerQuoteBox({
                   <a
                     href={href}
                     target="_blank"
-                    rel="sponsored noopener noreferrer"
+                    rel="sponsored noopener"
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
@@ -354,7 +354,7 @@ export function PartnerQuoteBox({
                     key={partner.id}
                     href={href}
                     target="_blank"
-                    rel="sponsored noopener noreferrer"
+                    rel="sponsored noopener"
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
@@ -391,7 +391,7 @@ export function PartnerQuoteBox({
                   <a
                     href={href}
                     target="_blank"
-                    rel="sponsored noopener noreferrer"
+                    rel="sponsored noopener"
                     onClick={() =>
                       trackAffiliateClick(partner.id, {
                         src: context,
@@ -503,7 +503,7 @@ export function HeroQuoteCta({
             from: pathname,
           })}
           target="_blank"
-          rel="sponsored noopener noreferrer"
+          rel="sponsored noopener"
           onClick={() =>
             trackAffiliateClick(primaryPartner.id, {
               src,
@@ -613,7 +613,7 @@ export function InlineQuoteStrip({
                 from: pathname,
               })}
               target="_blank"
-              rel="sponsored noopener noreferrer"
+              rel="sponsored noopener"
               onClick={() =>
                 trackAffiliateClick(primaryPartner.id, {
                   src,
@@ -692,7 +692,7 @@ export function JunkRemovalCallout({
               from: pathname,
             })}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel="sponsored noopener"
             onClick={() =>
               trackAffiliateClick(partner.id, {
                 src: `${context}_junk`,
@@ -786,7 +786,7 @@ export function MobileMonetizationBar({
           <a
             href={onlineHref}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel="sponsored noopener"
             onClick={() =>
               trackAffiliateClick(primaryPartner.id, {
                 src: `${context}_mobile_bar`,

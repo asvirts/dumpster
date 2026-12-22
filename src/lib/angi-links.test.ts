@@ -28,6 +28,10 @@ const OFFICIAL_CJ_HOSTS = new Set([
 describe('angi-links catalog', () => {
   test('every catalog entry uses an official CJ click URL with publisher PID and unique link ID', () => {
     const entries = Object.values(ANGI_CATEGORY_CATALOG);
+    expect(ANGI_CJ_PUBLISHER_ID).toBe('101952308');
+    expect(ANGI_WASTE_REMOVAL_CJ_URL).toBe(
+      'https://www.jdoqocy.com/click-101952308-17142837',
+    );
     expect(entries.length).toBe(ANGI_CATEGORY_ORDER.length);
     expect(ANGI_CATEGORY_CATALOG.waste.clickUrl).toBe(ANGI_WASTE_REMOVAL_CJ_URL);
 

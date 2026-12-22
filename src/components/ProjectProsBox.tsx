@@ -88,7 +88,7 @@ export function ProjectProsBox({
               from: pathname,
             })}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel="sponsored noopener"
             onClick={() =>
               trackAffiliateClick('angi', {
                 src,
@@ -134,7 +134,7 @@ export function ProjectProsBox({
                 <a
                   href={href}
                   target="_blank"
-                  rel="sponsored noopener noreferrer"
+                  rel="sponsored noopener"
                   onClick={() =>
                     trackAffiliateClick('angi', {
                       src,

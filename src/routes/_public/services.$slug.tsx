@@ -285,7 +285,7 @@ function ServiceDetailPage() {
                           from: pathname,
                         })}
                         target="_blank"
-                        rel="sponsored noopener noreferrer"
+                        rel="sponsored noopener"
                         onClick={() =>
                           trackAffiliateClick(primaryPartner.id, {
                             src: 'service_op',

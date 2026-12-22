@@ -73,7 +73,7 @@ export function Header() {
                   <a
                     href={headerGoHref}
                     target="_blank"
-                    rel="sponsored noopener noreferrer"
+                    rel="sponsored noopener"
                     onClick={() =>
                       trackAffiliateClick(primaryPartner.id, {
                         src: 'header',
@@ -90,7 +90,7 @@ export function Header() {
               <a
                 href={headerGoHref}
                 target="_blank"
-                rel="sponsored noopener noreferrer"
+                rel="sponsored noopener"
                 onClick={() =>
                   trackAffiliateClick(primaryPartner.id, {
                     src: 'header',
@@ -161,7 +161,7 @@ export function Header() {
                   <a
                     href={headerGoHref}
                     target="_blank"
-                    rel="sponsored noopener noreferrer"
+                    rel="sponsored noopener"
                     onClick={() => {
                       trackAffiliateClick(primaryPartner.id, {
                         src: 'header_mobile',
@@ -179,7 +179,7 @@ export function Header() {
               <a
                 href={headerGoHref}
                 target="_blank"
-                rel="sponsored noopener noreferrer"
+                rel="sponsored noopener"
                 onClick={() => {
                   trackAffiliateClick(primaryPartner.id, {
                     src: 'header_mobile',

@@ -116,7 +116,7 @@ export function OperatorCard({
           <a
             href={quoteHref}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel="sponsored noopener"
             onClick={() =>
               trackAffiliateClick(primaryPartner.id, {
                 src: 'operator_card',
