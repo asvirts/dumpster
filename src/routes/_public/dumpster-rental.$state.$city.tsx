@@ -353,7 +353,7 @@ function CityPage() {
                                 from: pathname,
                               })}
                               target="_blank"
-                              rel="sponsored noopener noreferrer"
+                              rel="sponsored noopener"
                               onClick={() =>
                                 trackAffiliateClick(primaryPartner.id, {
                                   src: 'city_table',

@@ -8,11 +8,11 @@ Find A Dumpster monetizes via three complementary channels configured via `wrang
 
 ---
 
-## Live Angi CJ Integration (PID `101957784` · CID `7439025`)
+## Live Angi CJ Integration (PID `101952308` · CID `7439025`)
 
 Angi is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_ANGI_URL`) using the **Waste Material Removal** CJ link (`Link ID 17142837`, 3-month EPC `$17.41`):
 
-- **Primary dumpster & junk removal link:** `/go/angi` → `https://www.jdoqocy.com/click-101957784-17142837?sid=<subid>`
+- **Primary dumpster & junk removal link:** `/go/angi` → `https://www.jdoqocy.com/click-101952308-17142837?sid=<subid>`
 - **Small-cleanout junk removal coverage:** Until a dedicated junk partner (`AFFILIATE_LOADUP_URL` or `AFFILIATE_GOTJUNK_URL`) is added, `JunkRemovalCallout` automatically routes through Angi Waste Material Removal (`src=..._junk`) so small-load traffic stays monetized.
 - **High-EPC contextual home-project cross-sells (`ProjectProsBox`):** Pages across services, sizes, guides, cities, states, search, compare, and operators match visitors to relevant Angi project categories via `/go/angi?cat=<category>`:
   - **Siding** (`17344214`, `$450.65` 3M EPC), **Cabinetry** (`17344206`, `$444.19`), **Paving** (`17344204`, `$363.62`), **Painting** (`17344185`, `$350.03`), **Decks** (`17297375`, `$237.85`), **Doors** (`17142839`, `$162.10`), **Moving** (`17141190`, `$85.63`), **Fences** (`17297358`, `$73.61`), **Plumbing** (`17141194`, `$59.37`), **Roofing** (`17142826`, `$58.94`), **Foundations** (`17252545`, `$50.42`), **Cleaning & Maid Services** (`17142832`, `$44.31`), **Additions & Remodeling** (`17142833`, `$42.51`), **Drywall & Plaster** (`17258961`, `$41.76`), **Concrete** (`17297376`, `$12.71`), **Electrical** (`17142831`, `$12.42`), **Custom Home Builders** (`17219562`, `$11.26`), plus **Tree Service** (`17407955`), **Landscaping** (`17344173`), **Gutters** (`17409609`), **Mold & Toxic Substances** (`17409599`), **Water Damage** (`17409608`), **Fire/Smoke Damage** (`17409607`), **Countertops** (`17344210`), **Handyman** (`17141193`), **Garage Builders** (`17219567`), **Flooring** (`17307735`), **Windows** (`17142835`), and **All Home Pros** (`17141197`, `$11.37`).
@@ -41,7 +41,7 @@ Configure or override these in **Cloudflare Dashboard → Workers & Pages → Se
 ## URL Templates & Sub-ID Attribution
 
 Any `AFFILIATE_*_URL` may be either:
-- A standard affiliate tracking URL or CJ deep link (e.g. `https://www.jdoqocy.com/click-101957784-17142837`), or
+- A standard affiliate tracking URL or CJ deep link (e.g. `https://www.jdoqocy.com/click-101952308-17142837`), or
 - A URL template containing optional placeholders:
   `{city}`, `{state}`, `{citySlug}`, `{stateSlug}`, `{zip}`, `{size}`, `{subid}`.
 
@@ -61,7 +61,14 @@ If `{subid}` is not used in the template and the URL does not already define the
 
 ## Click & Call Tracking
 
-- **Outbound clicks:** Every link routes through `/go/$partner` (with optional `?cat=<category>` for Angi project pros), recording an `affiliate_click` event in D1 `events` (with partner, category, CJ `linkId`, placement `src`, city, state, size, slug, subId) and issuing a `302` redirect with `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store`. Client-side GA4 also fires `affiliate_click` with `category`.
+- **Outbound clicks & bot defense (`/go/$partner` + `src/lib/go-guard.ts`):** Every internal partner quote link uses `rel="sponsored noopener"` (omitting `noreferrer` so browsers send a same-origin `Referer` header to Cloudflare WAF and `go-guard`, while `/go/$partner` responses keep `Referrer-Policy: no-referrer-when-downgrade`). The route enforces defense-in-depth before logging `affiliate_click` to D1 or redirecting:
+  - `HEAD` → `405 Method Not Allowed` (`Allow: GET, POST`) without logging or redirecting.
+  - Prefetch / prerender / preview headers (`Purpose`, `Sec-Purpose`, `X-Moz`) → `204 No Content` without logging or redirecting.
+  - Empty `User-Agent`, known crawler/bot/HTTP-client/headless UAs, non-`document` `Sec-Fetch-Dest`, non-`navigate` `Sec-Fetch-Mode`, or non-HTML `Accept` → `403 Forbidden` without logging or redirecting.
+  - Verified interactive `GET` (`Sec-Fetch-User: ?1` with `Sec-Fetch-Site` absent/`same-origin`/`none`, or same-origin `Referer`) → logs `affiliate_click` to D1 (partner, category, CJ `linkId`, placement `src`, city, state, size, slug, subId) and issues a `302` redirect with `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store, no-cache, must-revalidate`, and `Referrer-Policy: no-referrer-when-downgrade`.
+  - Unverified direct `GET` → returns a brand-neutral `200` `noindex, nofollow`, `no-store` confirmation page with a `<form method="POST" action="/go/...">` button (no CJ destination URLs exposed, no D1 log).
+  - Same-origin `POST` (`Sec-Fetch-Site: same-origin`, same-origin `Origin`, or same-origin `Referer`, with non-bot UA) → logs `affiliate_click` to D1 and returns `303 See Other`.
+  - Client-side GA4 also fires `affiliate_click` with `category`.
 - **Call taps:** Clicking a `tel:` CTA fires GA4 `call_cta_click` and sends a non-blocking `navigator.sendBeacon` to `POST /api/track-call`, storing a `call_click` event in D1 `events`.
 - **Reporting:** Inspect 24h / 7d / 30d totals, breakdowns by partner / Angi category / placement / city, active CJ link catalog, and recent events at `/admin/monetization`.
 
@@ -82,6 +89,6 @@ The footer links to four public trust and policy pages included in `/sitemap.xml
 1. Copy `.dev.vars.example` → `.dev.vars` (`ADMIN_BYPASS=1` is enabled by default for local dev; `AFFILIATE_ANGI_URL` is pre-configured in `wrangler.jsonc`).
 2. Run `bun run dev` and visit:
    - `/`, `/dumpster-rental/tx/houston`, `/services/roofing-dumpster-rental`, `/sizes/20-yard`, `/guides/dumpster-rental-vs-junk-removal` — verify `HeroQuoteCta`, interactive `PartnerQuoteBox`, `InlineQuoteStrip`, `JunkRemovalCallout`, `ProjectProsBox`, and `MobileMonetizationBar`.
-   - `/go/angi?src=city&city=Houston&state=TX` — verify `302` redirect to `https://www.jdoqocy.com/click-101957784-17142837?sid=city_tx_houston`.
-   - `/go/angi?cat=roofing&src=service_pros&slug=roofing-dumpster-rental` — verify `302` redirect to `https://www.anrdoezrs.net/click-101957784-17142826?sid=service_pros_roofing_roofing-dumpster-rental`.
+   - Click a quote CTA on a page (verified interactive `GET`) to verify `/go/angi?src=city&city=Houston&state=TX` returns `302` to `https://www.jdoqocy.com/click-101952308-17142837?sid=city_tx_houston`, and `/go/angi?cat=roofing&src=service_pros&slug=roofing-dumpster-rental` returns `302` to `https://www.anrdoezrs.net/click-101952308-17142826?sid=service_pros_roofing_roofing-dumpster-rental`.
+   - Direct unverified `GET` without `Sec-Fetch-User: ?1` or same-origin `Referer` shows the `200` confirmation page; submitting it (`POST`) returns `303` to CJ.
    - `/admin/monetization` — verify Angi `Configured` badge, category breakdown, 30-link CJ catalog table, and logged click counts.

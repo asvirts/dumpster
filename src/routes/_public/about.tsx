@@ -168,7 +168,7 @@ function AboutPage() {
             </li>
             <li>
               <strong>Clear FTC &amp; link disclosures:</strong> All partner referral links are
-              marked with <code>rel="sponsored noopener noreferrer"</code> and accompanied by
+              marked with <code>rel="sponsored noopener"</code> and accompanied by
               proximate disclosures. Read our full{' '}
               <Link to="/disclosure">Affiliate &amp; Advertising Disclosure</Link>.
             </li>

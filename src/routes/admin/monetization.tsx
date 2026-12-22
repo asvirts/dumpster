@@ -264,7 +264,7 @@ function AdminMonetizationPage() {
                         <a
                           href={`${route}${route.includes('?') ? '&' : '?'}src=admin_test`}
                           target="_blank"
-                          rel="noopener noreferrer"
+                          rel="noopener"
                           className="underline hover:text-brand-600"
                         >
                           {route}
