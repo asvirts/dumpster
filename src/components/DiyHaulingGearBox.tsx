@@ -1,0 +1,129 @@
+import { Link, useRouterState } from '@tanstack/react-router';
+import {
+  buildPartnerGoPath,
+  GARVEE_PRODUCT_ORDER,
+  GARVEE_PRODUCTS,
+} from '../lib/affiliates';
+import { Route as RootRoute } from '../routes/__root';
+import { trackAffiliateClick } from './PartnerQuoteBox';
+
+export interface DiyHaulingGearBoxProps {
+  context: string;
+  size?: string;
+  slug?: string;
+  heading?: string;
+  subtext?: string;
+}
+
+/**
+ * Contextual DIY yard & debris hauling gear callout backed by GARVEE CJ Affiliate links.
+ * Renders when `AFFILIATE_GARVEE_URL` is configured (`monetization.gearCrossSellEnabled`).
+ */
+export function DiyHaulingGearBox({
+  context,
+  size,
+  slug,
+  heading = 'Moving debris from the backyard to your driveway?',
+  subtext = 'Cut loading time on yard cleanups, gravel moves, and light demo with heavy-duty 1,200 lb dump carts from GARVEE.',
+}: DiyHaulingGearBoxProps) {
+  const { monetization } = RootRoute.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  if (!monetization.gearCrossSellEnabled) return null;
+
+  const src = `${context}_gear`;
+
+  return (
+    <section
+      className="card p-6"
+      aria-label={heading}
+      data-monetization-gear=""
+      data-monetization-context={context}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow text-brand-600">DIY hauling gear · GARVEE</p>
+          <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink sm:text-2xl">
+            {heading}
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{subtext}</p>
+        </div>
+        <a
+          href={buildPartnerGoPath('garvee', {
+            src,
+            size,
+            slug,
+            from: pathname,
+          })}
+          target="_blank"
+          rel="sponsored noopener"
+          onClick={() =>
+            trackAffiliateClick('garvee', {
+              src,
+              size,
+              slug,
+            })
+          }
+          className="shrink-0 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 no-underline hover:underline"
+        >
+          Browse GARVEE gear →
+        </a>
+      </div>
+
+      <ul className="mt-5 grid gap-3.5 sm:grid-cols-2">
+        {GARVEE_PRODUCT_ORDER.map((productId) => {
+          const product = GARVEE_PRODUCTS[productId];
+          const href = buildPartnerGoPath('garvee', {
+            src,
+            cat: product.id,
+            size,
+            slug,
+            from: pathname,
+          });
+          return (
+            <li
+              key={product.id}
+              className="flex flex-col justify-between border-2 border-charcoal-200 bg-surface p-4 transition hover:border-charcoal-900 hover:bg-white"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="chip bg-charcoal-900 text-brand-400">{product.badge}</span>
+                  <span className="font-mono text-sm font-bold text-ink">{product.price}</span>
+                </div>
+                <h3 className="mt-2.5 text-base font-bold text-ink">{product.name}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-600">{product.blurb}</p>
+              </div>
+              <div className="mt-4">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="sponsored noopener"
+                  onClick={() =>
+                    trackAffiliateClick('garvee', {
+                      src,
+                      cat: product.id,
+                      size,
+                      slug,
+                    })
+                  }
+                  className="btn-secondary w-full justify-center text-xs"
+                >
+                  {product.ctaLabel} →
+                </a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted">
+        Affiliate partner links to GARVEE — prices approximate; we may earn a commission on
+        qualifying purchases at no extra cost to you.{' '}
+        <Link to="/disclosure" className="underline hover:text-brand-600">
+          Advertising disclosure
+        </Link>
+        .
+      </p>
+    </section>
+  );
+}

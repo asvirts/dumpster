@@ -2,7 +2,7 @@
 
 Find A Dumpster monetizes via three complementary channels configured via `wrangler.jsonc` / Cloudflare Workers environment variables (`src/lib/affiliates.ts`, `src/lib/angi-links.ts`, `src/lib/affiliates.server.ts`):
 
-1. **Affiliate Clickouts (`/go/$partner`)** — Outbound quote links to Angi (CJ Affiliate, live), plus drop-in support for Thumbtack, Bark, LoadUp, and 1-800-GOT-JUNK?.
+1. **Affiliate Clickouts (`/go/$partner`)** — Outbound quote and DIY hauling gear links to Angi and GARVEE (CJ Affiliate, live), plus drop-in support for Thumbtack, Bark, LoadUp, and 1-800-GOT-JUNK?.
 2. **Pay-Per-Call (`PAY_PER_CALL_PHONE`)** — Prominent call-for-quote buttons on hero sections, quote cards, header, and mobile sticky bars.
 3. **Google AdSense (Guides Only)** — Loaded strictly on `/guides` and `/guides/$slug` via `ADSENSE_CLIENT` (`public/ads.txt`).
 
@@ -15,8 +15,18 @@ Angi is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_ANGI_URL`
 - **Primary dumpster & junk removal link:** `/go/angi` → `https://www.jdoqocy.com/click-101952308-17142837?sid=<subid>`
 - **Small-cleanout junk removal coverage:** Until a dedicated junk partner (`AFFILIATE_LOADUP_URL` or `AFFILIATE_GOTJUNK_URL`) is added, `JunkRemovalCallout` automatically routes through Angi Waste Material Removal (`src=..._junk`) so small-load traffic stays monetized.
 - **High-EPC contextual home-project cross-sells (`ProjectProsBox`):** Pages across services, sizes, guides, cities, states, search, compare, and operators match visitors to relevant Angi project categories via `/go/angi?cat=<category>`:
-  - **Siding** (`17344214`, `$450.65` 3M EPC), **Cabinetry** (`17344206`, `$444.19`), **Paving** (`17344204`, `$363.62`), **Painting** (`17344185`, `$350.03`), **Decks** (`17297375`, `$237.85`), **Doors** (`17142839`, `$162.10`), **Moving** (`17141190`, `$85.63`), **Fences** (`17297358`, `$73.61`), **Plumbing** (`17141194`, `$59.37`), **Roofing** (`17142826`, `$58.94`), **Foundations** (`17252545`, `$50.42`), **Cleaning & Maid Services** (`17142832`, `$44.31`), **Additions & Remodeling** (`17142833`, `$42.51`), **Drywall & Plaster** (`17258961`, `$41.76`), **Concrete** (`17297376`, `$12.71`), **Electrical** (`17142831`, `$12.42`), **Custom Home Builders** (`17219562`, `$11.26`), plus **Tree Service** (`17407955`), **Landscaping** (`17344173`), **Gutters** (`17409609`), **Mold & Toxic Substances** (`17409599`), **Water Damage** (`17409608`), **Fire/Smoke Damage** (`17409607`), **Countertops** (`17344210`), **Handyman** (`17141193`), **Garage Builders** (`17219567`), **Flooring** (`17307735`), **Windows** (`17142835`), and **All Home Pros** (`17141197`, `$11.37`).
+  - **Siding** (`17344214`, `$450.65` 3M EPC), **Cabinetry** (`17344206`, `$444.19`), **Paving** (`17344204`, `$363.62`), **Painting** (`17344185`, `$350.03`), **Decks** (`17297375`, `$237.85`), **Doors** (`17142839`, `$162.10`), **Moving** (`17141190`, `$85.63`), **Fences** (`17297358`, `$73.61`), **Plumbing** (`17141194`, `$59.37`), **Roofing** (`17142826`, `$58.94`), **Foundations** (`17252545`, `$50.42`), **Cleaning & Maid Services** (`17142832`, `$44.31`), **Additions & Remodeling** (`17142833`, `$42.51`), **Drywall & Plaster** (`17258961`, `$41.76`), **Concrete** (`17297376`, `$12.71`), **Electrical** (`17142831`, `$12.42`), **Custom Home Builders** (`17219562`, `$11.26`), plus **Tree Service** (`17407955`, accepts `cat=tree` or `cat=tree-service`), **Landscaping** (`17344173`), **Gutters** (`17409609`), **Mold & Toxic Substances** (`17409599`), **Water Damage** (`17409608`), **Fire/Smoke Damage** (`17409607`), **Countertops** (`17344210`), **Handyman** (`17141193`), **Garage Builders** (`17219567`), **Flooring** (`17307735`), **Windows** (`17142835`), and **All Home Pros** (`17141197`, `$11.37`).
 - **Why no raw CJ logo banners / JS placeholders:** The 5 Angi logo banners in CJ (`17142782`–`17142785`, `17080749`) carry `$0.00–$0.24` EPC, depend on third-party ad-blocked image hosts, and degrade Core Web Vitals. Native, contextual CTA cards routed through `/go/angi` preserve site speed, bypass adblock breakage, and convert at higher CTR.
+
+---
+
+## Live GARVEE CJ Integration (PID `101952308` · CID `7305404`)
+
+GARVEE is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_GARVEE_URL`) for DIY hauling and yard-debris dump carts rendered via `DiyHaulingGearBox` on `/sizes/$slug` and `/guides/$slug`:
+
+- **Default Evergreen link:** `/go/garvee` → `https://www.kqzyfj.com/click-101952308-17010228?sid=<subid>`
+- **1200 lb Steel Garden Dump Cart ($152.99):** `/go/garvee?cat=garden-dump-cart` → CJ Product Feed deep link (`17043079`) to `garvee-garden-dump-cart-1200-lb-pho-34sgizlu`
+- **1200 lb Heavy-Duty Poly Dump Cart ($175.99):** `/go/garvee?cat=poly-dump-cart` → CJ Product Feed deep link (`17043079`) to `garvee-poly-dump-cart-heavy-duty-pho-34sgxj2p`
 
 ---
 
@@ -27,6 +37,7 @@ Configure or override these in **Cloudflare Dashboard → Workers & Pages → Se
 | Env Variable | Partner | Category | Network | Sub-ID Query Param | Signup URL |
 |---|---|---|---|---|---|
 | `AFFILIATE_ANGI_URL` | Angi (**Active**) | Dumpster + Project Pros | CJ Affiliate | `sid` | [angi.com/landing/affiliatepartners](https://www.angi.com/landing/affiliatepartners) / CJ (`7439025`) |
+| `AFFILIATE_GARVEE_URL` | GARVEE (**Active**) | DIY Hauling Gear | CJ Affiliate | `sid` | CJ Affiliate (`7305404`, PID `101952308`) |
 | `AFFILIATE_THUMBTACK_URL` | Thumbtack | Dumpster | Impact | `subId1` | [partnerships](https://www.thumbtack.com/content/partnerships) / Impact |
 | `AFFILIATE_BARK_URL` | Bark | Dumpster | Awin | `clickref` | [bark.com/en/us/affiliates](https://www.bark.com/en/us/affiliates/) |
 | `AFFILIATE_LOADUP_URL` | LoadUp | Junk removal | Awin | `clickref` | [goloadup.com/affiliate](https://goloadup.com/affiliate/) |

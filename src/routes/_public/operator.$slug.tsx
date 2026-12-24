@@ -6,6 +6,7 @@ import {
 } from '../../components/PartnerQuoteBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
+import { VerifiedBadgeEmbed } from '../../components/VerifiedBadgeEmbed';
 import { getProjectCategoriesForMaterials } from '../../lib/angi-links';
 import { MATERIALS, SIZE_GUIDE } from '../../lib/constants';
 import { formatCurrency, formatDate } from '../../lib/geo';
@@ -412,6 +413,10 @@ function OperatorPage() {
               </ul>
             </section>
           )}
+          <VerifiedBadgeEmbed
+            operatorName={op.name}
+            operatorUrl={`${siteUrl}/operator/${op.slug}`}
+          />
           <ProjectProsBox
             context="operator"
             categories={getProjectCategoriesForMaterials(materials, 4)}

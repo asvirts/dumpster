@@ -5,6 +5,7 @@ import {
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
 import { ADSENSE_CLIENT } from '../../lib/constants';
@@ -157,6 +158,7 @@ function GuideDetailPage() {
             categories={getProjectCategoriesForGuide(guide.slug)}
             slug={guide.slug}
           />
+          <DiyHaulingGearBox context="guide" slug={guide.slug} />
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
             <Link to="/search" className="font-semibold text-brand-600">
               Browse local dumpster operators by city →

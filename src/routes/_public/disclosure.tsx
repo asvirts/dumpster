@@ -47,11 +47,14 @@ function DisclosurePage() {
 
         <h2>Affiliate Partnerships</h2>
         <p>
-          Some outbound quote buttons and links on {BRAND.name} forward you to third-party home
-          services marketplaces, dumpster rental companies, and junk removal providers through
-          affiliate networks such as CJ Affiliate, Impact, and Awin. When you follow one of those
-          links and submit a quote request, complete a booking, or take another qualifying action,
-          we may earn a referral fee or commission at <strong>no additional cost to you</strong>.
+          Some outbound quote buttons and equipment links on {BRAND.name} forward you to
+          third-party home services marketplaces, dumpster rental companies, junk removal
+          providers, and DIY hauling equipment retailers through affiliate networks such as{' '}
+          <strong>CJ Affiliate</strong> (including <strong>Angi</strong> and{' '}
+          <strong>GARVEE</strong>), Impact, and Awin. When you follow one of those links and
+          submit a quote request, purchase hauling gear, complete a booking, or take another
+          qualifying action, we may earn a referral fee or commission at{' '}
+          <strong>no additional cost to you</strong>.
         </p>
 
         <h2>Pay-Per-Call Connections</h2>

@@ -60,6 +60,9 @@ describe('angi-links catalog', () => {
   test('validates Angi category allowlist safely', () => {
     expect(isAngiCategoryId('waste')).toBe(true);
     expect(isAngiCategoryId('roofing')).toBe(true);
+    expect(isAngiCategoryId('decks')).toBe(true);
+    expect(isAngiCategoryId('tree')).toBe(true);
+    expect(isAngiCategoryId('concrete')).toBe(true);
     expect(isAngiCategoryId('siding')).toBe(true);
     expect(isAngiCategoryId('asbestos_mold')).toBe(true);
     expect(isAngiCategoryId('unknown')).toBe(false);

@@ -1,21 +1,28 @@
 import {
   ANGI_CATEGORY_CATALOG,
   extractCjLinkId,
-  isAngiCategoryId,
+  resolveAngiCategoryId,
   type AngiCategoryId,
 } from './angi-links';
 import { formatPhone } from './geo';
 import { isSafeHttpUrl } from './urls';
 
-export type AffiliatePartnerId = 'thumbtack' | 'angi' | 'bark' | 'loadup' | 'gotjunk';
-export type AffiliateCategory = 'dumpster' | 'junk';
+export type AffiliatePartnerId =
+  | 'thumbtack'
+  | 'angi'
+  | 'bark'
+  | 'loadup'
+  | 'gotjunk'
+  | 'garvee';
+export type AffiliateCategory = 'dumpster' | 'junk' | 'gear';
 
 export type AffiliateEnvKey =
   | 'AFFILIATE_THUMBTACK_URL'
   | 'AFFILIATE_ANGI_URL'
   | 'AFFILIATE_BARK_URL'
   | 'AFFILIATE_LOADUP_URL'
-  | 'AFFILIATE_GOTJUNK_URL';
+  | 'AFFILIATE_GOTJUNK_URL'
+  | 'AFFILIATE_GARVEE_URL';
 
 export type AffiliateEnv = Partial<
   Record<
@@ -27,6 +34,59 @@ export type AffiliateEnv = Partial<
     string
   >
 >;
+
+export const GARVEE_CJ_ADVERTISER_ID = '7305404';
+export const GARVEE_EVERGREEN_CJ_URL =
+  'https://www.kqzyfj.com/click-101952308-17010228';
+
+export type GarveeProductId = 'garden-dump-cart' | 'poly-dump-cart';
+
+export type GarveeProductEntry = {
+  id: GarveeProductId;
+  cjLinkId: string;
+  name: string;
+  price: string;
+  badge: string;
+  blurb: string;
+  ctaLabel: string;
+  clickUrl: string;
+};
+
+export const GARVEE_PRODUCTS: Record<GarveeProductId, GarveeProductEntry> = {
+  'garden-dump-cart': {
+    id: 'garden-dump-cart',
+    cjLinkId: '17043079',
+    name: 'GARVEE 1200 lb Steel Garden Dump Cart',
+    price: '$152.99',
+    badge: 'Steel mesh · 1,200 lb',
+    blurb:
+      'Quick-release steel utility cart with removable sides for hauling yard brush, gravel, firewood, and light demo debris.',
+    ctaLabel: 'View Steel Dump Cart',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-garden-dump-cart-1200-lb-pho-34sgizlu',
+  },
+  'poly-dump-cart': {
+    id: 'poly-dump-cart',
+    cjLinkId: '17043079',
+    name: 'GARVEE 1200 lb Heavy-Duty Poly Dump Cart',
+    price: '$175.99',
+    badge: 'Rust-proof poly · 1,200 lb',
+    blurb:
+      'Heavy-duty poly tub dump wagon built for wet mulch, soil, concrete chunks, and driveway cleanup loads.',
+    ctaLabel: 'View Poly Dump Cart',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-poly-dump-cart-heavy-duty-pho-34sgxj2p',
+  },
+};
+
+export const GARVEE_PRODUCT_ORDER: readonly GarveeProductId[] = [
+  'garden-dump-cart',
+  'poly-dump-cart',
+];
+
+export function isGarveeProductId(value: string | undefined): value is GarveeProductId {
+  return Boolean(value && Object.prototype.hasOwnProperty.call(GARVEE_PRODUCTS, value));
+}
 
 export type PartnerCatalogEntry = {
   id: AffiliatePartnerId;
@@ -108,6 +168,19 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
     badge: 'Full-service crew',
     blurb: 'A local crew loads and hauls everything away — often same day.',
   },
+  garvee: {
+    id: 'garvee',
+    name: 'GARVEE',
+    publicTitle: 'DIY Hauling & Dump Carts',
+    category: 'gear',
+    network: 'CJ Affiliate',
+    envKey: 'AFFILIATE_GARVEE_URL',
+    subIdParam: 'sid',
+    defaultUrl: GARVEE_EVERGREEN_CJ_URL,
+    ctaLabel: 'Shop Heavy-Duty Dump Carts',
+    badge: 'DIY hauling gear',
+    blurb: 'Move yard debris, soil, gravel, and remodel scrap around your property with 1,200 lb dump carts.',
+  },
 };
 
 export const PARTNER_ORDER: readonly AffiliatePartnerId[] = [
@@ -116,6 +189,7 @@ export const PARTNER_ORDER: readonly AffiliatePartnerId[] = [
   'bark',
   'loadup',
   'gotjunk',
+  'garvee',
 ];
 
 export type AffiliateClickContext = {
@@ -158,6 +232,8 @@ export type PublicMonetizationConfig = {
   usingFallbackDefaults: boolean;
   /** True when Angi CJ is configured and contextual home-project pro cross-sells should render. */
   projectCrossSellEnabled: boolean;
+  /** True when GARVEE CJ is configured and DIY hauling gear callouts should render. */
+  gearCrossSellEnabled: boolean;
 };
 
 export type PartnerEnvStatusRow = {
@@ -255,7 +331,7 @@ export type PartnerRedirectResult = {
   url: string;
   configured: boolean;
   subId: string;
-  category?: AngiCategoryId;
+  category?: AngiCategoryId | GarveeProductId;
   linkId?: string;
 };
 
@@ -265,13 +341,13 @@ export function buildPartnerTargetUrl(
   ctx: AffiliateClickContext = {},
 ): PartnerRedirectResult {
   const partner = PARTNER_CATALOG[id];
-  const requestedCat =
-    id === 'angi' && isAngiCategoryId(ctx.cat?.trim().toLowerCase())
-      ? (ctx.cat!.trim().toLowerCase() as AngiCategoryId)
-      : undefined;
+  const requestedAngiCat = id === 'angi' ? resolveAngiCategoryId(ctx.cat) : undefined;
+  const normalizedCat = ctx.cat?.trim().toLowerCase();
+  const requestedGarveeProduct =
+    id === 'garvee' && isGarveeProductId(normalizedCat) ? normalizedCat : undefined;
   const subId = buildSubId({
     src: ctx.src,
-    cat: requestedCat,
+    cat: requestedAngiCat ?? requestedGarveeProduct,
     state: ctx.state,
     city: ctx.city,
     size: ctx.size,
@@ -283,14 +359,25 @@ export function buildPartnerTargetUrl(
     const hadSubIdPlaceholder = /\{subid\}/i.test(raw);
     const interpolated = interpolateTemplate(raw, ctx, subId);
     if (isSafeHttpUrl(interpolated)) {
-      if (id === 'angi' && requestedCat && requestedCat !== 'waste') {
-        const entry = ANGI_CATEGORY_CATALOG[requestedCat];
+      if (id === 'angi' && requestedAngiCat && requestedAngiCat !== 'waste') {
+        const entry = ANGI_CATEGORY_CATALOG[requestedAngiCat];
         return {
           url: appendSubIdToUrl(entry.clickUrl, partner.subIdParam, subId, false),
           configured: true,
           subId,
-          category: requestedCat,
+          category: requestedAngiCat,
           linkId: entry.cjLinkId,
+        };
+      }
+
+      if (id === 'garvee' && requestedGarveeProduct) {
+        const product = GARVEE_PRODUCTS[requestedGarveeProduct];
+        return {
+          url: appendSubIdToUrl(product.clickUrl, partner.subIdParam, subId, false),
+          configured: true,
+          subId,
+          category: requestedGarveeProduct,
+          linkId: product.cjLinkId,
         };
       }
 
@@ -300,7 +387,8 @@ export function buildPartnerTargetUrl(
         subId,
         hadSubIdPlaceholder,
       );
-      const linkId = id === 'angi' ? (extractCjLinkId(finalUrl) ?? undefined) : undefined;
+      const linkId =
+        id === 'angi' || id === 'garvee' ? (extractCjLinkId(finalUrl) ?? undefined) : undefined;
       return {
         url: finalUrl,
         configured: true,
@@ -309,6 +397,23 @@ export function buildPartnerTargetUrl(
         ...(linkId ? { linkId } : {}),
       };
     }
+  }
+
+  if (id === 'garvee') {
+    const fallbackBase = requestedGarveeProduct
+      ? GARVEE_PRODUCTS[requestedGarveeProduct].clickUrl
+      : partner.defaultUrl;
+    const fallbackUrl = appendSubIdToUrl(fallbackBase, partner.subIdParam, subId, false);
+    const fallbackLinkId = requestedGarveeProduct
+      ? GARVEE_PRODUCTS[requestedGarveeProduct].cjLinkId
+      : (extractCjLinkId(fallbackUrl) ?? undefined);
+    return {
+      url: fallbackUrl,
+      configured: false,
+      subId,
+      ...(requestedGarveeProduct ? { category: requestedGarveeProduct } : {}),
+      ...(fallbackLinkId ? { linkId: fallbackLinkId } : {}),
+    };
   }
 
   return {
@@ -372,12 +477,13 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     const item = toPublicPartner(entry, true);
     if (entry.category === 'dumpster') {
       configuredDumpster.push(item);
-    } else {
+    } else if (entry.category === 'junk') {
       configuredJunk.push(item);
     }
   }
 
   const angiConfigured = isPartnerConfigured(PARTNER_CATALOG.angi, envMap);
+  const garveeConfigured = isPartnerConfigured(PARTNER_CATALOG.garvee, envMap);
 
   let dumpsterPartners: PublicPartnerInfo[];
   let usingFallbackDefaults = false;
@@ -425,6 +531,7 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     junkPartners,
     usingFallbackDefaults,
     projectCrossSellEnabled: angiConfigured,
+    gearCrossSellEnabled: garveeConfigured,
   };
 }
 

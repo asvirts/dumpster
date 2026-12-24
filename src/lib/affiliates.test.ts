@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { buildFindADumpsterBadgeHtml } from '../components/VerifiedBadgeEmbed';
 import {
   PARTNER_CATALOG,
   buildPartnerGoPath,
@@ -262,14 +263,96 @@ describe('affiliates', () => {
     expect(unconfiguredCat.url).toBe('https://www.angi.com/nearme/dumpster-rental/');
   });
 
-  test('getPartnerEnvStatus lists all 5 partners accurately', () => {
+  test('getPartnerEnvStatus lists all 6 partners accurately', () => {
     const rows = getPartnerEnvStatus({
       AFFILIATE_ANGI_URL: 'https://cj.example/123',
+      AFFILIATE_GARVEE_URL: 'https://www.kqzyfj.com/click-101952308-17010228',
       AFFILIATE_LOADUP_URL: 'javascript:bad()',
     });
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     expect(rows.find((r) => r.id === 'angi')?.configured).toBe(true);
+    expect(rows.find((r) => r.id === 'garvee')?.configured).toBe(true);
     expect(rows.find((r) => r.id === 'loadup')?.configured).toBe(false);
     expect(rows.find((r) => r.id === 'thumbtack')?.configured).toBe(false);
+  });
+
+  test('routes GARVEE product feed and evergreen CJ deep links with sid before url= and env override', () => {
+    expect(isAffiliatePartnerId('garvee')).toBe(true);
+
+    const env = {
+      AFFILIATE_GARVEE_URL: 'https://www.kqzyfj.com/click-101952308-17010228',
+    };
+    const pub = resolvePublicMonetization(env);
+    expect(pub.gearCrossSellEnabled).toBe(true);
+    expect(resolvePublicMonetization({}).gearCrossSellEnabled).toBe(false);
+
+    const evergreen = buildPartnerTargetUrl('garvee', env, {
+      src: 'size_gear',
+      size: '10',
+    });
+    expect(evergreen.configured).toBe(true);
+    expect(evergreen.linkId).toBe('17010228');
+    expect(evergreen.url).toBe(
+      'https://www.kqzyfj.com/click-101952308-17010228?sid=size_gear_10yd',
+    );
+
+    const steelCart = buildPartnerTargetUrl('garvee', env, {
+      src: 'guide_gear',
+      cat: 'garden-dump-cart',
+      slug: 'can-you-put-yard-waste-in-a-dumpster',
+    });
+    expect(steelCart.configured).toBe(true);
+    expect(steelCart.category).toBe('garden-dump-cart');
+    expect(steelCart.linkId).toBe('17043079');
+    expect(steelCart.url).toContain(
+      'https://www.jdoqocy.com/click-101952308-17043079?sid=guide_gear_garden-dump-cart',
+    );
+    expect(steelCart.url).toContain(
+      '&url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-garden-dump-cart-1200-lb-pho-34sgizlu',
+    );
+
+    const polyCart = buildPartnerTargetUrl('garvee', env, {
+      src: 'size_gear',
+      cat: 'poly-dump-cart',
+      size: '15',
+    });
+    expect(polyCart.configured).toBe(true);
+    expect(polyCart.category).toBe('poly-dump-cart');
+    expect(polyCart.linkId).toBe('17043079');
+    expect(polyCart.url).toContain(
+      '&url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-poly-dump-cart-heavy-duty-pho-34sgxj2p',
+    );
+
+    // Evergreen default still resolves to live CJ PID 101952308 when env var is unset
+    const fallbackEvergreen = buildPartnerTargetUrl('garvee', {}, { src: 'guide_gear' });
+    expect(fallbackEvergreen.configured).toBe(false);
+    expect(fallbackEvergreen.url).toBe(
+      'https://www.kqzyfj.com/click-101952308-17010228?sid=guide_gear',
+    );
+  });
+
+  test('resolves tree-service alias to Angi Tree Service CJ link 17407955', () => {
+    const res = buildPartnerTargetUrl(
+      'angi',
+      { AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837' },
+      { src: 'guide_pros', cat: 'tree-service', slug: 'yard-waste' },
+    );
+    expect(res.configured).toBe(true);
+    expect(res.category).toBe('tree');
+    expect(res.linkId).toBe('17407955');
+    expect(res.url).toBe(
+      'https://www.jdoqocy.com/click-101952308-17407955?sid=guide_pros_tree_yard-waste',
+    );
+  });
+
+  test('builds self-serve vendor badge HTML with clean branded anchor text', () => {
+    const html = buildFindADumpsterBadgeHtml(
+      'https://findadumpster.net/operator/acme-roll-off',
+      'Acme "Roll-Off" & Co',
+    );
+    expect(html).toContain('href="https://findadumpster.net/operator/acme-roll-off"');
+    expect(html).toContain('>Listed on Find A Dumpster<');
+    expect(html).toContain('Acme &quot;Roll-Off&quot; &amp; Co');
+    expect(html).not.toContain('cheap dumpster');
   });
 });

@@ -5,6 +5,7 @@ import {
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
 import { getProjectCategoriesForSize } from '../../lib/angi-links';
@@ -231,6 +232,12 @@ function SizeDetailPage() {
           size={String(spec.yards)}
           slug={spec.slug}
           heading={`Common ${spec.yards}-yard projects — compare local pros`}
+        />
+
+        <DiyHaulingGearBox
+          context="size"
+          size={String(spec.yards)}
+          slug={spec.slug}
         />
 
         {/* Full size comparison table */}

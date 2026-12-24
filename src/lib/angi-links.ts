@@ -487,8 +487,19 @@ export const ANGI_CATEGORY_ORDER: readonly AngiCategoryId[] = [
   'general',
 ];
 
+const ANGI_CATEGORY_ALIASES: Record<string, AngiCategoryId> = {
+  'tree-service': 'tree',
+};
+
 export function isAngiCategoryId(value: string | undefined): value is AngiCategoryId {
   return Boolean(value && Object.prototype.hasOwnProperty.call(ANGI_CATEGORY_CATALOG, value));
+}
+
+export function resolveAngiCategoryId(value: string | undefined): AngiCategoryId | undefined {
+  const normalized = value?.trim().toLowerCase();
+  if (!normalized) return undefined;
+  if (isAngiCategoryId(normalized)) return normalized;
+  return ANGI_CATEGORY_ALIASES[normalized];
 }
 
 export function getAngiCategory(id: AngiCategoryId): AngiCategoryEntry {

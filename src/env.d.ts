@@ -15,6 +15,7 @@ declare global {
       AFFILIATE_BARK_URL?: string;
       AFFILIATE_LOADUP_URL?: string;
       AFFILIATE_GOTJUNK_URL?: string;
+      AFFILIATE_GARVEE_URL?: string;
       /** Pay-per-call tracking number & optional presentation/attribution metadata */
       PAY_PER_CALL_PHONE?: string;
       PAY_PER_CALL_LABEL?: string;
