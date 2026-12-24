@@ -607,3 +607,16 @@ export function getProjectCategoriesForMaterials(
   if (ordered.length === 0) return getDefaultProjectCategories(limit);
   return pickCategories(ordered).slice(0, limit);
 }
+
+/** High-EPC project-type quick switcher pills rendered inside PartnerQuoteBox. */
+export const PARTNER_QUOTE_PROJECT_PILLS: ReadonlyArray<{
+  cat: AngiCategoryId;
+  label: string;
+}> = [
+  { cat: 'roofing', label: 'Roofing' },
+  { cat: 'decks', label: 'Decks' },
+  { cat: 'siding', label: 'Siding' },
+  { cat: 'cabinetry', label: 'Kitchen / Cabinets' },
+  { cat: 'paving', label: 'Driveway Paving' },
+  { cat: 'cleaning', label: 'Cleanout Crew' },
+];

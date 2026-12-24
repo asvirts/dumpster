@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import {
   HeroQuoteCta,
   JunkRemovalCallout,
@@ -217,6 +218,13 @@ function ServiceDetailPage() {
           categories={getProjectCategoriesForService(spec.slug)}
           slug={spec.slug}
           heading={`Hiring a pro for your ${spec.shortLabel.toLowerCase()} project?`}
+        />
+
+        <DiyHaulingGearBox
+          context="service"
+          hint={spec.slug}
+          slug={spec.slug}
+          heading={`DIY gear for ${spec.shortLabel.toLowerCase()} loading & teardown`}
         />
 
         {/* Verified matching operators */}

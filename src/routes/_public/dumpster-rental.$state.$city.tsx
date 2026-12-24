@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
 import {
@@ -496,6 +497,15 @@ function CityPage() {
             state={city.state}
             citySlug={city.slug}
             stateSlug={city.stateSlug}
+          />
+
+          <DiyHaulingGearBox
+            context="city"
+            city={city.name}
+            state={city.state}
+            citySlug={city.slug}
+            stateSlug={city.stateSlug}
+            heading={`Hauling & loading gear for your ${city.name} project`}
           />
 
           <section className="card p-6">

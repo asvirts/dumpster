@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
+import { PARTNER_QUOTE_PROJECT_PILLS } from '../lib/angi-links';
 import { Route as RootRoute } from '../routes/__root';
 
 type GtagFn = (...args: unknown[]) => void;
@@ -412,6 +413,58 @@ export function PartnerQuoteBox({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {monetization.projectCrossSellEnabled && variant !== 'compact' && (
+          <div className="border-t border-border pt-3.5" data-monetization-project-pills="">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+              Also hiring pros for your project?
+            </p>
+            <ul
+              className="mt-2 flex flex-wrap gap-1.5"
+              aria-label="Compare free quotes for related project contractors"
+            >
+              {PARTNER_QUOTE_PROJECT_PILLS.map((pill) => {
+                const pillSrc = `${context}_pill`;
+                return (
+                  <li key={pill.cat}>
+                    <a
+                      href={buildPartnerGoPath('angi', {
+                        src: pillSrc,
+                        cat: pill.cat,
+                        city,
+                        state,
+                        citySlug,
+                        stateSlug,
+                        zip,
+                        size: activeSize || undefined,
+                        slug,
+                        from: pathname,
+                      })}
+                      target="_blank"
+                      rel="sponsored noopener"
+                      onClick={() =>
+                        trackAffiliateClick('angi', {
+                          src: pillSrc,
+                          cat: pill.cat,
+                          city,
+                          state,
+                          size: activeSize || undefined,
+                          slug,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 border-2 border-charcoal-200 bg-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-charcoal-800 no-underline transition hover:border-charcoal-900 hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      <span>{pill.label}</span>
+                      <span aria-hidden="true" className="text-brand-600">
+                        →
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
 

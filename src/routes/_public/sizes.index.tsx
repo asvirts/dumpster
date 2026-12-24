@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import {
   HeroQuoteCta,
   MobileMonetizationBar,
@@ -289,6 +290,8 @@ function SizesIndexPage() {
           categories={getDefaultProjectCategories(4)}
           heading="Planning a remodel, roof, or cleanout? Compare pros"
         />
+
+        <DiyHaulingGearBox context="size_hub" />
 
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>

@@ -1,37 +1,58 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
   buildPartnerGoPath,
-  GARVEE_PRODUCT_ORDER,
-  GARVEE_PRODUCTS,
+  getGarveeProductsForContext,
 } from '../lib/affiliates';
 import { Route as RootRoute } from '../routes/__root';
 import { trackAffiliateClick } from './PartnerQuoteBox';
 
 export interface DiyHaulingGearBoxProps {
   context: string;
+  /** Optional project/debris hint used to pick the best-matched GARVEE gear (defaults to `slug`). */
+  hint?: string;
+  city?: string;
+  state?: string;
+  citySlug?: string;
+  stateSlug?: string;
   size?: string;
   slug?: string;
   heading?: string;
   subtext?: string;
+  limit?: number;
 }
 
 /**
- * Contextual DIY yard & debris hauling gear callout backed by GARVEE CJ Affiliate links.
+ * Contextual DIY hauling, loading & teardown gear callout backed by GARVEE CJ Affiliate links.
  * Renders when `AFFILIATE_GARVEE_URL` is configured (`monetization.gearCrossSellEnabled`).
  */
 export function DiyHaulingGearBox({
   context,
+  hint,
+  city,
+  state,
+  citySlug,
+  stateSlug,
   size,
   slug,
-  heading = 'Moving debris from the backyard to your driveway?',
-  subtext = 'Cut loading time on yard cleanups, gravel moves, and light demo with heavy-duty 1,200 lb dump carts from GARVEE.',
+  heading = 'Speed up loading & teardown around your dumpster',
+  subtext = 'Cut hauling time on cleanouts, yard brush, and concrete demo with heavy-duty GARVEE dump trailers, carts, tarps, hand trucks, and demo hammers.',
+  limit = 3,
 }: DiyHaulingGearBoxProps) {
   const { monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   if (!monetization.gearCrossSellEnabled) return null;
 
+  const products = getGarveeProductsForContext(hint ?? slug, limit);
+  if (products.length === 0) return null;
+
   const src = `${context}_gear`;
+  const gridCols =
+    products.length >= 3
+      ? 'md:grid-cols-3'
+      : products.length === 2
+        ? 'sm:grid-cols-2'
+        : 'grid-cols-1';
 
   return (
     <section
@@ -42,7 +63,7 @@ export function DiyHaulingGearBox({
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow text-brand-600">DIY hauling gear · GARVEE</p>
+          <p className="eyebrow text-brand-600">DIY hauling &amp; demo gear · GARVEE</p>
           <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink sm:text-2xl">
             {heading}
           </h2>
@@ -51,6 +72,10 @@ export function DiyHaulingGearBox({
         <a
           href={buildPartnerGoPath('garvee', {
             src,
+            city,
+            state,
+            citySlug,
+            stateSlug,
             size,
             slug,
             from: pathname,
@@ -60,6 +85,8 @@ export function DiyHaulingGearBox({
           onClick={() =>
             trackAffiliateClick('garvee', {
               src,
+              city,
+              state,
               size,
               slug,
             })
@@ -70,12 +97,15 @@ export function DiyHaulingGearBox({
         </a>
       </div>
 
-      <ul className="mt-5 grid gap-3.5 sm:grid-cols-2">
-        {GARVEE_PRODUCT_ORDER.map((productId) => {
-          const product = GARVEE_PRODUCTS[productId];
+      <ul className={`mt-5 grid gap-3.5 ${gridCols}`}>
+        {products.map((product) => {
           const href = buildPartnerGoPath('garvee', {
             src,
             cat: product.id,
+            city,
+            state,
+            citySlug,
+            stateSlug,
             size,
             slug,
             from: pathname,
@@ -86,7 +116,7 @@ export function DiyHaulingGearBox({
               className="flex flex-col justify-between border-2 border-charcoal-200 bg-surface p-4 transition hover:border-charcoal-900 hover:bg-white"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="chip bg-charcoal-900 text-brand-400">{product.badge}</span>
                   <span className="font-mono text-sm font-bold text-ink">{product.price}</span>
                 </div>
@@ -102,11 +132,13 @@ export function DiyHaulingGearBox({
                     trackAffiliateClick('garvee', {
                       src,
                       cat: product.id,
+                      city,
+                      state,
                       size,
                       slug,
                     })
                   }
-                  className="btn-secondary w-full justify-center text-xs"
+                  className="btn-secondary w-full justify-center text-center text-xs"
                 >
                   {product.ctaLabel} →
                 </a>

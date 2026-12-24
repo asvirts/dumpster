@@ -39,7 +39,13 @@ export const GARVEE_CJ_ADVERTISER_ID = '7305404';
 export const GARVEE_EVERGREEN_CJ_URL =
   'https://www.kqzyfj.com/click-101952308-17010228';
 
-export type GarveeProductId = 'garden-dump-cart' | 'poly-dump-cart';
+export type GarveeProductId =
+  | 'garden-dump-cart'
+  | 'poly-dump-cart'
+  | 'demolition-jackhammer'
+  | 'tow-dump-trailer'
+  | 'dump-truck-tarp'
+  | 'stair-hand-truck';
 
 export type GarveeProductEntry = {
   id: GarveeProductId;
@@ -77,15 +83,105 @@ export const GARVEE_PRODUCTS: Record<GarveeProductId, GarveeProductEntry> = {
     clickUrl:
       'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-poly-dump-cart-heavy-duty-pho-34sgxj2p',
   },
+  'demolition-jackhammer': {
+    id: 'demolition-jackhammer',
+    cjLinkId: '17043079',
+    name: 'GARVEE 2200W Demolition Jack Hammer w/ Chisels',
+    price: '$202.99',
+    badge: '2200W demo · chisels incl.',
+    blurb:
+      'Break up concrete slabs, patio footings, brick walls, and heavy masonry faster before loading a roll-off container.',
+    ctaLabel: 'View Demolition Hammer',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2F2200w-demolition-jack-hammer-pho-0zv51egp',
+  },
+  'tow-dump-trailer': {
+    id: 'tow-dump-trailer',
+    cjLinkId: '17043079',
+    name: 'GARVEE 1600 lb Tow-Behind Steel Dump Trailer',
+    price: '$330.99',
+    badge: 'Tow-behind · 1,600 lb',
+    blurb:
+      'Hitch to a lawn tractor or ATV/UTV to haul 17 cu ft of brush, soil, gravel, or heavy job-site debris to your dumpster.',
+    ctaLabel: 'View Steel Dump Trailer',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-atv-utv-trailer-tow-behind-ppg-344l1l5u',
+  },
+  'dump-truck-tarp': {
+    id: 'dump-truck-tarp',
+    cjLinkId: '17043079',
+    name: 'GARVEE 7.5×18 ft Heavy-Duty Mesh Dumpster Tarp',
+    price: '$87.99',
+    badge: '7.5×18 ft · heavy mesh',
+    blurb:
+      'Reinforced PVC-coated mesh tarp with brass grommets to cover open roll-off loads and keep windblown debris contained.',
+    ctaLabel: 'View Dumpster Tarp',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-dump-truck-tarp-7-5x18-pth-33gqa7mx',
+  },
+  'stair-hand-truck': {
+    id: 'stair-hand-truck',
+    cjLinkId: '17043079',
+    name: 'GARVEE Heavy-Duty Stair-Climbing Hand Truck',
+    price: '$76.99',
+    badge: 'Stair-climbing · tri-wheel',
+    blurb:
+      'Heavy-duty stair-climbing hand truck for hauling appliances, boxed estate items, and basement cleanout loads to the bin.',
+    ctaLabel: 'View Stair Hand Truck',
+    clickUrl:
+      'https://www.jdoqocy.com/click-101952308-17043079?url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fstair-climbing-cart-pis-00weep4f',
+  },
 };
 
 export const GARVEE_PRODUCT_ORDER: readonly GarveeProductId[] = [
-  'garden-dump-cart',
+  'tow-dump-trailer',
+  'demolition-jackhammer',
   'poly-dump-cart',
+  'garden-dump-cart',
+  'dump-truck-tarp',
+  'stair-hand-truck',
 ];
+
+const GARVEE_HEAVY_DEMO_RE =
+  /(?:construction|demolition|\bdemo\b|concrete|masonry|brick|asphalt|heavy[-_\s]?debris|slab|jackhammer)/;
+const GARVEE_YARD_RE =
+  /(?:(?<![0-9][-_\s])(?<![0-9])\byard\b|backyard|brush|dirt|soil|mulch|land[-_\s]?clear|tree|stump|sod|garden|landscap)/;
+const GARVEE_CLEANOUT_RE =
+  /(?:estate|garage|basement|attic|residential|cleanout|clean[-_\s]?out|household|junk|mattress|furniture|moving|bagster|\btv\b)/;
 
 export function isGarveeProductId(value: string | undefined): value is GarveeProductId {
   return Boolean(value && Object.prototype.hasOwnProperty.call(GARVEE_PRODUCTS, value));
+}
+
+export function getGarveeProductsForContext(
+  hint?: string,
+  limit = 3,
+): GarveeProductEntry[] {
+  const capped = Math.max(0, Math.floor(limit));
+  if (capped === 0) return [];
+
+  const normalized = hint?.trim().toLowerCase() ?? '';
+  let preferred: readonly GarveeProductId[];
+
+  if (normalized && GARVEE_HEAVY_DEMO_RE.test(normalized)) {
+    preferred = ['demolition-jackhammer', 'dump-truck-tarp', 'tow-dump-trailer'];
+  } else if (normalized && GARVEE_YARD_RE.test(normalized)) {
+    preferred = ['tow-dump-trailer', 'poly-dump-cart', 'garden-dump-cart'];
+  } else if (normalized && GARVEE_CLEANOUT_RE.test(normalized)) {
+    preferred = ['stair-hand-truck', 'poly-dump-cart', 'dump-truck-tarp'];
+  } else {
+    preferred = ['tow-dump-trailer', 'dump-truck-tarp', 'poly-dump-cart'];
+  }
+
+  const seen = new Set<GarveeProductId>();
+  const ordered: GarveeProductEntry[] = [];
+  for (const id of [...preferred, ...GARVEE_PRODUCT_ORDER]) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ordered.push(GARVEE_PRODUCTS[id]);
+    if (ordered.length >= capped) break;
+  }
+  return ordered;
 }
 
 export type PartnerCatalogEntry = {
@@ -171,15 +267,16 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
   garvee: {
     id: 'garvee',
     name: 'GARVEE',
-    publicTitle: 'DIY Hauling & Dump Carts',
+    publicTitle: 'DIY Hauling & Demo Gear',
     category: 'gear',
     network: 'CJ Affiliate',
     envKey: 'AFFILIATE_GARVEE_URL',
     subIdParam: 'sid',
     defaultUrl: GARVEE_EVERGREEN_CJ_URL,
-    ctaLabel: 'Shop Heavy-Duty Dump Carts',
+    ctaLabel: 'Shop Hauling & Demo Gear',
     badge: 'DIY hauling gear',
-    blurb: 'Move yard debris, soil, gravel, and remodel scrap around your property with 1,200 lb dump carts.',
+    blurb:
+      'Speed up loading and teardown with tow-behind dump trailers, 1,200 lb dump carts, demolition jackhammers, mesh dumpster tarps, and stair-climbing hand trucks.',
   },
 };
 

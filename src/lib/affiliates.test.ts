@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import { buildFindADumpsterBadgeHtml } from '../components/VerifiedBadgeEmbed';
 import {
+  GARVEE_PRODUCTS,
+  GARVEE_PRODUCT_ORDER,
   PARTNER_CATALOG,
   buildPartnerGoPath,
   buildPartnerTargetUrl,
   buildSubId,
+  getGarveeProductsForContext,
   getPartnerEnvStatus,
   isAffiliatePartnerId,
+  isGarveeProductId,
   normalizePhoneHref,
   resolvePublicMonetization,
 } from './affiliates';
+import { PARTNER_QUOTE_PROJECT_PILLS } from './angi-links';
 
 describe('affiliates', () => {
   test('validates partner ids against fixed allowlist', () => {
@@ -323,12 +328,155 @@ describe('affiliates', () => {
       '&url=https%3A%2F%2Fwww.garvee.com%2Fproducts%2Fgarvee-poly-dump-cart-heavy-duty-pho-34sgxj2p',
     );
 
+    const expectedProducts = [
+      {
+        id: 'garden-dump-cart',
+        target: 'https://www.garvee.com/products/garvee-garden-dump-cart-1200-lb-pho-34sgizlu',
+        price: '$152.99',
+      },
+      {
+        id: 'poly-dump-cart',
+        target: 'https://www.garvee.com/products/garvee-poly-dump-cart-heavy-duty-pho-34sgxj2p',
+        price: '$175.99',
+      },
+      {
+        id: 'demolition-jackhammer',
+        target: 'https://www.garvee.com/products/2200w-demolition-jack-hammer-pho-0zv51egp',
+        price: '$202.99',
+      },
+      {
+        id: 'tow-dump-trailer',
+        target: 'https://www.garvee.com/products/garvee-atv-utv-trailer-tow-behind-ppg-344l1l5u',
+        price: '$330.99',
+      },
+      {
+        id: 'dump-truck-tarp',
+        target: 'https://www.garvee.com/products/garvee-dump-truck-tarp-7-5x18-pth-33gqa7mx',
+        price: '$87.99',
+      },
+      {
+        id: 'stair-hand-truck',
+        target: 'https://www.garvee.com/products/stair-climbing-cart-pis-00weep4f',
+        price: '$76.99',
+      },
+    ] as const;
+
+    expect(Object.keys(GARVEE_PRODUCTS)).toHaveLength(6);
+    expect(GARVEE_PRODUCT_ORDER).toHaveLength(6);
+    expect(new Set(GARVEE_PRODUCT_ORDER).size).toBe(6);
+
+    for (const item of expectedProducts) {
+      expect(isGarveeProductId(item.id)).toBe(true);
+      expect(GARVEE_PRODUCTS[item.id].price).toBe(item.price);
+      expect(GARVEE_PRODUCTS[item.id].cjLinkId).toBe('17043079');
+
+      const res = buildPartnerTargetUrl('garvee', env, {
+        src: 'city_gear',
+        cat: item.id,
+        state: 'TX',
+        city: 'Austin',
+      });
+      expect(res.configured).toBe(true);
+      expect(res.category).toBe(item.id);
+      expect(res.linkId).toBe('17043079');
+      expect(res.url).toBe(
+        `https://www.jdoqocy.com/click-101952308-17043079?sid=${encodeURIComponent(res.subId)}&url=${encodeURIComponent(item.target)}`,
+      );
+      expect(res.url.indexOf('sid=')).toBeLessThan(res.url.indexOf('&url='));
+    }
+
+    expect(isGarveeProductId('unknown-cart')).toBe(false);
+    expect(isGarveeProductId('__proto__')).toBe(false);
+    expect(isGarveeProductId(undefined)).toBe(false);
+
     // Evergreen default still resolves to live CJ PID 101952308 when env var is unset
     const fallbackEvergreen = buildPartnerTargetUrl('garvee', {}, { src: 'guide_gear' });
     expect(fallbackEvergreen.configured).toBe(false);
     expect(fallbackEvergreen.url).toBe(
       'https://www.kqzyfj.com/click-101952308-17010228?sid=guide_gear',
     );
+  });
+
+  test('selects context-matched GARVEE products by project, debris, or page hint', () => {
+    const heavyExpected = ['demolition-jackhammer', 'dump-truck-tarp', 'tow-dump-trailer'];
+    expect(getGarveeProductsForContext('construction-dumpster-rental').map((p) => p.id)).toEqual(
+      heavyExpected,
+    );
+    expect(getGarveeProductsForContext('demolition-dumpster-rental').map((p) => p.id)).toEqual(
+      heavyExpected,
+    );
+    expect(getGarveeProductsForContext('concrete-dumpster-rental').map((p) => p.id)).toEqual(
+      heavyExpected,
+    );
+    expect(getGarveeProductsForContext('heavy debris').map((p) => p.id)).toEqual(heavyExpected);
+
+    const cleanoutExpected = ['stair-hand-truck', 'poly-dump-cart', 'dump-truck-tarp'];
+    expect(getGarveeProductsForContext('residential-dumpster-rental').map((p) => p.id)).toEqual(
+      cleanoutExpected,
+    );
+    expect(getGarveeProductsForContext('estate cleanout').map((p) => p.id)).toEqual(
+      cleanoutExpected,
+    );
+    expect(getGarveeProductsForContext('garage-cleanout').map((p) => p.id)).toEqual(
+      cleanoutExpected,
+    );
+    expect(getGarveeProductsForContext('basement').map((p) => p.id)).toEqual(cleanoutExpected);
+    expect(getGarveeProductsForContext('dumpster-rental-vs-junk-removal').map((p) => p.id)).toEqual(
+      cleanoutExpected,
+    );
+
+    const yardExpected = ['tow-dump-trailer', 'poly-dump-cart', 'garden-dump-cart'];
+    expect(getGarveeProductsForContext('yard').map((p) => p.id)).toEqual(yardExpected);
+    expect(getGarveeProductsForContext('backyard cleanup').map((p) => p.id)).toEqual(yardExpected);
+    expect(getGarveeProductsForContext('yard-waste-dumpster-rental').map((p) => p.id)).toEqual(
+      yardExpected,
+    );
+    expect(
+      getGarveeProductsForContext('can-you-put-yard-waste-in-a-dumpster').map((p) => p.id),
+    ).toEqual(yardExpected);
+    expect(getGarveeProductsForContext('brush & dirt').map((p) => p.id)).toEqual(yardExpected);
+    expect(getGarveeProductsForContext('land-clearing').map((p) => p.id)).toEqual(yardExpected);
+
+    const defaultExpected = ['tow-dump-trailer', 'dump-truck-tarp', 'poly-dump-cart'];
+    expect(getGarveeProductsForContext().map((p) => p.id)).toEqual(defaultExpected);
+    expect(getGarveeProductsForContext('10-yard').map((p) => p.id)).toEqual(defaultExpected);
+    expect(getGarveeProductsForContext('20-yard').map((p) => p.id)).toEqual(defaultExpected);
+    expect(getGarveeProductsForContext('40-yard').map((p) => p.id)).toEqual(defaultExpected);
+    expect(getGarveeProductsForContext('portland').map((p) => p.id)).toEqual(defaultExpected);
+    expect(getGarveeProductsForContext('cleveland').map((p) => p.id)).toEqual(defaultExpected);
+
+    expect(getGarveeProductsForContext('concrete', 2).map((p) => p.id)).toEqual([
+      'demolition-jackhammer',
+      'dump-truck-tarp',
+    ]);
+    expect(getGarveeProductsForContext('concrete', 6)).toHaveLength(6);
+    expect(new Set(getGarveeProductsForContext('concrete', 6).map((p) => p.id)).size).toBe(6);
+    expect(getGarveeProductsForContext('concrete', 0)).toEqual([]);
+  });
+
+  test('routes PartnerQuoteBox project quick-switcher pills to verified Angi CJ category URLs', () => {
+    const env = {
+      AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837',
+    };
+    for (const pill of PARTNER_QUOTE_PROJECT_PILLS) {
+      const goPath = buildPartnerGoPath('angi', {
+        src: 'city_pill',
+        cat: pill.cat,
+        city: 'Houston',
+        state: 'TX',
+      });
+      expect(goPath).toBe(`/go/angi?src=city_pill&cat=${pill.cat}&city=Houston&state=TX`);
+
+      const target = buildPartnerTargetUrl('angi', env, {
+        src: 'city_pill',
+        cat: pill.cat,
+        city: 'Houston',
+        state: 'TX',
+      });
+      expect(target.configured).toBe(true);
+      expect(target.category).toBe(pill.cat);
+      expect(target.url).toContain(`sid=city_pill_${pill.cat}_tx_houston`);
+    }
   });
 
   test('resolves tree-service alias to Angi Tree Service CJ link 17407955', () => {

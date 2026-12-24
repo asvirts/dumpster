@@ -14,7 +14,7 @@ Angi is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_ANGI_URL`
 
 - **Primary dumpster & junk removal link:** `/go/angi` → `https://www.jdoqocy.com/click-101952308-17142837?sid=<subid>`
 - **Small-cleanout junk removal coverage:** Until a dedicated junk partner (`AFFILIATE_LOADUP_URL` or `AFFILIATE_GOTJUNK_URL`) is added, `JunkRemovalCallout` automatically routes through Angi Waste Material Removal (`src=..._junk`) so small-load traffic stays monetized.
-- **High-EPC contextual home-project cross-sells (`ProjectProsBox`):** Pages across services, sizes, guides, cities, states, search, compare, and operators match visitors to relevant Angi project categories via `/go/angi?cat=<category>`:
+- **High-EPC contextual home-project cross-sells (`ProjectProsBox` & `PartnerQuoteBox` quick pills):** Pages across services, sizes, guides, cities, states, search, compare, and operators match visitors to relevant Angi project categories via `/go/angi?cat=<category>` (including the high-EPC quick-pill bar inside `PartnerQuoteBox` with `src=<context>_pill` for `roofing`, `decks`, `siding`, `cabinetry`, `paving`, and `cleaning`):
   - **Siding** (`17344214`, `$450.65` 3M EPC), **Cabinetry** (`17344206`, `$444.19`), **Paving** (`17344204`, `$363.62`), **Painting** (`17344185`, `$350.03`), **Decks** (`17297375`, `$237.85`), **Doors** (`17142839`, `$162.10`), **Moving** (`17141190`, `$85.63`), **Fences** (`17297358`, `$73.61`), **Plumbing** (`17141194`, `$59.37`), **Roofing** (`17142826`, `$58.94`), **Foundations** (`17252545`, `$50.42`), **Cleaning & Maid Services** (`17142832`, `$44.31`), **Additions & Remodeling** (`17142833`, `$42.51`), **Drywall & Plaster** (`17258961`, `$41.76`), **Concrete** (`17297376`, `$12.71`), **Electrical** (`17142831`, `$12.42`), **Custom Home Builders** (`17219562`, `$11.26`), plus **Tree Service** (`17407955`, accepts `cat=tree` or `cat=tree-service`), **Landscaping** (`17344173`), **Gutters** (`17409609`), **Mold & Toxic Substances** (`17409599`), **Water Damage** (`17409608`), **Fire/Smoke Damage** (`17409607`), **Countertops** (`17344210`), **Handyman** (`17141193`), **Garage Builders** (`17219567`), **Flooring** (`17307735`), **Windows** (`17142835`), and **All Home Pros** (`17141197`, `$11.37`).
 - **Why no raw CJ logo banners / JS placeholders:** The 5 Angi logo banners in CJ (`17142782`–`17142785`, `17080749`) carry `$0.00–$0.24` EPC, depend on third-party ad-blocked image hosts, and degrade Core Web Vitals. Native, contextual CTA cards routed through `/go/angi` preserve site speed, bypass adblock breakage, and convert at higher CTR.
 
@@ -22,11 +22,15 @@ Angi is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_ANGI_URL`
 
 ## Live GARVEE CJ Integration (PID `101952308` · CID `7305404`)
 
-GARVEE is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_GARVEE_URL`) for DIY hauling and yard-debris dump carts rendered via `DiyHaulingGearBox` on `/sizes/$slug` and `/guides/$slug`:
+GARVEE is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_GARVEE_URL`) for context-matched DIY hauling, loading, and teardown gear rendered via `DiyHaulingGearBox` (`getGarveeProductsForContext`) on `/dumpster-rental/$state/$city`, `/services`, `/services/$slug`, `/sizes`, `/sizes/$slug`, and `/guides/$slug`:
 
 - **Default Evergreen link:** `/go/garvee` → `https://www.kqzyfj.com/click-101952308-17010228?sid=<subid>`
-- **1200 lb Steel Garden Dump Cart ($152.99):** `/go/garvee?cat=garden-dump-cart` → CJ Product Feed deep link (`17043079`) to `garvee-garden-dump-cart-1200-lb-pho-34sgizlu`
+- **1600 lb Tow-Behind Steel Dump Trailer ($330.99):** `/go/garvee?cat=tow-dump-trailer` → CJ Product Feed deep link (`17043079`) to `garvee-atv-utv-trailer-tow-behind-ppg-344l1l5u`
+- **2200W Demolition Jack Hammer w/ Chisels ($202.99):** `/go/garvee?cat=demolition-jackhammer` → CJ Product Feed deep link (`17043079`) to `2200w-demolition-jack-hammer-pho-0zv51egp`
 - **1200 lb Heavy-Duty Poly Dump Cart ($175.99):** `/go/garvee?cat=poly-dump-cart` → CJ Product Feed deep link (`17043079`) to `garvee-poly-dump-cart-heavy-duty-pho-34sgxj2p`
+- **1200 lb Steel Garden Dump Cart ($152.99):** `/go/garvee?cat=garden-dump-cart` → CJ Product Feed deep link (`17043079`) to `garvee-garden-dump-cart-1200-lb-pho-34sgizlu`
+- **7.5×18 ft Heavy-Duty Mesh Dumpster Tarp ($87.99):** `/go/garvee?cat=dump-truck-tarp` → CJ Product Feed deep link (`17043079`) to `garvee-dump-truck-tarp-7-5x18-pth-33gqa7mx`
+- **Heavy-Duty Stair-Climbing Hand Truck ($76.99):** `/go/garvee?cat=stair-hand-truck` → CJ Product Feed deep link (`17043079`) to `stair-climbing-cart-pis-00weep4f`
 
 ---
 

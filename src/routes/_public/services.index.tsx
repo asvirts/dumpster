@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import {
   HeroQuoteCta,
   MobileMonetizationBar,
@@ -148,6 +149,8 @@ function ServicesIndexPage() {
           categories={getDefaultProjectCategories(4)}
           heading="Need a contractor for your project too?"
         />
+
+        <DiyHaulingGearBox context="service_hub" />
 
         <section className="card p-6">
           <p className="eyebrow text-brand-600">FAQ</p>

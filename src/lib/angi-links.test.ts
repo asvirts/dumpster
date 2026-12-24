@@ -6,6 +6,7 @@ import {
   ANGI_CATEGORY_ORDER,
   ANGI_CJ_PUBLISHER_ID,
   ANGI_WASTE_REMOVAL_CJ_URL,
+  PARTNER_QUOTE_PROJECT_PILLS,
   extractCjLinkId,
   getDefaultProjectCategories,
   getProjectCategoriesForGuide,
@@ -113,5 +114,22 @@ describe('angi-links catalog', () => {
     ]);
     expect(getDefaultProjectCategories(6)).toHaveLength(6);
     expect(extractCjLinkId('https://example.com/no-match')).toBeNull();
+  });
+
+  test('PARTNER_QUOTE_PROJECT_PILLS exposes 6 high-EPC brand-neutral Angi categories', () => {
+    expect(PARTNER_QUOTE_PROJECT_PILLS.map((p) => p.cat)).toEqual([
+      'roofing',
+      'decks',
+      'siding',
+      'cabinetry',
+      'paving',
+      'cleaning',
+    ]);
+    const forbidden = /\b(angi|homeadvisor|thumbtack|bark|loadup)\b|got[-\s]?junk/i;
+    for (const pill of PARTNER_QUOTE_PROJECT_PILLS) {
+      expect(isAngiCategoryId(pill.cat)).toBe(true);
+      expect(ANGI_CATEGORY_CATALOG[pill.cat].cjLinkId).toMatch(/^\d+$/);
+      expect(pill.label).not.toMatch(forbidden);
+    }
   });
 });
