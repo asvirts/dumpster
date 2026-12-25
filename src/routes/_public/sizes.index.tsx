@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
+import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
 import {
   HeroQuoteCta,
   MobileMonetizationBar,
@@ -24,7 +25,7 @@ import { Route as RootRoute } from '../__root';
 
 const TITLE = 'Dumpster Rental Sizes (2–40 Yard): Dimensions & Prices';
 const DESCRIPTION =
-  'Compare 10–40 yd roll-off and 2–8 yd commercial front-load dumpster dimensions, capacities, weight limits & 2026 prices before booking a local hauler.';
+  'Compare 10–40 yd roll-off and 2–8 yd commercial front-load dumpster dimensions, capacities, weight limits & 2027 prices, plus an interactive size calculator.';
 
 const HUB_FAQS = [
   {
@@ -113,39 +114,72 @@ function SizesIndexPage() {
             Dumpster rental <span className="text-brand-500">sizes</span> (2–40 yard)
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
-            Compare exact dimensions, pickup-truck equivalents, included weight limits, and typical
-            2026 prices across temporary 10–40 yard roll-offs and recurring 2–8 yard commercial
-            front-load bins.
+            Use our interactive size calculator or compare exact dimensions, pickup-truck
+            equivalents, included weight limits, and typical 2027 prices across temporary 10–40 yard
+            roll-offs and recurring 2–8 yard commercial front-load bins.
           </p>
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm />
           </div>
-          <HeroQuoteCta context="size_hub" label="Compare Free Dumpster Quotes" />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a href="#size-calculator" className="btn-primary">
+              Launch Size Calculator ↓
+            </a>
+            <HeroQuoteCta
+              context="size_hub"
+              label="Compare Partner Quotes"
+              className="flex flex-wrap items-center gap-3"
+            />
+          </div>
         </div>
       </div>
 
       <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
+        <DumpsterSizeEstimator id="size-calculator" />
+
         {/* Roll-off table */}
         <section>
           <p className="eyebrow text-brand-600">Temporary rentals · 7–14 days</p>
-          <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+          <h2
+            id="roll-off-table-heading"
+            className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl"
+          >
             Roll-off dumpster dimensions &amp; prices (10–40 yard)
           </h2>
-          <div className="mt-5 overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="roll-off-table-heading"
+            className="mt-5 overflow-x-auto"
+          >
             <table className="w-full border-2 border-charcoal-900 text-left text-sm shadow-[4px_4px_0_0_#121417]">
+              <caption className="sr-only">
+                Roll-off dumpster sizes from 10 to 40 yards with typical dimensions, pickup truck
+                load capacity, weight allowances, and 2027 7-day price ranges.
+              </caption>
               <thead>
                 <tr className="border-b-2 border-charcoal-900 bg-charcoal-900 font-mono text-xs uppercase tracking-wider text-white">
-                  <th className="px-4 py-3">Size</th>
-                  <th className="px-4 py-3">Typical dimensions</th>
-                  <th className="px-4 py-3">Capacity</th>
-                  <th className="px-4 py-3">Weight included</th>
-                  <th className="px-4 py-3">Typical 7-day price</th>
+                  <th scope="col" className="px-4 py-3">
+                    Size
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Typical dimensions
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Capacity
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Weight included
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Typical 7-day price
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-white">
                 {rollOffSizes.map((s) => (
                   <tr key={s.slug}>
-                    <td className="px-4 py-3 font-bold text-ink">
+                    <th scope="row" className="px-4 py-3 font-bold text-ink">
                       <Link
                         to="/sizes/$slug"
                         params={{ slug: s.slug }}
@@ -153,7 +187,7 @@ function SizesIndexPage() {
                       >
                         {s.yards} yard →
                       </Link>
-                    </td>
+                    </th>
                     <td className="px-4 py-3 font-mono text-xs text-charcoal-700">
                       {s.dimensions}
                     </td>
@@ -209,28 +243,50 @@ function SizesIndexPage() {
         {/* Commercial front-load section */}
         <section id="commercial-sizes">
           <p className="eyebrow text-brand-600">Recurring business waste · monthly service</p>
-          <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+          <h2
+            id="commercial-table-heading"
+            className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl"
+          >
             Commercial front-load dumpster sizes (2–8 yard)
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
             Lidded 2-, 4-, 6-, and 8-yard front-load containers serve restaurants, offices, retail
             plazas, and apartment buildings on weekly collection routes.
           </p>
-          <div className="mt-5 overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="commercial-table-heading"
+            className="mt-5 overflow-x-auto"
+          >
             <table className="w-full border-2 border-charcoal-900 text-left text-sm shadow-[4px_4px_0_0_#121417]">
+              <caption className="sr-only">
+                Commercial front-load dumpster sizes from 2 to 8 yards with dimensions, trash bag
+                capacity, lift weight limits, and typical monthly cost.
+              </caption>
               <thead>
                 <tr className="border-b-2 border-charcoal-900 bg-charcoal-900 font-mono text-xs uppercase tracking-wider text-white">
-                  <th className="px-4 py-3">Size</th>
-                  <th className="px-4 py-3">Typical dimensions</th>
-                  <th className="px-4 py-3">Bag capacity</th>
-                  <th className="px-4 py-3">Lift weight limit</th>
-                  <th className="px-4 py-3">Typical monthly cost</th>
+                  <th scope="col" className="px-4 py-3">
+                    Size
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Typical dimensions
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Bag capacity
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Lift weight limit
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Typical monthly cost
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-white">
                 {commercialSizes.map((s) => (
                   <tr key={s.slug}>
-                    <td className="px-4 py-3 font-bold text-ink">
+                    <th scope="row" className="px-4 py-3 font-bold text-ink">
                       <Link
                         to="/sizes/$slug"
                         params={{ slug: s.slug }}
@@ -238,7 +294,7 @@ function SizesIndexPage() {
                       >
                         {s.yards} yard →
                       </Link>
-                    </td>
+                    </th>
                     <td className="px-4 py-3 font-mono text-xs text-charcoal-700">
                       {s.dimensions}
                     </td>

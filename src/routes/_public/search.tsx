@@ -161,50 +161,69 @@ function SearchPage() {
           </aside>
 
           <div className="space-y-4">
-            <PartnerQuoteBox
-              context="search"
-              variant={results.length === 0 ? 'empty-area' : 'default'}
-              city={city?.name}
-              state={city?.state}
-              citySlug={city?.slug}
-              stateSlug={city?.stateSlug}
-              zip={zip}
-              size={size}
-              locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
-            />
-
-            {(size === '10' || size === '12' || material === 'household' || results.length === 0) && (
-              <JunkRemovalCallout
-                context="search"
-                city={city?.name}
-                state={city?.state}
-                size={size}
-              />
-            )}
-
             {results.length === 0 ? (
-              <div className="card p-8 text-center">
-                <p className="font-display text-xl uppercase tracking-tight text-ink">
-                  No directory listings match those filters
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  Use the quote comparison box above to check live local availability in your ZIP
-                  code, or clear filters to browse all listed operators.
-                </p>
-              </div>
+              <>
+                <PartnerQuoteBox
+                  context="search"
+                  variant="empty-area"
+                  city={city?.name}
+                  state={city?.state}
+                  citySlug={city?.slug}
+                  stateSlug={city?.stateSlug}
+                  zip={zip}
+                  size={size}
+                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
+                />
+                <JunkRemovalCallout
+                  context="search"
+                  city={city?.name}
+                  state={city?.state}
+                  size={size}
+                />
+                <div className="card p-8 text-center">
+                  <p className="font-display text-xl uppercase tracking-tight text-ink">
+                    No directory listings match those filters
+                  </p>
+                  <p className="mt-2 text-sm text-muted">
+                    Use the partner quote box above to check local availability in your ZIP code, or
+                    clear filters to browse all listed operators.
+                  </p>
+                </div>
+              </>
             ) : (
-              results.map((op) => {
-                const checked = compareIds.includes(op.id);
-                return (
-                  <OperatorCard
-                    key={op.id}
-                    operator={op}
-                    compareChecked={checked}
-                    compareDisabled={!checked && compareIds.length >= 4}
-                    onCompareToggle={toggleCompare}
+              <>
+                {results.map((op) => {
+                  const checked = compareIds.includes(op.id);
+                  return (
+                    <OperatorCard
+                      key={op.id}
+                      operator={op}
+                      compareChecked={checked}
+                      compareDisabled={!checked && compareIds.length >= 4}
+                      onCompareToggle={toggleCompare}
+                    />
+                  );
+                })}
+                <PartnerQuoteBox
+                  context="search"
+                  variant="default"
+                  city={city?.name}
+                  state={city?.state}
+                  citySlug={city?.slug}
+                  stateSlug={city?.stateSlug}
+                  zip={zip}
+                  size={size}
+                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
+                />
+                {(size === '10' || size === '12' || material === 'household') && (
+                  <JunkRemovalCallout
+                    context="search"
+                    city={city?.name}
+                    state={city?.state}
+                    size={size}
                   />
-                );
-              })
+                )}
+              </>
             )}
 
             <ProjectProsBox

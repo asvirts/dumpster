@@ -1,7 +1,7 @@
 ---
 title: Waste Management vs. Local Dumpster Rental: Prices & Broker Markups
-description: Compare Waste Management, Republic Services, national brokers (Budget Dumpster) & local haulers — 2026 prices, hidden fees, delivery speed & how to save.
-updated: 2026-12-14
+description: Compare Waste Management, Republic Services, national brokers (Budget Dumpster) & local haulers — 2027 prices, hidden fees, delivery speed & how to save.
+updated: 2026-12-25
 category: comparisons
 ---
 
@@ -9,7 +9,7 @@ Renting a roll-off dumpster from **Waste Management (WM)** or **Republic Service
 
 Understanding the difference between **national waste corporations**, **national dumpster brokers**, and **verified local operators** is the fastest way to cut your invoice without sacrificing reliability or delivery speed.
 
-## National Haulers vs. Brokers vs. Local Operators (2026)
+## National Haulers vs. Brokers vs. Local Operators (2027)
 
 | Option | Examples | Typical 20-Yd Cost | Pricing Structure | Delivery Lead Time |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Understanding the difference between **national waste corporations**, **national
 | **National Waste Corporations** | Waste Management (WM), Republic Services | $450–$850+ | Base haul + fuel/environmental/admin fees + per-ton | 2–5 business days |
 | **National Dumpster Brokers** | Budget Dumpster, Dumpsters.com, national call centers | $425–$750+ | Local operator rate + **$75–$200+ broker markup** | 1–4 business days (subcontracted) |
 
-*See full national averages by container size in our [2026 dumpster rental cost guide](/guides/how-much-do-dumpster-rentals-cost).*
+*See full national averages by container size in our [2027 dumpster rental cost guide](/guides/how-much-do-dumpster-rentals-cost).*
 
 ## Waste Management & Republic Services Dumpster Rental Prices
 

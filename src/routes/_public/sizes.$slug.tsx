@@ -116,12 +116,12 @@ function SizeDetailPage() {
           </div>
           <HeroQuoteCta
             context="size"
-            label={`Compare ${spec.yards}-Yard Dumpster Quotes`}
+            label={`Compare Partner ${spec.yards}-Yard Quotes`}
             size={String(spec.yards)}
             slug={spec.slug}
           />
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
-            {operatorCoverageText} · brokers excluded
+            {operatorCoverageText} · direct hauler contacts
           </p>
         </div>
       </div>
@@ -307,8 +307,8 @@ function SizeDetailPage() {
               Rent a {spec.yards}-yard dumpster by city
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Choose your metro to compare verified local haulers, city-specific permit rules, and
-              direct quotes with $0 broker markup.
+              Choose your metro to compare verified local haulers, direct phone numbers &amp;
+              websites, and city-specific permit rules.
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {cities.map((c) => (
@@ -350,8 +350,13 @@ function SizeDetailPage() {
           </h2>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
             <li>
+              <Link to="/sizes" hash="size-calculator">
+                Interactive dumpster size calculator
+              </Link>
+            </li>
+            <li>
               <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
-                2026 dumpster rental prices
+                2027 dumpster rental prices
               </Link>
             </li>
             <li>

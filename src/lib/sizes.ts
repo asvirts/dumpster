@@ -262,7 +262,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     searchYards: 10,
     seoTitle: '10 Yard Dumpster Rental: Dimensions, Cost ($250–$450)',
     seoDescription:
-      'Rent a 10-yard dumpster (12×8×3.5 ft, ~3 pickup loads) for $250–$450. Compare local haulers, included weight limits & driveway-safe delivery — no brokers.',
+      'Rent a 10-yard dumpster (12×8×3.5 ft, ~3 pickup loads) for $250–$450. Compare local haulers, included weight limits & driveway-safe delivery specs.',
     tagline: 'Compact driveway roll-off for garage cleanouts, small remodels & heavy debris',
     directAnswer:
       'A 10-yard dumpster typically measures 12 ft long by 8 ft wide by 3.5 ft tall, holds about 3 pickup truck loads (50–60 trash bags), and costs $250–$450 for a 7-day rental with 1–3 tons included. It fits cleanly in almost any residential driveway and is the top choice for small cleanouts or heavy concrete/dirt loads.',
@@ -375,7 +375,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     searchYards: 15,
     seoTitle: '15 Yard Dumpster Rental: Dimensions, Cost ($325–$525)',
     seoDescription:
-      'Rent a 15-yard roll-off dumpster (16×8×4 ft, ~4.5 pickup loads) for $325–$525. Compare local haulers, tonnage limits & driveway-safe drops with $0 broker fees.',
+      'Rent a 15-yard roll-off dumpster (16×8×4 ft, ~4.5 pickup loads) for $325–$525. Compare local haulers, tonnage limits & driveway-safe delivery specs.',
     tagline: 'Versatile residential roll-off for kitchen remodels, flooring & deck demo',
     directAnswer:
       'A 15-yard dumpster typically measures 16 ft long by 7.5–8 ft wide by 4–4.5 ft tall, holds roughly 4.5 pickup truck loads (80–90 trash bags), and costs $325–$525 for a 7-day rental with 2–3 tons included. It is the ideal fit for single-room renovations, mid-size cleanouts, and smaller roof tear-offs.',

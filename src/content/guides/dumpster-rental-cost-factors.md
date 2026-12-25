@@ -1,13 +1,13 @@
 ---
 title: Dumpster Rental Cost Factors & Hidden Fees Explained
 description: See the 7 factors that drive dumpster rental prices — size, tonnage overages, landfill fees, permits & broker markups — so your quote matches the bill.
-updated: 2026-12-12
+updated: 2026-12-25
 category: basics
 ---
 
 An advertised "starting at" dumpster price rarely matches the final invoice because roll-off pricing combines a **fixed haul fee** with **variable disposal, weight, and timing costs**. The seven biggest cost drivers are container size, local landfill tipping fees, load weight, debris type, rental duration, street permits, and whether you book directly with a local operator or pay a broker markup.
 
-For current 2026 national dollar ranges across 10- to 40-yard boxes, start with [how much dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost).
+For current 2027 national dollar ranges across 10- to 40-yard boxes, start with [how much dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost).
 
 ## Breakdown of Typical Dumpster Cost Drivers & Fees
 

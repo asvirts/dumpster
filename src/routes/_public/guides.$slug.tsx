@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
+import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
+import { HomeWarrantyBox } from '../../components/HomeWarrantyBox';
 import {
-  InlineQuoteStrip,
   JunkRemovalCallout,
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
-import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
-import { HomeWarrantyBox } from '../../components/HomeWarrantyBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
+import { getGuideMonetizationModules } from '../../lib/affiliates';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
 import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getGuideBySlug } from '../../lib/guides';
@@ -61,6 +62,7 @@ function GuideDetailPage() {
 
   const guideUrl = `${siteUrl}/guides/${guide.slug}`;
   const ogImage = guide.image ? new URL(guide.image, siteUrl).toString() : undefined;
+  const modules = getGuideMonetizationModules(guide.slug);
 
   const jsonLdItems = [
     articleJsonLd({
@@ -137,15 +139,11 @@ function GuideDetailPage() {
           </figure>
         )}
         <div className="hazard-bar mt-8 max-w-3xl" aria-hidden="true" />
-        <div className="mt-6 max-w-3xl">
-          <InlineQuoteStrip
-            context="guide_top"
-            slug={guide.slug}
-            heading="Need a dumpster for your project?"
-            subtext="Compare free flat-rate quotes from prescreened local haulers in minutes."
-            ctaLabel="Compare Free Quotes"
-          />
-        </div>
+        {guide.slug === 'dumpster-size-guide' && (
+          <div className="mt-8 max-w-3xl">
+            <DumpsterSizeEstimator compact />
+          </div>
+        )}
         <div
           className="prose-guide mt-10"
           dangerouslySetInnerHTML={{ __html: guide.html }}
@@ -153,14 +151,16 @@ function GuideDetailPage() {
 
         <div className="mt-12 max-w-3xl space-y-6">
           <PartnerQuoteBox context="guide" slug={guide.slug} />
-          <JunkRemovalCallout context="guide" slug={guide.slug} />
-          <ProjectProsBox
-            context="guide"
-            categories={getProjectCategoriesForGuide(guide.slug)}
-            slug={guide.slug}
-          />
-          <HomeWarrantyBox context="guide" slug={guide.slug} />
-          <DiyHaulingGearBox context="guide" slug={guide.slug} />
+          {modules.junkRemoval && <JunkRemovalCallout context="guide" slug={guide.slug} />}
+          {modules.projectPros && (
+            <ProjectProsBox
+              context="guide"
+              categories={getProjectCategoriesForGuide(guide.slug)}
+              slug={guide.slug}
+            />
+          )}
+          {modules.homeWarranty && <HomeWarrantyBox context="guide" slug={guide.slug} />}
+          {modules.diyGear && <DiyHaulingGearBox context="guide" slug={guide.slug} />}
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
             <Link to="/search" className="font-semibold text-brand-600">
               Browse local dumpster operators by city →

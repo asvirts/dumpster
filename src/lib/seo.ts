@@ -10,9 +10,9 @@ export const SITE_ORIGIN = `https://${CANONICAL_HOST}`;
 export const HOME_PAGE_TITLE =
   'Dumpster Rental Near Me (2027): Compare Local Prices From $299';
 
-/** High-CTR homepage meta description (153 chars) reinforcing starting prices & $0 broker fees. */
+/** High-CTR homepage meta description reinforcing starting prices & direct local hauler contacts. */
 export const HOME_PAGE_DESCRIPTION =
-  'Compare local dumpster rental companies near you from $299. Affordable 10–40 yd roll-offs, $0 broker fees, permit notes, same-day delivery & free quotes.';
+  'Compare local dumpster rental companies near you from $299. Affordable 10–40 yd roll-offs, direct hauler contacts, permit notes, sizing specs & quotes.';
 
 export function canonicalUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
@@ -128,14 +128,17 @@ export function cityPageTitle(
     return `${cityName}, ${state} Dumpster Rental: ${count} Local Haulers (${formatCurrency(minPrice)}+)`;
   }
   if (minPrice != null) {
-    const withNoBrokers = `${cityName}, ${state} Dumpster Rental (${formatCurrency(minPrice)}+) — No Brokers`;
-    if (withNoBrokers.length <= 60) return withNoBrokers;
+    const withLocal = `${cityName}, ${state} Dumpster Rental (${formatCurrency(minPrice)}+) — Local Haulers`;
+    if (withLocal.length <= 62) return withLocal;
     return `${cityName}, ${state} Dumpster Rental: Local Haulers (${formatCurrency(minPrice)}+)`;
   }
   if (count >= MIN_COUNT_IN_TITLE) {
-    return `${cityName}, ${state} Dumpster Rental — ${count} Local Haulers, No Brokers`;
+    return `${cityName}, ${state} Dumpster Rental — ${count} Local Haulers`;
   }
-  return `${cityName}, ${state} Dumpster Rental — Local Haulers, No Brokers`;
+  const withPrices = `${cityName}, ${state} Dumpster Rental — Local Haulers & Prices`;
+  return withPrices.length <= 62
+    ? withPrices
+    : `${cityName}, ${state} Dumpster Rental — Local Haulers`;
 }
 
 /** SERP title for state directory pages. */
@@ -147,8 +150,10 @@ export function statePageTitle(
   if (operatorCount >= MIN_COUNT_IN_TITLE) {
     return `${name} Dumpster Rental (${abbr}) — ${operatorCount} Local Haulers`;
   }
-  const withHook = `${name} Dumpster Rental (${abbr}) — Local Haulers, No Brokers`;
-  return withHook.length <= 60 ? withHook : pageTitle(`${name} Dumpster Rental (${abbr})`);
+  const withHook = `${name} Dumpster Rental (${abbr}) — Local Haulers & Prices`;
+  if (withHook.length <= 60) return withHook;
+  const compact = `${name} Dumpster Rental (${abbr}) — Local Haulers`;
+  return compact.length <= 60 ? compact : pageTitle(`${name} Dumpster Rental (${abbr})`);
 }
 
 /**
@@ -173,8 +178,8 @@ export function cityPageDescription(opts: {
 
   const core =
     count >= MIN_COUNT_IN_TITLE
-      ? `Compare ${count} verified ${cityName}, ${state} dumpster haulers${priceClause}. 10–40 yd roll-offs, ${featureClause}. Book direct — $0 broker fees.`
-      : `Compare verified local dumpster rentals in ${cityName}, ${state}${priceClause}. 10–40 yd roll-offs, ${featureClause}. Free direct quotes.`;
+      ? `Compare ${count} verified ${cityName}, ${state} dumpster haulers${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct phone & website listings.`
+      : `Compare verified local dumpster rentals in ${cityName}, ${state}${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct hauler specs & quotes.`;
   return metaDescription(core);
 }
 
@@ -217,7 +222,7 @@ export function operatorPageTitle(opts: {
 
 /**
  * Conversion-focused SERP meta description for operator profiles: leads with verified status,
- * location, pricing (published or area average), sizes, and direct-quote comparison CTA.
+ * location, pricing (published or area average), sizes, and direct-contact + comparison CTA.
  */
 export function operatorPageDescription(opts: {
   name: string;
@@ -257,8 +262,8 @@ export function operatorPageDescription(opts: {
 
   const cta =
     opts.otherOperatorCount && opts.otherOperatorCount >= 1 && opts.hqCity
-      ? `Compare with ${opts.otherOperatorCount} other ${opts.hqCity} hauler${opts.otherOperatorCount === 1 ? '' : 's'} & get a free quote.`
-      : 'Check accepted materials & request a free direct quote.';
+      ? `Direct phone, website & ${opts.otherOperatorCount} other ${opts.hqCity} hauler${opts.otherOperatorCount === 1 ? '' : 's'}.`
+      : 'Direct phone, website, accepted materials & container sizes.';
 
   return metaDescription(
     `${opts.name}: verified dumpster rental${loc}${priceClause}. ${capitalize(perks.join(', '))}. ${cta}`,

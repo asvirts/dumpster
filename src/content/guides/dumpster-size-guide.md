@@ -1,13 +1,13 @@
 ---
 title: Dumpster Size Guide (10–40 Yard Dimensions & Projects)
 description: Choose the right roll-off dumpster size (10, 12, 15, 20, 30 or 40 yd) with exact dimensions, pickup-truck equivalents, weight caps & project pairings.
-updated: 2026-12-12
+updated: 2026-12-25
 category: basics
 ---
 
 Choosing the right dumpster size comes down to matching both **volume** (cubic yards) and **material density** (tons). Most residential cleanouts and remodels fit a [10-yard](/sizes/10-yard) to [20-yard dumpster](/sizes/20-yard) — with the 20-yard container (~6 pickup truck loads, $350–$575 typical) serving as the most versatile all-around choice — while major renovations and commercial demos require [30-yard](/sizes/30-yard) or [40-yard roll-offs](/sizes/40-yard).
 
-Renting one size too small forces an expensive second haul, while renting a giant box for dense concrete or dirt hits legal truck weight limits before the container is half full. For current national pricing by size, see [how much dumpster rentals cost in 2026](/guides/how-much-do-dumpster-rentals-cost).
+Renting one size too small forces an expensive second haul, while renting a giant box for dense concrete or dirt hits legal truck weight limits before the container is half full. For current national pricing by size, see [how much dumpster rentals cost in 2027](/guides/how-much-do-dumpster-rentals-cost).
 
 ## Dumpster Size & Dimensions Quick Reference
 

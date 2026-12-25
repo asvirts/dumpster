@@ -1,10 +1,8 @@
-import { Link, useRouterState } from '@tanstack/react-router';
-import { buildPartnerGoPath } from '../lib/affiliates';
+import { Link } from '@tanstack/react-router';
 import { MATERIALS } from '../lib/constants';
 import { formatCurrency } from '../lib/geo';
+import { getOperatorContact } from '../lib/operator-contact';
 import type { OperatorResult } from '../lib/search';
-import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
 import { VerifiedBadge } from './VerifiedBadge';
 
 interface OperatorCardProps {
@@ -17,6 +15,18 @@ interface OperatorCardProps {
   headingLevel?: 'h2' | 'h3';
 }
 
+function CardPhoneIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 006.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 011.767-1.052l3.223.716A1.5 1.5 0 0118 15.352V16.5a1.5 1.5 0 01-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 012.43 8.326 13.019 13.019 0 012 5V3.5z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
 export function OperatorCard({
   operator: op,
   selected = false,
@@ -25,8 +35,6 @@ export function OperatorCard({
   onCompareToggle,
   headingLevel = 'h2',
 }: OperatorCardProps) {
-  const { monetization } = RootRoute.useLoaderData();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const Heading = headingLevel;
   const materialLabels = op.materials
     .map((id) => MATERIALS.find((m) => m.id === id)?.label ?? id)
@@ -35,19 +43,9 @@ export function OperatorCard({
   const hasPrice = op.pricingMin != null && op.pricingMax != null;
   const priceLabel = hasPrice
     ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
-    : 'Request quote';
+    : 'Call for quote';
 
-  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
-  const call = monetization.call;
-  const quoteHref = primaryPartner
-    ? buildPartnerGoPath(primaryPartner.id, {
-        src: 'operator_card',
-        city: op.hqCity ?? undefined,
-        state: op.hqState ?? undefined,
-        slug: op.slug,
-        from: pathname,
-      })
-    : null;
+  const contact = getOperatorContact(op);
 
   return (
     <article
@@ -112,48 +110,31 @@ export function OperatorCard({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t-2 border-charcoal-100 pt-4">
-        {primaryPartner && quoteHref ? (
-          <a
-            href={quoteHref}
-            target="_blank"
-            rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick(primaryPartner.id, {
-                src: 'operator_card',
-                cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                city: op.hqCity ?? undefined,
-                state: op.hqState ?? undefined,
-                slug: op.slug,
-              })
-            }
-            className="btn-primary"
-          >
-            Get Free Quotes →
+        {contact.phone && (
+          <a href={contact.phone.href} className="btn-primary text-xs">
+            <CardPhoneIcon />
+            <span>
+              Call {contact.phone.display}
+              <span className="sr-only"> ({op.name})</span>
+            </span>
           </a>
-        ) : call ? (
-          <a
-            href={`tel:${call.phone}`}
-            onClick={() =>
-              trackCallClick({
-                partner: call.partner,
-                src: 'operator_card',
-                path: pathname,
-                city: op.hqCity ?? undefined,
-                state: op.hqState ?? undefined,
-                slug: op.slug,
-              })
-            }
-            className="btn-primary"
-          >
-            Call for Quotes
-          </a>
-        ) : (
-          <Link to="/operator/$slug" params={{ slug: op.slug }} hash="quotes" className="btn-primary">
-            Get Free Quotes
-          </Link>
         )}
-        <Link to="/operator/$slug" params={{ slug: op.slug }} className="btn-secondary">
-          View Specs
+        {contact.website && (
+          <a
+            href={contact.website.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-xs"
+          >
+            Website ↗<span className="sr-only"> — {op.name} ({contact.website.label})</span>
+          </a>
+        )}
+        <Link
+          to="/operator/$slug"
+          params={{ slug: op.slug }}
+          className={contact.phone ? 'btn-secondary text-xs' : 'btn-primary text-xs'}
+        >
+          View Profile<span className="sr-only"> for {op.name}</span>
         </Link>
         {onCompareToggle && (
           <label className="ml-auto flex cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted">

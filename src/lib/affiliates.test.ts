@@ -12,6 +12,7 @@ import {
   buildPartnerTargetUrl,
   buildSubId,
   getGarveeProductsForContext,
+  getGuideMonetizationModules,
   getHomeWarrantyContextForGuide,
   getPartnerEnvStatus,
   isAffiliatePartnerId,
@@ -552,18 +553,62 @@ describe('affiliates', () => {
     expect(fallback.linkId).toBe('12343503');
     expect(fallback.url).toContain('sid=guide_warranty_kitchen-remodel-dumpster-size');
 
-    // Surfaces tastefully on remodel/cleanout/homeowner guides and stays off narrow disposal guides
+    // Surfaces strictly on high-relevance homeowner remodel/cleanout guides
     expect(getHomeWarrantyContextForGuide('kitchen-remodel-dumpster-size')).not.toBeNull();
     expect(
       getHomeWarrantyContextForGuide('estate-cleanout-dumpster-vs-junk-removal'),
     ).not.toBeNull();
     expect(getHomeWarrantyContextForGuide('roof-tear-off-dumpster-size')).not.toBeNull();
-    expect(getHomeWarrantyContextForGuide('deck-demolition-dumpster-cost')).not.toBeNull();
+    expect(getHomeWarrantyContextForGuide('dumpster-size-guide')).toBeNull();
     expect(
       getHomeWarrantyContextForGuide('concrete-driveway-removal-dumpster-guide'),
-    ).not.toBeNull();
+    ).toBeNull();
+    expect(getHomeWarrantyContextForGuide('deck-demolition-dumpster-cost')).toBeNull();
     expect(getHomeWarrantyContextForGuide('can-you-put-tires-in-a-dumpster')).toBeNull();
     expect(getHomeWarrantyContextForGuide('dumpster-permits-overview')).toBeNull();
+  });
+
+  test('caps guide monetization density at 1–3 contextually relevant modules across all guides', () => {
+    const sampleSlugs = [
+      'kitchen-remodel-dumpster-size',
+      'estate-cleanout-dumpster-vs-junk-removal',
+      'roof-tear-off-dumpster-size',
+      'concrete-driveway-removal-dumpster-guide',
+      'deck-demolition-dumpster-cost',
+      'dumpster-size-guide',
+      'how-much-do-dumpster-rentals-cost',
+      'dumpster-rental-vs-junk-removal',
+      'bagster-vs-dumpster-rental',
+      'dumpster-trailer-vs-roll-off',
+      'can-you-put-a-mattress-in-a-dumpster',
+      'can-you-put-tires-in-a-dumpster',
+      'can-you-put-yard-waste-in-a-dumpster',
+      'dumpster-permits-overview',
+    ];
+
+    for (const slug of sampleSlugs) {
+      const m = getGuideMonetizationModules(slug);
+      const count = [
+        m.partnerQuotes,
+        m.junkRemoval,
+        m.projectPros,
+        m.homeWarranty,
+        m.diyGear,
+      ].filter(Boolean).length;
+      expect(count).toBeGreaterThanOrEqual(1);
+      expect(count).toBeLessThanOrEqual(3);
+    }
+
+    // Specific contextual checks
+    expect(getGuideMonetizationModules('dumpster-size-guide').homeWarranty).toBe(false);
+    expect(getGuideMonetizationModules('concrete-driveway-removal-dumpster-guide').homeWarranty).toBe(
+      false,
+    );
+    expect(getGuideMonetizationModules('kitchen-remodel-dumpster-size').homeWarranty).toBe(true);
+    expect(
+      getGuideMonetizationModules('estate-cleanout-dumpster-vs-junk-removal').homeWarranty,
+    ).toBe(true);
+    expect(getGuideMonetizationModules('roof-tear-off-dumpster-size').homeWarranty).toBe(true);
   });
 
   test('matches the 5 new project guides to context-relevant GARVEE hauling & demo gear', () => {

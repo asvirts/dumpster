@@ -98,6 +98,9 @@ Done.
       expect(guide.description.length).toBeLessThanOrEqual(160);
       expect(guide.html.length).toBeGreaterThan(2000);
       expect(guide.faqs.length).toBeGreaterThanOrEqual(4);
+      expect(guide.title).not.toContain('2026');
+      expect(guide.description).not.toContain('2026');
+      expect(guide.html).not.toContain('2026');
       for (const f of guide.faqs) {
         expect(f.answer).not.toContain('Related guides:');
       }

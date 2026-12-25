@@ -138,10 +138,10 @@ function HomePage() {
           </div>
           <div className="card p-6">
             <p className="font-display text-5xl text-brand-500">03</p>
-            <h3 className="mt-4 text-lg font-bold text-ink">Compare quotes &amp; book</h3>
+            <h3 className="mt-4 text-lg font-bold text-ink">Call directly or compare quotes</h3>
             <p className="mt-2 text-sm text-muted">
-              Check live local availability and get free quotes online or by phone through our
-              trusted service partners.
+              Call or visit local haulers directly from their verified profile, or request
+              competing bids through our partner network.
             </p>
           </div>
         </div>
@@ -161,9 +161,14 @@ function HomePage() {
                 2–8 yard commercial front-load bins for businesses.
               </p>
             </div>
-            <Link to="/sizes" className="btn-outline-light">
-              Compare all sizes (2–40 yd)
-            </Link>
+            <div className="flex flex-wrap gap-2.5">
+              <Link to="/sizes" hash="size-calculator" className="btn-primary">
+                Size calculator
+              </Link>
+              <Link to="/sizes" className="btn-outline-light">
+                Compare all sizes (2–40 yd)
+              </Link>
+            </div>
           </div>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {getRollOffSizeSpecs().map((s) => (
@@ -484,8 +489,8 @@ function HomePage() {
                     Browse all dumpster rental guides
                   </h4>
                   <p className="mt-1.5 text-sm text-charcoal-300">
-                    Size calculators, prohibited-item rules, municipal permits &amp; side-by-side
-                    comparisons.
+                    Sizing &amp; weight math, prohibited-item rules, municipal permits &amp;
+                    side-by-side comparisons.
                   </p>
                 </div>
                 <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400">

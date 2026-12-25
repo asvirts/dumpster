@@ -155,33 +155,34 @@ export function PartnerQuoteBox({
   const areaLabel =
     locationLabel || (city && state ? `${city}, ${state}` : city || state || '');
 
-  let eyebrow = 'Compare & book';
-  let heading = `Get free dumpster quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
+  let eyebrow = 'Partner quote network';
+  let heading = `Compare Multiple Local Quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
   let subtext =
-    'Compare availability, sizes, and transparent quotes from local haulers through our partner network.';
+    'Want competing bids at once? Compare availability, container sizes, and quotes from local pros through our third-party partner network.';
 
   if (variant === 'empty-area') {
-    eyebrow = 'Local quote coverage';
-    heading = `Get free dumpster quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
-    subtext = `We don’t have direct directory profiles in ${areaLabel || 'this market'} yet — compare live availability and pricing from local pros below.`;
+    eyebrow = 'Partner quote network';
+    heading = `Compare Local Quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
+    subtext = `We don’t have direct directory profiles in ${areaLabel || 'this market'} yet — request competing quotes from local pros through our partner network below.`;
   } else if (context === 'operator' && operatorName) {
-    eyebrow = 'Fast quote match';
-    heading = 'Compare free dumpster quotes';
-    subtext = `Check live rates for ${operatorName}${areaLabel ? ` and nearby haulers in ${areaLabel}` : ''} to confirm container availability.`;
+    eyebrow = 'Optional · Partner network';
+    heading = 'Compare Multiple Local Quotes (Partner Network)';
+    subtext = `Prefer competing quotes from multiple haulers${areaLabel ? ` in ${areaLabel}` : ''} instead of calling ${operatorName} directly? Use our third-party partner network to compare availability and bids.`;
   } else if (context === 'size' && activeSize) {
-    eyebrow = `${activeSize}-yard container quotes`;
-    heading = `Compare free ${activeSize}-yard dumpster quotes`;
+    eyebrow = `${activeSize}-yard · Partner quote network`;
+    heading = `Compare Multiple ${activeSize}-Yard Quotes`;
     subtext =
-      'Enter your ZIP code to compare local container availability, tonnage caps, and flat-rate quotes.';
+      'Enter your ZIP code through our partner network to compare local container availability, tonnage caps, and flat-rate quotes.';
   } else if (context === 'guide') {
-    eyebrow = 'Ready to price your project?';
-    heading = 'Compare local dumpster quotes';
-    subtext = 'Pick your container size and get free quotes from local operators in minutes.';
-  } else if (context === 'service') {
-    eyebrow = 'Fast local quote match';
-    heading = 'Compare verified local dumpster quotes';
+    eyebrow = 'Partner quote network';
+    heading = 'Compare Multiple Local Dumpster Quotes';
     subtext =
-      'Check live container availability, weight allowances, and transparent flat-rate pricing near you.';
+      'Pick your container size to request competing quotes from local pros through our third-party partner network.';
+  } else if (context === 'service') {
+    eyebrow = 'Partner quote network';
+    heading = 'Compare Multiple Local Dumpster Quotes';
+    subtext =
+      'Check container availability, weight allowances, and competing flat-rate quotes near you through our partner network.';
   }
 
   return (
@@ -293,11 +294,14 @@ export function PartnerQuoteBox({
                 slug,
                 from: pathname,
               });
-              const dynamicLabel = activeSize
-                ? `Compare Free ${activeSize}-Yard Quotes${areaLabel ? ` in ${areaLabel}` : ''}`
-                : areaLabel
-                  ? `Get Free Quotes in ${areaLabel}`
-                  : partner.ctaLabel;
+              const dynamicLabel =
+                context === 'operator'
+                  ? 'Compare Multiple Local Quotes'
+                  : activeSize
+                    ? `Compare Free ${activeSize}-Yard Quotes${areaLabel ? ` in ${areaLabel}` : ''}`
+                    : areaLabel
+                      ? `Compare Partner Quotes in ${areaLabel}`
+                      : partner.ctaLabel;
 
               return (
                 <>
@@ -492,6 +496,7 @@ export interface HeroQuoteCtaProps {
   slug?: string;
   /** Prefer scrolling to #quotes instead of direct clickout when multiple online partners are active */
   fallbackAnchor?: string;
+  className?: string;
 }
 
 /**
@@ -508,6 +513,7 @@ export function HeroQuoteCta({
   size,
   slug,
   fallbackAnchor = '#quotes',
+  className = 'mt-4 flex flex-wrap items-center gap-3',
 }: HeroQuoteCtaProps) {
   const { monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -519,10 +525,10 @@ export function HeroQuoteCta({
   if (!call && !primaryPartner) return null;
 
   const src = `${context}_hero`;
-  const ctaText = label || 'Compare Free Local Quotes';
+  const ctaText = label || 'Compare Partner Quotes';
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
+    <div className={className}>
       {call && (
         <a
           href={`tel:${call.phone}`}
@@ -625,7 +631,7 @@ export function InlineQuoteStrip({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-600">
-            Free quote match
+            Partner quote network
           </p>
           <p className="mt-0.5 font-display text-base uppercase tracking-tight text-ink">
             {heading}

@@ -1,7 +1,7 @@
 ---
-title: How Much Do Dumpster Rentals Cost in 2026?
-description: Dumpster rental prices run $250–$850 for a 7-day rental in 2026. Compare affordable local pricing by size (10–40 yd), weight limits, fees & cheap alternatives.
-updated: 2026-12-14
+title: How Much Do Dumpster Rentals Cost in 2027?
+description: Dumpster rental prices run $250–$850 for a 7-day rental in 2027. Compare affordable local pricing by size (10–40 yd), weight limits, fees & cheap alternatives.
+updated: 2026-12-25
 category: basics
 image: /guides/how-much-do-dumpster-rentals-cost.jpg
 imageAlt: Green dumpster beside a brown building — typical roll-off dumpster rental
@@ -13,7 +13,7 @@ Most roll-off dumpster rentals cost between **$250 and $850** for a standard 7-d
 
 National figures are useful for budgeting, but local tipping fees and weight limits create the biggest spread between quotes. For a breakdown of every line item, see our guide to [dumpster rental cost factors](/guides/dumpster-rental-cost-factors).
 
-## Dumpster Rental Prices by Size (2026 National Ranges)
+## Dumpster Rental Prices by Size (2027 National Ranges)
 
 | Size | Typical 7-Day Price | Weight Usually Included | Best For |
 |------|---------------------|--------------------------|----------|

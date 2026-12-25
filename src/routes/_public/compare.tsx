@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import {
   MobileMonetizationBar,
@@ -8,6 +9,7 @@ import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
+import { getOperatorContact } from '../../lib/operator-contact';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 import { getCompareData } from '../../server/public';
 
@@ -38,45 +40,92 @@ function ComparePage() {
   const { items } = Route.useLoaderData();
 
   type Item = (typeof items)[number];
-  const fields: { label: string; value: (item: Item) => string }[] = [
+  const hasAnyTonnage = items.some((i) => i.operator.includedTonnage != null);
+  const hasAnyOverage = items.some((i) => i.operator.overageRate != null);
+
+  const fields: { label: string; render: (item: Item) => ReactNode }[] = [
+    {
+      label: 'Direct contact',
+      render: ({ operator: op }) => {
+        const contact = getOperatorContact(op);
+        if (!contact.phone && !contact.website) {
+          return (
+            <Link to="/operator/$slug" params={{ slug: op.slug }} className="underline">
+              View profile
+            </Link>
+          );
+        }
+        return (
+          <div className="flex flex-col gap-1">
+            {contact.phone && (
+              <a
+                href={contact.phone.href}
+                className="font-bold text-brand-600 no-underline hover:underline"
+              >
+                {contact.phone.display}
+              </a>
+            )}
+            {contact.website && (
+              <a
+                href={contact.website.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
+              >
+                {contact.website.label} ↗
+              </a>
+            )}
+          </div>
+        );
+      },
+    },
     {
       label: 'Typical price',
-      value: ({ operator: op }) =>
+      render: ({ operator: op }) =>
         op.pricingMin != null && op.pricingMax != null
           ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
-          : '—',
+          : 'Call for quote',
     },
     {
       label: 'Sizes',
-      value: ({ sizes }) => sizes.map((y) => `${y} yd`).join(', ') || '—',
+      render: ({ sizes }) => sizes.map((y) => `${y} yd`).join(', ') || 'Call to confirm',
     },
     {
       label: 'Materials',
-      value: ({ materials }) =>
-        materials.map((m) => MATERIALS.find((x) => x.id === m)?.label ?? m).join(', ') || '—',
+      render: ({ materials }) =>
+        materials.map((m) => MATERIALS.find((x) => x.id === m)?.label ?? m).join(', ') ||
+        'Call to confirm',
     },
     {
       label: 'Driveway-safe',
-      value: ({ operator: op }) => (op.drivewaySuitable ? 'Yes' : 'Limited / ask'),
+      render: ({ operator: op }) => (op.drivewaySuitable ? 'Yes' : 'Limited / ask'),
     },
     {
       label: 'Same-day',
-      value: ({ operator: op }) => (op.sameDayCapable ? 'Yes' : 'No'),
+      render: ({ operator: op }) => (op.sameDayCapable ? 'Yes' : 'Call to confirm'),
     },
     {
       label: 'Broker',
-      value: ({ operator: op }) => (op.isBroker ? 'Yes' : 'No — local operator'),
+      render: ({ operator: op }) => (op.isBroker ? 'Yes' : 'No — local operator'),
     },
-    {
-      label: 'Included tonnage',
-      value: ({ operator: op }) =>
-        op.includedTonnage != null ? `~${op.includedTonnage} tons` : '—',
-    },
-    {
-      label: 'Overage rate',
-      value: ({ operator: op }) =>
-        op.overageRate != null ? `~${formatCurrency(op.overageRate)}/ton` : '—',
-    },
+    ...(hasAnyTonnage
+      ? [
+          {
+            label: 'Included tonnage',
+            render: ({ operator: op }: Item) =>
+              op.includedTonnage != null ? `~${op.includedTonnage} tons` : 'Call to confirm',
+          },
+        ]
+      : []),
+    ...(hasAnyOverage
+      ? [
+          {
+            label: 'Overage rate',
+            render: ({ operator: op }: Item) =>
+              op.overageRate != null ? `~${formatCurrency(op.overageRate)}/ton` : 'Call to confirm',
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -99,15 +148,31 @@ function ComparePage() {
             </Link>
           </div>
         ) : (
-          <div className="mt-8 overflow-x-auto border-2 border-charcoal-900 bg-white shadow-[4px_4px_0_0_#121417]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Operator comparison table"
+            className="mt-8 overflow-x-auto border-2 border-charcoal-900 bg-white shadow-[4px_4px_0_0_#121417]"
+          >
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <caption className="sr-only">
+                Side-by-side comparison of selected local dumpster operators including direct
+                contact info, pricing, sizes, and delivery specs.
+              </caption>
               <thead>
                 <tr className="bg-charcoal-900 text-white">
-                  <th className="p-3 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
+                  <th
+                    scope="col"
+                    className="p-3 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300"
+                  >
                     Feature
                   </th>
                   {items.map(({ operator: op }) => (
-                    <th key={op.id} className="border-l-2 border-charcoal-700 p-3 align-bottom">
+                    <th
+                      key={op.id}
+                      scope="col"
+                      className="border-l-2 border-charcoal-700 p-3 align-bottom"
+                    >
                       <Link
                         to="/operator/$slug"
                         params={{ slug: op.slug }}
@@ -137,7 +202,10 @@ function ComparePage() {
                       i % 2 === 1 ? 'bg-charcoal-50' : '',
                     ].join(' ')}
                   >
-                    <th className="p-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted">
+                    <th
+                      scope="row"
+                      className="p-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted"
+                    >
                       {f.label}
                     </th>
                     {items.map((item) => (
@@ -145,7 +213,7 @@ function ComparePage() {
                         key={item.operator.id}
                         className="border-l-2 border-charcoal-100 p-3 font-mono text-xs font-medium text-charcoal-800"
                       >
-                        {f.value(item)}
+                        {f.render(item)}
                       </td>
                     ))}
                   </tr>

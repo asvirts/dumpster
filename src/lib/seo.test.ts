@@ -113,12 +113,12 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     expect(minPriceFromNotes('Typical residential roll-off pricing varies widely.')).toBeNull();
   });
 
-  test('builds high-CTR city titles from operator count, published price, or pricing notes', () => {
+  test('builds high-CTR city titles from operator count, published price, or pricing notes without misleading broker claims', () => {
     expect(cityPageTitle('Chicago', 'IL', { operatorCount: 8, minPrice: 325 })).toBe(
       'Chicago, IL Dumpster Rental: 8 Local Haulers ($325+)',
     );
     expect(cityPageTitle('Chicago', 'IL', { operatorCount: 4 })).toBe(
-      'Chicago, IL Dumpster Rental — 4 Local Haulers, No Brokers',
+      'Chicago, IL Dumpster Rental — 4 Local Haulers',
     );
     // Count < 4 avoids advertising "2 Local Haulers" and still surfaces starting price from notes
     expect(
@@ -127,13 +127,16 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
         minPrice: null,
         pricingNotes: 'Common pricing $340–$620.',
       }),
-    ).toBe('Tampa, FL Dumpster Rental ($340+) — No Brokers');
+    ).toBe('Tampa, FL Dumpster Rental ($340+) — Local Haulers');
     expect(cityPageTitle('San Francisco', 'CA', { operatorCount: 1 })).toBe(
-      'San Francisco, CA Dumpster Rental — Local Haulers, No Brokers',
+      'San Francisco, CA Dumpster Rental — Local Haulers & Prices',
+    );
+    expect(cityPageTitle('Tampa', 'FL', { operatorCount: 2, minPrice: 340 })).not.toMatch(
+      /no brokers/i,
     );
   });
 
-  test('builds concise city descriptions without mid-thought ellipsis truncation', () => {
+  test('builds concise city descriptions without mid-thought ellipsis truncation or broker promises', () => {
     const withOps = cityPageDescription({
       cityName: 'Chicago',
       state: 'IL',
@@ -144,6 +147,8 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     });
     expect(withOps).toContain('Compare 8 verified Chicago, IL dumpster haulers ($325–$680)');
     expect(withOps).toContain('same-day delivery');
+    expect(withOps).toContain('Direct phone & website');
+    expect(withOps).not.toMatch(/broker|book direct/i);
     expect(withOps.length).toBeLessThanOrEqual(160);
     expect(withOps.endsWith('…')).toBe(false);
 
@@ -156,6 +161,7 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     });
     expect(longCity.length).toBeLessThanOrEqual(160);
     expect(longCity.endsWith('…')).toBe(false);
+    expect(longCity).not.toMatch(/broker|book direct/i);
 
     const fallbackNotes = cityPageDescription({
       cityName: 'Houston',
@@ -167,7 +173,7 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     expect(fallbackNotes.length).toBeLessThanOrEqual(160);
   });
 
-  test('builds concise operator titles and conversion-focused descriptions', () => {
+  test('builds concise operator titles and direct-contact descriptions', () => {
     const shortOp = operatorPageTitle({
       name: 'Reams Disposal',
       hqCity: 'Tulsa',
@@ -198,18 +204,21 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     });
     expect(desc).toContain('$260–$475');
     expect(desc).toContain('10–30 yd roll-offs');
+    expect(desc).toContain('Direct phone, website');
     expect(desc).toContain('4 other Tulsa haulers');
     expect(desc.length).toBeLessThanOrEqual(160);
+    expect(desc.endsWith('…')).toBe(false);
   });
 
-  test('builds state titles with operator counts when >= 4', () => {
+  test('builds state titles with operator counts when >= 4 without No Brokers hook', () => {
     expect(statePageTitle('Texas', 'TX', 12)).toBe('Texas Dumpster Rental (TX) — 12 Local Haulers');
     expect(statePageTitle('Wyoming', 'WY', 2)).toBe(
-      'Wyoming Dumpster Rental (WY) — Local Haulers, No Brokers',
+      'Wyoming Dumpster Rental (WY) — Local Haulers & Prices',
     );
+    expect(statePageTitle('Wyoming', 'WY', 2)).not.toMatch(/no brokers/i);
   });
 
-  test('homepage SERP title and description target local & price queries without truncation', () => {
+  test('homepage SERP title and description target local & price queries honestly without truncation', () => {
     expect(HOME_PAGE_TITLE.length).toBeGreaterThanOrEqual(45);
     expect(HOME_PAGE_TITLE.length).toBeLessThanOrEqual(62);
     expect(HOME_PAGE_TITLE).toContain('Dumpster Rental Near Me');
@@ -221,5 +230,7 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     expect(HOME_PAGE_DESCRIPTION.endsWith('…')).toBe(false);
     expect(HOME_PAGE_DESCRIPTION.toLowerCase()).toContain('local dumpster rental companies');
     expect(HOME_PAGE_DESCRIPTION).toContain('$299');
+    expect(HOME_PAGE_DESCRIPTION).toContain('direct hauler contacts');
+    expect(HOME_PAGE_DESCRIPTION).not.toMatch(/\$0 broker|no brokers/i);
   });
 });

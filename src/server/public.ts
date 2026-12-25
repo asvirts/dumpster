@@ -120,6 +120,8 @@ export const getServicePageData = createServerFn({ method: 'GET' })
         id: op.id,
         name: op.name,
         slug: op.slug,
+        phone: op.phone,
+        website: op.website,
         hq: op.hqCity && op.hqState ? `${op.hqCity}, ${op.hqState}` : null,
         price:
           op.pricingMin != null && op.pricingMax != null
@@ -158,6 +160,8 @@ export const getStateData = createServerFn({ method: 'GET' })
       operators: res.operators.map((op) => ({
         name: op.name,
         slug: op.slug,
+        phone: op.phone,
+        website: op.website,
         hq: op.hqCity && op.hqState ? `${op.hqCity}, ${op.hqState}` : null,
         price:
           op.pricingMin != null && op.pricingMax != null

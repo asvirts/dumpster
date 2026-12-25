@@ -1,7 +1,7 @@
 ---
 title: Dumpster Trailer Rental vs. Roll-Off Dumpster: Driveway & Cost Guide
-description: Compare rubber-wheel dumpster trailer rentals vs. steel roll-off dumpsters — 2026 prices, driveway safety, weight caps & when to choose each option.
-updated: 2026-12-14
+description: Compare rubber-wheel dumpster trailer rentals vs. steel roll-off dumpsters — 2027 prices, driveway safety, weight caps & when to choose each option.
+updated: 2026-12-25
 category: comparisons
 ---
 

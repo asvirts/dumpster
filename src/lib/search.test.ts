@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import type { AppDb } from './db';
 import * as schema from './schema';
-import { D1_IN_CHUNK_SIZE, chunkArray, searchOperators } from './search';
+import { D1_IN_CHUNK_SIZE, chunkArray, getStateDirectory, searchOperators } from './search';
 
 const D1_MAX_BOUND_PARAMS = 100;
 
@@ -239,6 +239,65 @@ describe('searchOperators under D1 100 bound-parameter limit', () => {
     for (const q of recordedQueries) {
       expect(q.paramCount).toBeLessThanOrEqual(D1_IN_CHUNK_SIZE);
     }
+
+    sqlite.close();
+  });
+
+  test('getStateDirectory returns operator phone and website and distinguishes active vs empty cities', async () => {
+    const { sqlite, db } = createTestDb();
+    sqlite
+      .prepare(
+        `INSERT INTO cities (id, name, state, slug, state_slug, lat, lng, is_priority)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run('city-austin', 'Austin', 'TX', 'austin', 'tx', 30.2672, -97.7431, 1);
+    sqlite
+      .prepare(
+        `INSERT INTO cities (id, name, state, slug, state_slug, lat, lng, is_priority)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run('city-empty', 'Waco', 'TX', 'waco', 'tx', 31.5493, -97.1467, 0);
+
+    sqlite
+      .prepare(
+        `INSERT INTO operators (
+           id, name, slug, phone, website, hq_city, hq_state,
+           pricing_min, pricing_max, is_broker, verification_status,
+           quality_score, is_published, is_demo
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        'op-atx-1',
+        'Capital Roll-Off',
+        'capital-roll-off',
+        '512-555-0142',
+        'https://capitalrolloff.example.com',
+        'Austin',
+        'TX',
+        325,
+        550,
+        0,
+        'verified',
+        90,
+        1,
+        0,
+      );
+    sqlite
+      .prepare(
+        `INSERT INTO operator_service_areas (id, operator_id, city_id, zip) VALUES (?, ?, ?, ?)`,
+      )
+      .run('area-atx-1', 'op-atx-1', 'city-austin', '78701');
+
+    const res = await getStateDirectory(db, 'tx');
+    expect(res).not.toBeNull();
+    expect(res!.operators).toHaveLength(1);
+    expect(res!.operators[0]?.phone).toBe('512-555-0142');
+    expect(res!.operators[0]?.website).toBe('https://capitalrolloff.example.com');
+
+    const activeCities = res!.cities.filter((c) => c.operatorCount > 0);
+    const emptyCities = res!.cities.filter((c) => c.operatorCount === 0);
+    expect(activeCities.map((c) => c.slug)).toEqual(['austin']);
+    expect(emptyCities.map((c) => c.slug)).toEqual(['waco']);
 
     sqlite.close();
   });

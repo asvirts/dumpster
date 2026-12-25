@@ -525,6 +525,8 @@ export async function getStateDirectory(db: AppDb, stateSlug: string) {
       id: operators.id,
       name: operators.name,
       slug: operators.slug,
+      phone: operators.phone,
+      website: operators.website,
       hqCity: operators.hqCity,
       hqState: operators.hqState,
       pricingMin: operators.pricingMin,

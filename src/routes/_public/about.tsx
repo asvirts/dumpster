@@ -157,7 +157,11 @@ function AboutPage() {
           <ul>
             <li>
               <strong>Organic search &amp; direct traffic:</strong> Visitors discover our city
-              directories, <Link to="/sizes">size calculators &amp; spec tables</Link>, and{' '}
+              directories,{' '}
+              <Link to="/sizes" hash="size-calculator">
+                interactive size calculator &amp; spec tables
+              </Link>
+              , and{' '}
               <Link to="/guides">cost and disposal guides</Link> through organic search and direct
               navigation.
             </li>

@@ -23,6 +23,7 @@ describe('services catalog', () => {
         expect(getSizeSpecBySlug(sizeSlug)).not.toBeNull();
       }
       expect(spec.faqs.length).toBeGreaterThanOrEqual(4);
+      expect(JSON.stringify(spec)).not.toContain('2026');
     }
   });
 });

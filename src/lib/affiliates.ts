@@ -228,62 +228,6 @@ const HOME_WARRANTY_GUIDE_MAP: Record<string, HomeWarrantyGuideContext> = {
     ctaLabel: 'Get a Free Home Warranty Quote',
     secondaryLabel: 'Compare coverage options',
   },
-  'deck-demolition-dumpster-cost': {
-    eyebrow: 'Keep renovation budgets predictable',
-    heading: 'Shield your home systems & appliances from unexpected breakdown costs',
-    blurb:
-      'While you budget for exterior teardown and rebuilding, check free home warranty coverage options for HVAC, plumbing, electrical, and major appliances inside the house.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'Compare coverage plans',
-  },
-  'concrete-driveway-removal-dumpster-guide': {
-    eyebrow: 'Protect major home systems',
-    heading: 'Avoid unexpected repair costs alongside driveway & slab work',
-    blurb:
-      'Heavy exterior upgrades already stretch project budgets. Compare free home warranty quotes to help protect indoor plumbing, electrical panels, HVAC, and appliances year-round.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'Explore plan coverage',
-  },
-  'dumpster-size-guide': {
-    eyebrow: 'Homeowner remodel & cleanout tip',
-    heading: 'Protect appliances & major home systems after your cleanout',
-    blurb:
-      'Remodeling or clearing out an older home? Compare free home warranty quotes to guard against costly HVAC, plumbing, electrical, and appliance failures.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'Compare coverage plans',
-  },
-  'how-much-do-dumpster-rentals-cost': {
-    eyebrow: 'Homeowner budget tip',
-    heading: 'Protect your home repair budget beyond the dumpster rental',
-    blurb:
-      'Unexpected HVAC, plumbing, or appliance breakdowns can quickly dwarf cleanout costs. Check free home warranty plan quotes to keep annual repair costs predictable.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'See covered systems',
-  },
-  'dumpster-rental-vs-junk-removal': {
-    eyebrow: 'Home cleanout & move prep',
-    heading: 'Getting a home ready to sell or move into? Protect major systems',
-    blurb:
-      'Pair your cleanout with home warranty protection for HVAC, plumbing, water heaters, and kitchen appliances so surprise breakdowns do not derail closing or move-in.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'Compare coverage plans',
-  },
-  'residential-vs-commercial': {
-    eyebrow: 'For residential homeowners',
-    heading: 'Avoid unexpected home system & appliance repair bills',
-    blurb:
-      'Planning a residential cleanout or renovation? Compare free home warranty quotes covering major appliances, heating, cooling, plumbing, and electrical systems.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'Compare coverage plans',
-  },
-  'bagster-vs-dumpster-rental': {
-    eyebrow: 'Home renovation & cleanout tip',
-    heading: 'Guard aging appliances & home systems against surprise repairs',
-    blurb:
-      'Handling a weekend remodel or cleanout at home? Check free home warranty quotes to help cover unexpected HVAC, plumbing, electrical, and appliance repairs.',
-    ctaLabel: 'Get a Free Home Warranty Quote',
-    secondaryLabel: 'See covered systems',
-  },
 };
 
 export function getHomeWarrantyContextForGuide(
@@ -294,6 +238,60 @@ export function getHomeWarrantyContextForGuide(
     return null;
   }
   return HOME_WARRANTY_GUIDE_MAP[key];
+}
+
+export type GuideMonetizationModules = {
+  partnerQuotes: true;
+  junkRemoval: boolean;
+  projectPros: boolean;
+  homeWarranty: boolean;
+  diyGear: boolean;
+};
+
+const GUIDE_JUNK_REMOVAL_SLUGS = new Set([
+  'estate-cleanout-dumpster-vs-junk-removal',
+  'dumpster-rental-vs-junk-removal',
+  'bagster-vs-dumpster-rental',
+  'can-you-put-a-mattress-in-a-dumpster',
+  'can-you-put-a-tv-in-a-dumpster',
+]);
+
+const GUIDE_DIY_GEAR_SLUGS = new Set([
+  'concrete-driveway-removal-dumpster-guide',
+  'deck-demolition-dumpster-cost',
+  'can-you-put-yard-waste-in-a-dumpster',
+  'dumpster-trailer-vs-roll-off',
+]);
+
+const GUIDE_NO_CONTRACTOR_PROS_SLUGS = new Set([
+  'estate-cleanout-dumpster-vs-junk-removal',
+  'dumpster-rental-vs-junk-removal',
+  'bagster-vs-dumpster-rental',
+  'dumpster-trailer-vs-roll-off',
+  'can-you-put-a-mattress-in-a-dumpster',
+  'can-you-put-a-tv-in-a-dumpster',
+  'can-you-put-tires-in-a-dumpster',
+  'dumpster-permits-overview',
+]);
+
+/**
+ * Select at most 2–3 contextually relevant monetization modules for a guide page
+ * so articles never stack 5–6 competing affiliate boxes back-to-back.
+ */
+export function getGuideMonetizationModules(guideSlug: string): GuideMonetizationModules {
+  const slug = guideSlug.trim().toLowerCase();
+  const homeWarranty = getHomeWarrantyContextForGuide(slug) !== null;
+  const junkRemoval = GUIDE_JUNK_REMOVAL_SLUGS.has(slug);
+  const diyGear = !homeWarranty && !junkRemoval && GUIDE_DIY_GEAR_SLUGS.has(slug);
+  const projectPros = !GUIDE_NO_CONTRACTOR_PROS_SLUGS.has(slug);
+
+  return {
+    partnerQuotes: true,
+    junkRemoval,
+    projectPros,
+    homeWarranty,
+    diyGear,
+  };
 }
 
 export function isGarveeProductId(value: string | undefined): value is GarveeProductId {

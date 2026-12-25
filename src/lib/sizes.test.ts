@@ -26,6 +26,8 @@ describe('sizes catalog', () => {
       expect(spec.seoDescription.length).toBeGreaterThanOrEqual(120);
       expect(spec.seoDescription.length).toBeLessThanOrEqual(160);
       expect(spec.seoDescription.endsWith('…')).toBe(false);
+      expect(spec.seoDescription).not.toMatch(/no brokers|\$0 broker/i);
+      expect(JSON.stringify(spec)).not.toContain('2026');
       expect(spec.directAnswer.split(/\s+/).length).toBeGreaterThanOrEqual(35);
       expect(spec.faqs.length).toBeGreaterThanOrEqual(4);
       if (spec.sizeDownSlug) expect(getSizeSpecBySlug(spec.sizeDownSlug)).not.toBeNull();

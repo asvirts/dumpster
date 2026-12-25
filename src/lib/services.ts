@@ -64,7 +64,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     searchParams: { material: 'construction' },
     relatedGuideSlugs: [
       { slug: 'residential-vs-commercial', label: 'Residential vs. commercial rentals' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster rental prices' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster rental prices' },
       { slug: 'dumpster-rental-cost-factors', label: 'Cost factors & weight overages' },
       { slug: 'waste-management-vs-local-dumpster-rental', label: 'National haulers vs. local operators' },
     ],
@@ -180,7 +180,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       { slug: 'residential-vs-commercial', label: 'Residential vs. commercial compared' },
       { slug: 'waste-management-vs-local-dumpster-rental', label: 'WM & Republic vs. local operators' },
       { slug: 'dumpster-size-guide', label: 'Complete dumpster size guide' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster pricing guide' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster pricing guide' },
     ],
     faqs: [
       {
@@ -235,7 +235,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     searchParams: { sameDay: '1' },
     relatedGuideSlugs: [
       { slug: 'waste-management-vs-local-dumpster-rental', label: 'Why local operators deliver faster' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster rental prices' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster rental prices' },
       { slug: 'dumpster-rental-vs-junk-removal', label: 'Same-day junk removal alternative' },
       { slug: 'dumpster-permits-overview', label: 'Driveway vs. street permit lead times' },
     ],
@@ -351,7 +351,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       { slug: 'can-you-put-yard-waste-in-a-dumpster', label: 'Complete yard waste rules guide' },
       { slug: 'what-can-go-in-a-dumpster', label: 'Allowed & prohibited materials' },
       { slug: 'dumpster-size-guide', label: 'Choosing 10 vs. 15 vs. 20 yards' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster rental prices' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster rental prices' },
     ],
     faqs: [
       {
@@ -406,7 +406,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     searchParams: { material: 'roofing' },
     relatedGuideSlugs: [
       { slug: 'dumpster-size-guide', label: 'Dumpster sizes & tonnage guide' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster rental prices' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster rental prices' },
       { slug: 'dumpster-rental-cost-factors', label: 'Avoid weight overage fees' },
       { slug: 'dumpster-trailer-vs-roll-off', label: 'Protecting residential driveways' },
     ],
@@ -463,7 +463,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     searchParams: { material: 'construction' },
     relatedGuideSlugs: [
       { slug: 'what-can-go-in-a-dumpster', label: 'Hazardous & prohibited demo items' },
-      { slug: 'how-much-do-dumpster-rentals-cost', label: '2026 dumpster rental prices' },
+      { slug: 'how-much-do-dumpster-rentals-cost', label: '2027 dumpster rental prices' },
       { slug: 'dumpster-permits-overview', label: 'Street & job-site permit rules' },
       { slug: 'residential-vs-commercial', label: 'Contractor swap & account guide' },
     ],

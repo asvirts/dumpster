@@ -1,21 +1,19 @@
-import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
 import {
   HeroQuoteCta,
-  InlineQuoteStrip,
   JunkRemovalCallout,
   MobileMonetizationBar,
   PartnerQuoteBox,
-  trackAffiliateClick,
 } from '../../components/PartnerQuoteBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
-import { buildPartnerGoPath } from '../../lib/affiliates';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
+import { getOperatorContact } from '../../lib/operator-contact';
 import {
   breadcrumbJsonLd,
   cityPageDescription,
@@ -71,8 +69,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
 
 function CityPage() {
   const { city, operators: ops, nearby } = Route.useLoaderData();
-  const { siteUrl, monetization } = RootRoute.useLoaderData();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { siteUrl } = RootRoute.useLoaderData();
 
   const markers = ops
     .filter((o) => o.hqLat != null && o.hqLng != null)
@@ -112,14 +109,14 @@ function CityPage() {
       ? [
           {
             question: `What dumpster sizes and delivery options are available in ${city.name}?`,
-            answer: `Verified haulers in ${city.name} offer ${availableSizes.length > 0 ? `${availableSizes.join(', ')} yard` : '10–40 yard'} roll-off dumpsters${drivewayCount > 0 ? `, including ${drivewayCount} driveway-safe option${drivewayCount === 1 ? '' : 's'}` : ''}${sameDayCount > 0 ? ` and ${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'} with same-day delivery when available` : ''}. Request a direct quote to confirm live inventory for your ZIP code.`,
+            answer: `Verified haulers in ${city.name} offer ${availableSizes.length > 0 ? `${availableSizes.join(', ')} yard` : '10–40 yard'} roll-off dumpsters${drivewayCount > 0 ? `, including ${drivewayCount} driveway-safe option${drivewayCount === 1 ? '' : 's'}` : ''}${sameDayCount > 0 ? ` and ${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'} with same-day delivery when available` : ''}. Call a listed hauler directly or visit their website to confirm live inventory for your ZIP code.`,
           },
         ]
       : []),
     {
       question: 'What dumpster size should I rent?',
       answer:
-        'Most residential cleanouts and remodels use 10–20 yard roll-offs. Roofing, heavy debris, and large construction jobs may need 20–40 yards or dedicated concrete/dirt boxes. See our size guide for project-based recommendations.',
+        'Most residential cleanouts and remodels use 10–20 yard roll-offs. Roofing, heavy debris, and large construction jobs may need 20–40 yards or dedicated concrete/dirt boxes. See our interactive size estimator and size guide for project-based recommendations.',
     },
     {
       question: `What should I know before delivery in ${city.name}?`,
@@ -147,8 +144,6 @@ function CityPage() {
     ]),
     faqJsonLd(faqs),
   ];
-
-  const primaryPartner = monetization.dumpsterPartners[0] ?? null;
 
   return (
     <>
@@ -187,24 +182,35 @@ function CityPage() {
             Dumpster rental in <span className="text-brand-500">{city.name}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
-            Verified local operators with transparent pricing ranges, driveway notes, and
-            city-specific permit guidance.
+            Verified local operators with direct phone numbers, websites, typical pricing ranges,
+            driveway notes, and city-specific permit guidance.
           </p>
           <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
             <SearchForm key={city.id} initialQ={`${city.name}, ${city.state}`} />
           </div>
-          <HeroQuoteCta
-            context="city"
-            label={`Get free quotes in ${city.name}`}
-            city={city.name}
-            state={city.state}
-            citySlug={city.slug}
-            stateSlug={city.stateSlug}
-          />
+          {ops.length > 0 ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <a href="#local-haulers" className="btn-primary">
+                View {ops.length} Local Hauler{ops.length === 1 ? '' : 's'} ↓
+              </a>
+              <a href="#quotes" className="btn-outline-light">
+                Compare Partner Quotes
+              </a>
+            </div>
+          ) : (
+            <HeroQuoteCta
+              context="city"
+              label={`Compare Partner Quotes in ${city.name}`}
+              city={city.name}
+              state={city.state}
+              citySlug={city.slug}
+              stateSlug={city.stateSlug}
+            />
+          )}
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {ops.length === 0
-              ? `Compare dumpster quotes in ${city.name}, ${city.state} below`
-              : `${ops.length} local operator${ops.length === 1 ? '' : 's'} listed · compare specs & quotes`}
+              ? `Compare partner dumpster quotes in ${city.name}, ${city.state} below`
+              : `${ops.length} local operator${ops.length === 1 ? '' : 's'} listed · direct phone, website & specs`}
           </p>
         </div>
       </div>
@@ -248,18 +254,13 @@ function CityPage() {
             </section>
           )}
 
-          <PartnerQuoteBox
-            context="city"
-            city={city.name}
-            state={city.state}
-            citySlug={city.slug}
-            stateSlug={city.stateSlug}
-          />
-
           {ops.length > 0 && (
             <section className="card p-6">
               <p className="eyebrow text-brand-600">Side-by-side comparison</p>
-              <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
+              <h2
+                id="city-haulers-table-heading"
+                className="mt-1 font-display text-2xl uppercase tracking-tight text-ink"
+              >
                 Compare verified {city.name} haulers
               </h2>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -298,80 +299,110 @@ function CityPage() {
                     Same-day
                   </p>
                   <p className="mt-1 font-mono text-sm font-bold text-ink">
-                    {sameDayCount > 0 ? `${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'}` : 'Call to confirm'}
+                    {sameDayCount > 0
+                      ? `${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'}`
+                      : 'Call to confirm'}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="city-haulers-table-heading"
+                className="mt-5 overflow-x-auto"
+              >
                 <table className="w-full border-2 border-charcoal-900 text-left text-sm">
+                  <caption className="sr-only">
+                    Verified local dumpster haulers in {city.name}, {city.state} with pricing,
+                    sizes, delivery options, and direct phone and website contact links.
+                  </caption>
                   <thead>
                     <tr className="border-b-2 border-charcoal-900 bg-charcoal-900 font-mono text-xs uppercase tracking-wider text-white">
-                      <th className="px-3 py-2.5">Hauler</th>
-                      <th className="px-3 py-2.5">Price range</th>
-                      <th className="px-3 py-2.5">Sizes</th>
-                      <th className="px-3 py-2.5">Driveway</th>
-                      <th className="px-3 py-2.5">Same-day</th>
-                      {primaryPartner && <th className="px-3 py-2.5 text-right">Quotes</th>}
+                      <th scope="col" className="px-3 py-2.5">
+                        Hauler
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Price range
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Sizes
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Driveway
+                      </th>
+                      <th scope="col" className="px-3 py-2.5">
+                        Same-day
+                      </th>
+                      <th scope="col" className="px-3 py-2.5 text-right">
+                        Direct contact
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {ops.map((op) => (
-                      <tr key={op.id} className="bg-white">
-                        <td className="px-3 py-2.5 font-semibold text-ink">
-                          <Link
-                            to="/operator/$slug"
-                            params={{ slug: op.slug }}
-                            className="text-ink no-underline hover:text-brand-600"
-                          >
-                            {op.name}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-2.5 font-mono text-xs font-semibold text-brand-700">
-                          {op.pricingMin != null && op.pricingMax != null
-                            ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
-                            : 'Request quote'}
-                        </td>
-                        <td className="px-3 py-2.5 font-mono text-xs text-charcoal-700">
-                          {op.sizes.length > 0 ? `${op.sizes.join(', ')} yd` : '—'}
-                        </td>
-                        <td className="px-3 py-2.5 text-xs text-charcoal-700">
-                          {op.drivewaySuitable ? 'Yes' : 'Ask'}
-                        </td>
-                        <td className="px-3 py-2.5 text-xs text-charcoal-700">
-                          {op.sameDayCapable ? 'Yes' : 'Next-day+'}
-                        </td>
-                        {primaryPartner && (
-                          <td className="px-3 py-2.5 text-right">
-                            <a
-                              href={buildPartnerGoPath(primaryPartner.id, {
-                                src: 'city_table',
-                                city: city.name,
-                                state: city.state,
-                                citySlug: city.slug,
-                                stateSlug: city.stateSlug,
-                                slug: op.slug,
-                                from: pathname,
-                              })}
-                              target="_blank"
-                              rel="sponsored noopener"
-                              onClick={() =>
-                                trackAffiliateClick(primaryPartner.id, {
-                                  src: 'city_table',
-                                  cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                                  city: city.name,
-                                  state: city.state,
-                                  slug: op.slug,
-                                })
-                              }
-                              className="font-mono text-xs font-bold uppercase tracking-wider text-brand-600 no-underline hover:underline"
+                    {ops.map((op) => {
+                      const contact = getOperatorContact(op);
+                      return (
+                        <tr key={op.id} className="bg-white">
+                          <th scope="row" className="px-3 py-2.5 font-semibold text-ink">
+                            <Link
+                              to="/operator/$slug"
+                              params={{ slug: op.slug }}
+                              className="text-ink no-underline hover:text-brand-600"
                             >
-                              Quote →
-                            </a>
+                              {op.name}
+                            </Link>
+                          </th>
+                          <td className="px-3 py-2.5 font-mono text-xs font-semibold text-brand-700">
+                            {op.pricingMin != null && op.pricingMax != null
+                              ? `${formatCurrency(op.pricingMin)}–${formatCurrency(op.pricingMax)}`
+                              : 'Call for quote'}
                           </td>
-                        )}
-                      </tr>
-                    ))}
+                          <td className="px-3 py-2.5 font-mono text-xs text-charcoal-700">
+                            {op.sizes.length > 0 ? `${op.sizes.join(', ')} yd` : 'Call to confirm'}
+                          </td>
+                          <td className="px-3 py-2.5 text-xs text-charcoal-700">
+                            {op.drivewaySuitable ? 'Yes' : 'Ask'}
+                          </td>
+                          <td className="px-3 py-2.5 text-xs text-charcoal-700">
+                            {op.sameDayCapable ? 'Yes' : 'Next-day+'}
+                          </td>
+                          <td className="px-3 py-2.5 text-right">
+                            <div className="flex flex-col items-end gap-1 font-mono text-xs">
+                              {contact.phone && (
+                                <a
+                                  href={contact.phone.href}
+                                  className="whitespace-nowrap font-bold text-brand-600 no-underline hover:underline"
+                                >
+                                  {contact.phone.display}
+                                  <span className="sr-only"> ({op.name})</span>
+                                </a>
+                              )}
+                              {contact.website && (
+                                <a
+                                  href={contact.website.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="whitespace-nowrap font-semibold text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
+                                >
+                                  Website ↗
+                                  <span className="sr-only"> — {op.name}</span>
+                                </a>
+                              )}
+                              {!contact.phone && !contact.website && (
+                                <Link
+                                  to="/operator/$slug"
+                                  params={{ slug: op.slug }}
+                                  className="whitespace-nowrap font-bold uppercase tracking-wider text-brand-600 no-underline hover:underline"
+                                >
+                                  Profile →
+                                </Link>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -428,7 +459,7 @@ function CityPage() {
             </section>
           )}
 
-          <section>
+          <section id="local-haulers" className="scroll-mt-24">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="eyebrow text-brand-600">The lineup</p>
@@ -448,7 +479,6 @@ function CityPage() {
               {ops.length === 0 ? (
                 <div className="space-y-4">
                   <PartnerQuoteBox
-                    id=""
                     context="city"
                     variant="empty-area"
                     city={city.name}
@@ -463,11 +493,11 @@ function CityPage() {
                     </p>
                     <div className="mt-4 flex flex-wrap justify-center gap-3">
                       <Link
-                        to="/guides/$slug"
-                        params={{ slug: 'dumpster-size-guide' }}
+                        to="/sizes"
+                        hash="size-calculator"
                         className="btn-secondary text-sm"
                       >
-                        Size guide
+                        Size calculator
                       </Link>
                       <Link
                         to="/guides/$slug"
@@ -487,6 +517,16 @@ function CityPage() {
               )}
             </div>
           </section>
+
+          {ops.length > 0 && (
+            <PartnerQuoteBox
+              context="city"
+              city={city.name}
+              state={city.state}
+              citySlug={city.slug}
+              stateSlug={city.stateSlug}
+            />
+          )}
 
           <JunkRemovalCallout context="city" city={city.name} state={city.state} />
 
@@ -557,7 +597,9 @@ function CityPage() {
             </h2>
             <ul className="mt-4 grid gap-2.5 text-sm font-medium sm:grid-cols-2">
               <li>
-                <Link to="/sizes">Compare dumpster sizes (2–40 yard)</Link>
+                <Link to="/sizes" hash="size-calculator">
+                  Dumpster size calculator &amp; specs (2–40 yd)
+                </Link>
               </li>
               <li>
                 <Link to="/services">Browse dumpster rentals by project</Link>
@@ -592,7 +634,7 @@ function CityPage() {
               )}
               <li>
                 <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
-                  2026 dumpster rental prices
+                  2027 dumpster rental prices
                 </Link>
               </li>
               <li>
@@ -632,19 +674,22 @@ function CityPage() {
             zoom={10}
             heightClass="h-80"
           />
-          <InlineQuoteStrip
-            context="city_sidebar"
-            heading={`Fast quotes in ${city.name}`}
-            subtext="Compare free local roll-off pricing & availability by ZIP."
-            ctaLabel="Get Free Quotes"
-            city={city.name}
-            state={city.state}
-            citySlug={city.slug}
-            stateSlug={city.stateSlug}
-          />
+          <div className="card p-5">
+            <p className="eyebrow text-brand-600">Before you call</p>
+            <p className="mt-1 font-display text-base uppercase tracking-tight text-ink">
+              Not sure what size you need?
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              Estimate cubic yards, debris weight, and 2027 price ranges before calling {city.name}{' '}
+              haulers.
+            </p>
+            <Link to="/sizes" hash="size-calculator" className="btn-secondary mt-3 w-full text-xs">
+              Open Size Calculator →
+            </Link>
+          </div>
           <div className="card p-4 text-sm text-muted">
             Map pins use operator HQ coordinates for illustration. Confirm delivery service area
-            when comparing quotes.
+            when calling a local operator.
           </div>
         </aside>
       </div>
