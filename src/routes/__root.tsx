@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router';
+import { AnalyticsTracker } from '../components/AnalyticsTracker';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
@@ -70,8 +71,10 @@ gtag('config', 'G-1EZY6X8XCW');`,
 }
 
 function RootComponent() {
+  const config = Route.useLoaderData();
   return (
     <RootDocument>
+      <AnalyticsTracker config={config?.posthog} />
       <Outlet />
     </RootDocument>
   );

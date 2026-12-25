@@ -59,8 +59,9 @@ function PrivacyPage() {
             which directory pages are useful.
           </li>
           <li>
-            <strong>Analytics:</strong> We use Google Analytics (GA4) and Ahrefs Web Analytics to
-            understand aggregate traffic patterns, referring pages, and site performance.
+            <strong>Analytics:</strong> We use Google Analytics (GA4), Ahrefs Web Analytics, and
+            cookieless PostHog analytics to understand aggregate traffic patterns, referring pages,
+            and site performance.
           </li>
         </ul>
 
