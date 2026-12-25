@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  HOME_PAGE_DESCRIPTION,
+  HOME_PAGE_TITLE,
   canonicalUrl,
   cityPageDescription,
   cityPageTitle,
@@ -205,5 +207,19 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     expect(statePageTitle('Wyoming', 'WY', 2)).toBe(
       'Wyoming Dumpster Rental (WY) — Local Haulers, No Brokers',
     );
+  });
+
+  test('homepage SERP title and description target local & price queries without truncation', () => {
+    expect(HOME_PAGE_TITLE.length).toBeGreaterThanOrEqual(45);
+    expect(HOME_PAGE_TITLE.length).toBeLessThanOrEqual(62);
+    expect(HOME_PAGE_TITLE).toContain('Dumpster Rental Near Me');
+    expect(HOME_PAGE_TITLE).toContain('$299');
+    expect(HOME_PAGE_TITLE).toContain('2027');
+
+    expect(HOME_PAGE_DESCRIPTION.length).toBeGreaterThanOrEqual(120);
+    expect(HOME_PAGE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(HOME_PAGE_DESCRIPTION.endsWith('…')).toBe(false);
+    expect(HOME_PAGE_DESCRIPTION.toLowerCase()).toContain('local dumpster rental companies');
+    expect(HOME_PAGE_DESCRIPTION).toContain('$299');
   });
 });

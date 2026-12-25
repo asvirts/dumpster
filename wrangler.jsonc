@@ -36,6 +36,7 @@
   // - AFFILIATE_LOADUP_URL    (Awin junk-removal cross-sell link / template)
   // - AFFILIATE_GOTJUNK_URL   (FlexOffers / Direct junk-removal link / template)
   // - AFFILIATE_GARVEE_URL    (CJ Affiliate GARVEE hauling gear link / template)
+  // - AFFILIATE_CHOICE_HOME_WARRANTY_URL (CJ Affiliate Choice Home Warranty link / template)
   // - PAY_PER_CALL_PHONE      (Pay-per-call tracking number, e.g. +18005551234)
   // - PAY_PER_CALL_LABEL      (Optional CTA label, e.g. "Call for Instant Quotes")
   // - PAY_PER_CALL_HOURS      (Optional service hours note, e.g. "Mon–Sat 7am–8pm")
@@ -46,6 +47,7 @@
     "PUBLIC_SITE_URL": "https://findadumpster.net",
     "AFFILIATE_ANGI_URL": "https://www.jdoqocy.com/click-101952308-17142837",
     "AFFILIATE_GARVEE_URL": "https://www.kqzyfj.com/click-101952308-17010228",
+    "AFFILIATE_CHOICE_HOME_WARRANTY_URL": "https://www.tkqlhce.com/click-101952308-12343503-1783646658000",
     "INDEXNOW_KEY": "f17702e8892d0bf4207595216a21f654"
   }
 }

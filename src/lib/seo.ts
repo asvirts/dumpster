@@ -6,6 +6,14 @@ import { sanitizeHttpUrl } from './urls';
 /** Canonical origin for canonical links, OG URLs, and default social images. */
 export const SITE_ORIGIN = `https://${CANONICAL_HOST}`;
 
+/** High-CTR homepage SERP title (62 chars, non-truncating) targeting local & low-price queries. */
+export const HOME_PAGE_TITLE =
+  'Dumpster Rental Near Me (2027): Compare Local Prices From $299';
+
+/** High-CTR homepage meta description (153 chars) reinforcing starting prices & $0 broker fees. */
+export const HOME_PAGE_DESCRIPTION =
+  'Compare local dumpster rental companies near you from $299. Affordable 10–40 yd roll-offs, $0 broker fees, permit notes, same-day delivery & free quotes.';
+
 export function canonicalUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
   return `${SITE_ORIGIN}${p === '/' ? '/' : p.replace(/\/+$/, '')}`;

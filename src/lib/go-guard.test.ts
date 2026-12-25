@@ -24,6 +24,8 @@ const HTML_ACCEPT =
 
 const TEST_ENV = {
   AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837',
+  AFFILIATE_CHOICE_HOME_WARRANTY_URL:
+    'https://www.tkqlhce.com/click-101952308-12343503-1783646658000',
 };
 
 function makeSpyDeps() {
@@ -564,5 +566,56 @@ describe('handleGuardedGoRequest', () => {
 
     expect(spy.getResolveCalls()).toBe(0);
     expect(spy.getLogCalls()).toBe(0);
+  });
+
+  test('guards and routes /go/choice-home-warranty with CJ sid and linkId tracking', async () => {
+    const spy = makeSpyDeps();
+    const res = await handleGuardedGoRequest(
+      makeRequest(
+        'https://findadumpster.net/go/choice-home-warranty?src=guide_warranty&slug=kitchen-remodel-dumpster-size&from=%2Fguides%2Fkitchen-remodel-dumpster-size',
+        {
+          headers: {
+            'User-Agent': DESKTOP_CHROME_UA,
+            Accept: HTML_ACCEPT,
+            'Sec-Fetch-Dest': 'document',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-Site': 'same-origin',
+            'Sec-Fetch-User': '?1',
+            Referer: 'https://findadumpster.net/guides/kitchen-remodel-dumpster-size',
+          },
+        },
+      ),
+      'choice-home-warranty',
+      spy.deps,
+    );
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get('Location')).toBe(
+      'https://www.tkqlhce.com/click-101952308-12343503-1783646658000?sid=guide_warranty_kitchen-remodel-dumpster-size',
+    );
+    expect(spy.getLogCalls()).toBe(1);
+    expect(spy.loggedPayloads[0]).toEqual({
+      partner: 'choice-home-warranty',
+      url: 'https://www.tkqlhce.com/click-101952308-12343503-1783646658000?sid=guide_warranty_kitchen-remodel-dumpster-size',
+      src: 'guide_warranty',
+      cat: 'avoid-repairs',
+    });
+
+    // Unverified direct GET serves brand-neutral confirmation without logging or leaking CJ URL
+    const directRes = await handleGuardedGoRequest(
+      makeRequest('https://findadumpster.net/go/choice-home-warranty?src=guide_warranty', {
+        headers: {
+          'User-Agent': DESKTOP_CHROME_UA,
+          Accept: HTML_ACCEPT,
+        },
+      }),
+      'choice-home-warranty',
+      spy.deps,
+    );
+    expect(directRes.status).toBe(200);
+    const html = await directRes.text();
+    expect(html).toContain('action="/go/choice-home-warranty?src=guide_warranty"');
+    expect(html).not.toContain('tkqlhce.com');
+    expect(spy.getLogCalls()).toBe(1);
   });
 });

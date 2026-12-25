@@ -507,7 +507,7 @@ export function getAngiCategory(id: AngiCategoryId): AngiCategoryEntry {
 }
 
 export function extractCjLinkId(url: string): string | null {
-  const m = /\/click-\d+-(\d+)(?:[/?#]|$)/i.exec(url);
+  const m = /\/click-\d+-(\d+)(?:-\d+)?(?:[/?#]|$)/i.exec(url);
   return m ? m[1] : null;
 }
 
@@ -547,6 +547,11 @@ const SIZE_PRO_MAP: Record<string, readonly AngiCategoryId[]> = {
 };
 
 const GUIDE_PRO_MAP: Record<string, readonly AngiCategoryId[]> = {
+  'roof-tear-off-dumpster-size': ['roofing', 'siding', 'gutters'],
+  'deck-demolition-dumpster-cost': ['decks', 'paving', 'painting', 'fences'],
+  'concrete-driveway-removal-dumpster-guide': ['paving', 'concrete', 'foundations'],
+  'estate-cleanout-dumpster-vs-junk-removal': ['moving', 'cleaning', 'painting', 'waste'],
+  'kitchen-remodel-dumpster-size': ['cabinetry', 'painting', 'siding', 'plumbing'],
   'can-you-put-yard-waste-in-a-dumpster': ['fences', 'tree', 'landscaping'],
   'what-can-go-in-a-dumpster': ['asbestos_mold', 'painting', 'roofing'],
   'dumpster-rental-vs-junk-removal': ['moving', 'cleaning', 'remodeling'],

@@ -71,7 +71,23 @@ Done.
   test('parses all real guide markdown files with non-truncated metadata, depth, and FAQs', () => {
     const dir = join(import.meta.dir, '..', 'content', 'guides');
     const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
-    expect(files.length).toBeGreaterThanOrEqual(6);
+    expect(files.length).toBeGreaterThanOrEqual(19);
+
+    const requiredProjectGuides = [
+      'roof-tear-off-dumpster-size',
+      'deck-demolition-dumpster-cost',
+      'concrete-driveway-removal-dumpster-guide',
+      'estate-cleanout-dumpster-vs-junk-removal',
+      'kitchen-remodel-dumpster-size',
+    ];
+    for (const slug of requiredProjectGuides) {
+      expect(files).toContain(`${slug}.md`);
+      const raw = readFileSync(join(dir, `${slug}.md`), 'utf8');
+      const guide = parseGuideMarkdown(slug, raw);
+      expect(guide.category).toBe('projects');
+      expect(guide.draft).toBe(false);
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(5);
+    }
 
     for (const file of files) {
       const slug = file.replace(/\.md$/, '');

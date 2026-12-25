@@ -114,6 +114,40 @@ describe('angi-links catalog', () => {
     ]);
     expect(getDefaultProjectCategories(6)).toHaveLength(6);
     expect(extractCjLinkId('https://example.com/no-match')).toBeNull();
+    expect(
+      extractCjLinkId('https://www.tkqlhce.com/click-101952308-12343503-1783646658000'),
+    ).toBe('12343503');
+    expect(
+      extractCjLinkId(
+        'https://www.tkqlhce.com/click-101952308-12337172-1783646681000?sid=guide_warranty',
+      ),
+    ).toBe('12337172');
+  });
+
+  test('maps the 5 commercial renovation/cleanout project guides to high-EPC Angi categories', () => {
+    expect(getProjectCategoriesForGuide('roof-tear-off-dumpster-size').map((c) => c.id)).toEqual([
+      'roofing',
+      'siding',
+      'gutters',
+    ]);
+    expect(getProjectCategoriesForGuide('deck-demolition-dumpster-cost').map((c) => c.id)).toEqual([
+      'decks',
+      'paving',
+      'painting',
+      'fences',
+    ]);
+    expect(
+      getProjectCategoriesForGuide('concrete-driveway-removal-dumpster-guide').map((c) => c.id),
+    ).toEqual(['paving', 'concrete', 'foundations']);
+    expect(
+      getProjectCategoriesForGuide('estate-cleanout-dumpster-vs-junk-removal').map((c) => c.id),
+    ).toEqual(['moving', 'cleaning', 'painting', 'waste']);
+    expect(getProjectCategoriesForGuide('kitchen-remodel-dumpster-size').map((c) => c.id)).toEqual([
+      'cabinetry',
+      'painting',
+      'siding',
+      'plumbing',
+    ]);
   });
 
   test('PARTNER_QUOTE_PROJECT_PILLS exposes 6 high-EPC brand-neutral Angi categories', () => {

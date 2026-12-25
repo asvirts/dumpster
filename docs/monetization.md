@@ -2,7 +2,7 @@
 
 Find A Dumpster monetizes via three complementary channels configured via `wrangler.jsonc` / Cloudflare Workers environment variables (`src/lib/affiliates.ts`, `src/lib/angi-links.ts`, `src/lib/affiliates.server.ts`):
 
-1. **Affiliate Clickouts (`/go/$partner`)** — Outbound quote and DIY hauling gear links to Angi and GARVEE (CJ Affiliate, live), plus drop-in support for Thumbtack, Bark, LoadUp, and 1-800-GOT-JUNK?.
+1. **Affiliate Clickouts (`/go/$partner`)** — Outbound quote, home warranty, and DIY hauling gear links to Angi, Choice Home Warranty, and GARVEE (CJ Affiliate, live), plus drop-in support for Thumbtack, Bark, LoadUp, and 1-800-GOT-JUNK?.
 2. **Pay-Per-Call (`PAY_PER_CALL_PHONE`)** — Prominent call-for-quote buttons on hero sections, quote cards, header, and mobile sticky bars.
 3. **Google AdSense (Guides Only)** — Loaded strictly on `/guides` and `/guides/$slug` via `ADSENSE_CLIENT` (`public/ads.txt`).
 
@@ -34,6 +34,15 @@ GARVEE is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_GARVEE_
 
 ---
 
+## Live Choice Home Warranty CJ Integration (PID `101952308` · CID `4593144`)
+
+Choice Home Warranty (`$20/quote`) is configured out of the box in `wrangler.jsonc` (`vars.AFFILIATE_CHOICE_HOME_WARRANTY_URL`) and surfaced tastefully via `HomeWarrantyBox` (`getHomeWarrantyContextForGuide`) on remodel, cleanout, and homeowner guides under `/guides/$slug`:
+
+- **Primary ("Avoid Unexpected Repairs", Link ID `12343503`, `$76.39` 3M EPC):** `/go/choice-home-warranty` → `https://www.tkqlhce.com/click-101952308-12343503-1783646658000?sid=<subid>`
+- **Secondary ("Choice Home Warranty Home Page", Link ID `12337172`, `$54.84` 3M EPC):** `/go/choice-home-warranty?cat=homepage` → `https://www.tkqlhce.com/click-101952308-12337172-1783646681000?sid=<subid>`
+
+---
+
 ## Partner Environment Variables
 
 Configure or override these in **Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets** (or `wrangler.jsonc` / `.dev.vars` locally).
@@ -42,6 +51,7 @@ Configure or override these in **Cloudflare Dashboard → Workers & Pages → Se
 |---|---|---|---|---|---|
 | `AFFILIATE_ANGI_URL` | Angi (**Active**) | Dumpster + Project Pros | CJ Affiliate | `sid` | [angi.com/landing/affiliatepartners](https://www.angi.com/landing/affiliatepartners) / CJ (`7439025`) |
 | `AFFILIATE_GARVEE_URL` | GARVEE (**Active**) | DIY Hauling Gear | CJ Affiliate | `sid` | CJ Affiliate (`7305404`, PID `101952308`) |
+| `AFFILIATE_CHOICE_HOME_WARRANTY_URL` | Choice Home Warranty (**Active**) | Home Warranty | CJ Affiliate | `sid` | CJ Affiliate (`4593144`, PID `101952308`) |
 | `AFFILIATE_THUMBTACK_URL` | Thumbtack | Dumpster | Impact | `subId1` | [partnerships](https://www.thumbtack.com/content/partnerships) / Impact |
 | `AFFILIATE_BARK_URL` | Bark | Dumpster | Awin | `clickref` | [bark.com/en/us/affiliates](https://www.bark.com/en/us/affiliates/) |
 | `AFFILIATE_LOADUP_URL` | LoadUp | Junk removal | Awin | `clickref` | [goloadup.com/affiliate](https://goloadup.com/affiliate/) |

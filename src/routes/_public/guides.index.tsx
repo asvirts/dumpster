@@ -13,9 +13,14 @@ import { Route as RootRoute } from '../__root';
 
 const TITLE = pageTitle('Dumpster Rental Guides & Comparisons');
 const DESCRIPTION =
-  '2026 dumpster rental prices, size guides, Bagster & junk removal comparisons, accepted items checklists, and municipal street permit rules.';
+  'Dumpster rental prices, size guides, roof tear-off, deck demo, concrete driveway, kitchen remodel & estate cleanout math, plus street permit rules.';
 
 const CATEGORY_SECTIONS: Array<{ key: string; eyebrow: string; heading: string }> = [
+  {
+    key: 'projects',
+    eyebrow: 'Project sizing & cost',
+    heading: 'Renovation, roofing, concrete & cleanout guides',
+  },
   { key: 'basics', eyebrow: 'Core planning', heading: 'Pricing, sizes & rental basics' },
   {
     key: 'comparisons',

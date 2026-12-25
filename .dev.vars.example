@@ -7,8 +7,10 @@ ADMIN_BYPASS=1
 # CF_ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
 # CF_ACCESS_AUD=<Access application AUD tag>
 
-# Affiliate partner links (AFFILIATE_ANGI_URL defaults to CJ Waste Material Removal in wrangler.jsonc)
+# Affiliate partner links (Angi, GARVEE, and Choice Home Warranty default in wrangler.jsonc)
 # AFFILIATE_ANGI_URL=https://www.jdoqocy.com/click-101952308-17142837
+# AFFILIATE_GARVEE_URL=https://www.kqzyfj.com/click-101952308-17010228
+# AFFILIATE_CHOICE_HOME_WARRANTY_URL=https://www.tkqlhce.com/click-101952308-12343503-1783646658000
 # AFFILIATE_THUMBTACK_URL=
 # AFFILIATE_BARK_URL=
 # AFFILIATE_LOADUP_URL=

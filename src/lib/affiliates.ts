@@ -13,8 +13,9 @@ export type AffiliatePartnerId =
   | 'bark'
   | 'loadup'
   | 'gotjunk'
-  | 'garvee';
-export type AffiliateCategory = 'dumpster' | 'junk' | 'gear';
+  | 'garvee'
+  | 'choice-home-warranty';
+export type AffiliateCategory = 'dumpster' | 'junk' | 'gear' | 'warranty';
 
 export type AffiliateEnvKey =
   | 'AFFILIATE_THUMBTACK_URL'
@@ -22,7 +23,8 @@ export type AffiliateEnvKey =
   | 'AFFILIATE_BARK_URL'
   | 'AFFILIATE_LOADUP_URL'
   | 'AFFILIATE_GOTJUNK_URL'
-  | 'AFFILIATE_GARVEE_URL';
+  | 'AFFILIATE_GARVEE_URL'
+  | 'AFFILIATE_CHOICE_HOME_WARRANTY_URL';
 
 export type AffiliateEnv = Partial<
   Record<
@@ -38,6 +40,50 @@ export type AffiliateEnv = Partial<
 export const GARVEE_CJ_ADVERTISER_ID = '7305404';
 export const GARVEE_EVERGREEN_CJ_URL =
   'https://www.kqzyfj.com/click-101952308-17010228';
+
+export const CHOICE_HOME_WARRANTY_CJ_ADVERTISER_ID = '4593144';
+export const CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL =
+  'https://www.tkqlhce.com/click-101952308-12343503-1783646658000';
+export const CHOICE_HOME_WARRANTY_HOMEPAGE_CJ_URL =
+  'https://www.tkqlhce.com/click-101952308-12337172-1783646681000';
+
+export type ChoiceHomeWarrantyOfferId = 'avoid-repairs' | 'homepage';
+
+export type ChoiceHomeWarrantyOfferEntry = {
+  id: ChoiceHomeWarrantyOfferId;
+  cjLinkId: string;
+  cjName: string;
+  epc3m: string;
+  clickUrl: string;
+};
+
+export const CHOICE_HOME_WARRANTY_OFFERS: Record<
+  ChoiceHomeWarrantyOfferId,
+  ChoiceHomeWarrantyOfferEntry
+> = {
+  'avoid-repairs': {
+    id: 'avoid-repairs',
+    cjLinkId: '12343503',
+    cjName: 'Avoid Unexpected Repairs',
+    epc3m: '$76.39',
+    clickUrl: CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL,
+  },
+  homepage: {
+    id: 'homepage',
+    cjLinkId: '12337172',
+    cjName: 'Choice Home Warranty Home Page',
+    epc3m: '$54.84',
+    clickUrl: CHOICE_HOME_WARRANTY_HOMEPAGE_CJ_URL,
+  },
+};
+
+export function isChoiceHomeWarrantyOfferId(
+  value: string | undefined,
+): value is ChoiceHomeWarrantyOfferId {
+  return Boolean(
+    value && Object.prototype.hasOwnProperty.call(CHOICE_HOME_WARRANTY_OFFERS, value),
+  );
+}
 
 export type GarveeProductId =
   | 'garden-dump-cart'
@@ -147,7 +193,108 @@ const GARVEE_HEAVY_DEMO_RE =
 const GARVEE_YARD_RE =
   /(?:(?<![0-9][-_\s])(?<![0-9])\byard\b|backyard|brush|dirt|soil|mulch|land[-_\s]?clear|tree|stump|sod|garden|landscap)/;
 const GARVEE_CLEANOUT_RE =
-  /(?:estate|garage|basement|attic|residential|cleanout|clean[-_\s]?out|household|junk|mattress|furniture|moving|bagster|\btv\b)/;
+  /(?:estate|garage|basement|attic|residential|cleanout|clean[-_\s]?out|household|junk|mattress|furniture|moving|bagster|kitchen|remodel|\btv\b)/;
+
+export type HomeWarrantyGuideContext = {
+  eyebrow: string;
+  heading: string;
+  blurb: string;
+  ctaLabel: string;
+  secondaryLabel: string;
+};
+
+const HOME_WARRANTY_GUIDE_MAP: Record<string, HomeWarrantyGuideContext> = {
+  'kitchen-remodel-dumpster-size': {
+    eyebrow: 'Protect your remodeled home',
+    heading: 'Guard kitchen appliances, plumbing & electrical against surprise repairs',
+    blurb:
+      'A kitchen tear-out often exposes aging shutoff valves, drains, wiring, and neighboring appliances. Compare a home warranty quote to help cap unexpected post-remodel repair bills.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage plans',
+  },
+  'estate-cleanout-dumpster-vs-junk-removal': {
+    eyebrow: 'Preparing an older or inherited home?',
+    heading: 'Protect aging HVAC, plumbing & appliances before selling or moving in',
+    blurb:
+      'Clearing out a long-occupied home is the ideal time to guard against sudden mechanical breakdowns during listing prep, estate settlement, or move-in.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'See covered home systems',
+  },
+  'roof-tear-off-dumpster-size': {
+    eyebrow: 'Homeowner budget protection',
+    heading: 'Avoid surprise system & appliance repair bills after a major roof job',
+    blurb:
+      'Big exterior capital projects tighten renovation budgets fast. A home warranty plan can help cover unexpected HVAC, water heater, electrical, and optional limited roof-leak repairs.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage options',
+  },
+  'deck-demolition-dumpster-cost': {
+    eyebrow: 'Keep renovation budgets predictable',
+    heading: 'Shield your home systems & appliances from unexpected breakdown costs',
+    blurb:
+      'While you budget for exterior teardown and rebuilding, check free home warranty coverage options for HVAC, plumbing, electrical, and major appliances inside the house.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage plans',
+  },
+  'concrete-driveway-removal-dumpster-guide': {
+    eyebrow: 'Protect major home systems',
+    heading: 'Avoid unexpected repair costs alongside driveway & slab work',
+    blurb:
+      'Heavy exterior upgrades already stretch project budgets. Compare free home warranty quotes to help protect indoor plumbing, electrical panels, HVAC, and appliances year-round.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Explore plan coverage',
+  },
+  'dumpster-size-guide': {
+    eyebrow: 'Homeowner remodel & cleanout tip',
+    heading: 'Protect appliances & major home systems after your cleanout',
+    blurb:
+      'Remodeling or clearing out an older home? Compare free home warranty quotes to guard against costly HVAC, plumbing, electrical, and appliance failures.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage plans',
+  },
+  'how-much-do-dumpster-rentals-cost': {
+    eyebrow: 'Homeowner budget tip',
+    heading: 'Protect your home repair budget beyond the dumpster rental',
+    blurb:
+      'Unexpected HVAC, plumbing, or appliance breakdowns can quickly dwarf cleanout costs. Check free home warranty plan quotes to keep annual repair costs predictable.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'See covered systems',
+  },
+  'dumpster-rental-vs-junk-removal': {
+    eyebrow: 'Home cleanout & move prep',
+    heading: 'Getting a home ready to sell or move into? Protect major systems',
+    blurb:
+      'Pair your cleanout with home warranty protection for HVAC, plumbing, water heaters, and kitchen appliances so surprise breakdowns do not derail closing or move-in.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage plans',
+  },
+  'residential-vs-commercial': {
+    eyebrow: 'For residential homeowners',
+    heading: 'Avoid unexpected home system & appliance repair bills',
+    blurb:
+      'Planning a residential cleanout or renovation? Compare free home warranty quotes covering major appliances, heating, cooling, plumbing, and electrical systems.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'Compare coverage plans',
+  },
+  'bagster-vs-dumpster-rental': {
+    eyebrow: 'Home renovation & cleanout tip',
+    heading: 'Guard aging appliances & home systems against surprise repairs',
+    blurb:
+      'Handling a weekend remodel or cleanout at home? Check free home warranty quotes to help cover unexpected HVAC, plumbing, electrical, and appliance repairs.',
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    secondaryLabel: 'See covered systems',
+  },
+};
+
+export function getHomeWarrantyContextForGuide(
+  guideSlug: string,
+): HomeWarrantyGuideContext | null {
+  const key = guideSlug.trim().toLowerCase();
+  if (!key || !Object.prototype.hasOwnProperty.call(HOME_WARRANTY_GUIDE_MAP, key)) {
+    return null;
+  }
+  return HOME_WARRANTY_GUIDE_MAP[key];
+}
 
 export function isGarveeProductId(value: string | undefined): value is GarveeProductId {
   return Boolean(value && Object.prototype.hasOwnProperty.call(GARVEE_PRODUCTS, value));
@@ -278,6 +425,20 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
     blurb:
       'Speed up loading and teardown with tow-behind dump trailers, 1,200 lb dump carts, demolition jackhammers, mesh dumpster tarps, and stair-climbing hand trucks.',
   },
+  'choice-home-warranty': {
+    id: 'choice-home-warranty',
+    name: 'Choice Home Warranty',
+    publicTitle: 'Home Systems & Appliance Protection',
+    category: 'warranty',
+    network: 'CJ Affiliate',
+    envKey: 'AFFILIATE_CHOICE_HOME_WARRANTY_URL',
+    subIdParam: 'sid',
+    defaultUrl: CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL,
+    ctaLabel: 'Get a Free Home Warranty Quote',
+    badge: 'Home protection',
+    blurb:
+      'Protect HVAC, plumbing, electrical, and major appliances against unexpected repair bills after a remodel, cleanout, or move-in.',
+  },
 };
 
 export const PARTNER_ORDER: readonly AffiliatePartnerId[] = [
@@ -287,6 +448,7 @@ export const PARTNER_ORDER: readonly AffiliatePartnerId[] = [
   'loadup',
   'gotjunk',
   'garvee',
+  'choice-home-warranty',
 ];
 
 export type AffiliateClickContext = {
@@ -331,6 +493,8 @@ export type PublicMonetizationConfig = {
   projectCrossSellEnabled: boolean;
   /** True when GARVEE CJ is configured and DIY hauling gear callouts should render. */
   gearCrossSellEnabled: boolean;
+  /** True when Choice Home Warranty CJ is configured and homeowner warranty callouts should render. */
+  warrantyCrossSellEnabled: boolean;
 };
 
 export type PartnerEnvStatusRow = {
@@ -428,7 +592,7 @@ export type PartnerRedirectResult = {
   url: string;
   configured: boolean;
   subId: string;
-  category?: AngiCategoryId | GarveeProductId;
+  category?: AngiCategoryId | GarveeProductId | ChoiceHomeWarrantyOfferId;
   linkId?: string;
 };
 
@@ -442,9 +606,16 @@ export function buildPartnerTargetUrl(
   const normalizedCat = ctx.cat?.trim().toLowerCase();
   const requestedGarveeProduct =
     id === 'garvee' && isGarveeProductId(normalizedCat) ? normalizedCat : undefined;
+  const requestedChwOffer =
+    id === 'choice-home-warranty' && isChoiceHomeWarrantyOfferId(normalizedCat)
+      ? normalizedCat
+      : undefined;
   const subId = buildSubId({
     src: ctx.src,
-    cat: requestedAngiCat ?? requestedGarveeProduct,
+    cat:
+      requestedAngiCat ??
+      requestedGarveeProduct ??
+      (requestedChwOffer === 'homepage' ? 'homepage' : undefined),
     state: ctx.state,
     city: ctx.city,
     size: ctx.size,
@@ -478,6 +649,17 @@ export function buildPartnerTargetUrl(
         };
       }
 
+      if (id === 'choice-home-warranty' && requestedChwOffer === 'homepage') {
+        const offer = CHOICE_HOME_WARRANTY_OFFERS.homepage;
+        return {
+          url: appendSubIdToUrl(offer.clickUrl, partner.subIdParam, subId, false),
+          configured: true,
+          subId,
+          category: offer.id,
+          linkId: offer.cjLinkId,
+        };
+      }
+
       const finalUrl = appendSubIdToUrl(
         interpolated,
         partner.subIdParam,
@@ -485,12 +667,15 @@ export function buildPartnerTargetUrl(
         hadSubIdPlaceholder,
       );
       const linkId =
-        id === 'angi' || id === 'garvee' ? (extractCjLinkId(finalUrl) ?? undefined) : undefined;
+        id === 'angi' || id === 'garvee' || id === 'choice-home-warranty'
+          ? (extractCjLinkId(finalUrl) ?? undefined)
+          : undefined;
       return {
         url: finalUrl,
         configured: true,
         subId,
         ...(id === 'angi' ? { category: 'waste' as const } : {}),
+        ...(id === 'choice-home-warranty' ? { category: 'avoid-repairs' as const } : {}),
         ...(linkId ? { linkId } : {}),
       };
     }
@@ -510,6 +695,21 @@ export function buildPartnerTargetUrl(
       subId,
       ...(requestedGarveeProduct ? { category: requestedGarveeProduct } : {}),
       ...(fallbackLinkId ? { linkId: fallbackLinkId } : {}),
+    };
+  }
+
+  if (id === 'choice-home-warranty') {
+    const fallbackOffer =
+      requestedChwOffer === 'homepage'
+        ? CHOICE_HOME_WARRANTY_OFFERS.homepage
+        : CHOICE_HOME_WARRANTY_OFFERS['avoid-repairs'];
+    const fallbackUrl = appendSubIdToUrl(fallbackOffer.clickUrl, partner.subIdParam, subId, false);
+    return {
+      url: fallbackUrl,
+      configured: false,
+      subId,
+      category: fallbackOffer.id,
+      linkId: fallbackOffer.cjLinkId,
     };
   }
 
@@ -581,6 +781,10 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
 
   const angiConfigured = isPartnerConfigured(PARTNER_CATALOG.angi, envMap);
   const garveeConfigured = isPartnerConfigured(PARTNER_CATALOG.garvee, envMap);
+  const warrantyConfigured = isPartnerConfigured(
+    PARTNER_CATALOG['choice-home-warranty'],
+    envMap,
+  );
 
   let dumpsterPartners: PublicPartnerInfo[];
   let usingFallbackDefaults = false;
@@ -629,6 +833,7 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     usingFallbackDefaults,
     projectCrossSellEnabled: angiConfigured,
     gearCrossSellEnabled: garveeConfigured,
+    warrantyCrossSellEnabled: warrantyConfigured,
   };
 }
 

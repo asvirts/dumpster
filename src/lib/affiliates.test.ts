@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { buildFindADumpsterBadgeHtml } from '../components/VerifiedBadgeEmbed';
 import {
+  CHOICE_HOME_WARRANTY_CJ_ADVERTISER_ID,
+  CHOICE_HOME_WARRANTY_HOMEPAGE_CJ_URL,
+  CHOICE_HOME_WARRANTY_OFFERS,
+  CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL,
   GARVEE_PRODUCTS,
   GARVEE_PRODUCT_ORDER,
   PARTNER_CATALOG,
@@ -8,8 +12,10 @@ import {
   buildPartnerTargetUrl,
   buildSubId,
   getGarveeProductsForContext,
+  getHomeWarrantyContextForGuide,
   getPartnerEnvStatus,
   isAffiliatePartnerId,
+  isChoiceHomeWarrantyOfferId,
   isGarveeProductId,
   normalizePhoneHref,
   resolvePublicMonetization,
@@ -23,6 +29,8 @@ describe('affiliates', () => {
     expect(isAffiliatePartnerId('bark')).toBe(true);
     expect(isAffiliatePartnerId('loadup')).toBe(true);
     expect(isAffiliatePartnerId('gotjunk')).toBe(true);
+    expect(isAffiliatePartnerId('garvee')).toBe(true);
+    expect(isAffiliatePartnerId('choice-home-warranty')).toBe(true);
     expect(isAffiliatePartnerId('unknown')).toBe(false);
     expect(isAffiliatePartnerId('__proto__')).toBe(false);
   });
@@ -268,15 +276,17 @@ describe('affiliates', () => {
     expect(unconfiguredCat.url).toBe('https://www.angi.com/nearme/dumpster-rental/');
   });
 
-  test('getPartnerEnvStatus lists all 6 partners accurately', () => {
+  test('getPartnerEnvStatus lists all 7 partners accurately', () => {
     const rows = getPartnerEnvStatus({
       AFFILIATE_ANGI_URL: 'https://cj.example/123',
       AFFILIATE_GARVEE_URL: 'https://www.kqzyfj.com/click-101952308-17010228',
+      AFFILIATE_CHOICE_HOME_WARRANTY_URL: CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL,
       AFFILIATE_LOADUP_URL: 'javascript:bad()',
     });
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     expect(rows.find((r) => r.id === 'angi')?.configured).toBe(true);
     expect(rows.find((r) => r.id === 'garvee')?.configured).toBe(true);
+    expect(rows.find((r) => r.id === 'choice-home-warranty')?.configured).toBe(true);
     expect(rows.find((r) => r.id === 'loadup')?.configured).toBe(false);
     expect(rows.find((r) => r.id === 'thumbtack')?.configured).toBe(false);
   });
@@ -491,6 +501,93 @@ describe('affiliates', () => {
     expect(res.url).toBe(
       'https://www.jdoqocy.com/click-101952308-17407955?sid=guide_pros_tree_yard-waste',
     );
+  });
+
+  test('routes Choice Home Warranty primary and secondary CJ links with sid tracking and guide context', () => {
+    expect(CHOICE_HOME_WARRANTY_CJ_ADVERTISER_ID).toBe('4593144');
+    expect(isChoiceHomeWarrantyOfferId('avoid-repairs')).toBe(true);
+    expect(isChoiceHomeWarrantyOfferId('homepage')).toBe(true);
+    expect(isChoiceHomeWarrantyOfferId('unknown')).toBe(false);
+    expect(CHOICE_HOME_WARRANTY_OFFERS['avoid-repairs'].cjLinkId).toBe('12343503');
+    expect(CHOICE_HOME_WARRANTY_OFFERS.homepage.cjLinkId).toBe('12337172');
+
+    const env = {
+      AFFILIATE_CHOICE_HOME_WARRANTY_URL: CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL,
+    };
+    const pub = resolvePublicMonetization(env);
+    expect(pub.warrantyCrossSellEnabled).toBe(true);
+    // Configuring only a warranty cross-sell does not suppress dumpster quote boxes
+    expect(pub.usingFallbackDefaults).toBe(true);
+    expect(resolvePublicMonetization({}).warrantyCrossSellEnabled).toBe(false);
+
+    const primary = buildPartnerTargetUrl('choice-home-warranty', env, {
+      src: 'guide_warranty',
+      slug: 'kitchen-remodel-dumpster-size',
+    });
+    expect(primary.configured).toBe(true);
+    expect(primary.category).toBe('avoid-repairs');
+    expect(primary.linkId).toBe('12343503');
+    expect(primary.url).toBe(
+      `${CHOICE_HOME_WARRANTY_PRIMARY_CJ_URL}?sid=guide_warranty_kitchen-remodel-dumpster-size`,
+    );
+
+    const secondary = buildPartnerTargetUrl('choice-home-warranty', env, {
+      src: 'guide_warranty',
+      cat: 'homepage',
+      slug: 'estate-cleanout-dumpster-vs-junk-removal',
+    });
+    expect(secondary.configured).toBe(true);
+    expect(secondary.category).toBe('homepage');
+    expect(secondary.linkId).toBe('12337172');
+    expect(secondary.url).toBe(
+      `${CHOICE_HOME_WARRANTY_HOMEPAGE_CJ_URL}?sid=guide_warranty_homepage_estate-cleanout-dumpster-vs-junk-removal`,
+    );
+
+    // Unconfigured fallback retains CJ tracking while reporting configured: false
+    const fallback = buildPartnerTargetUrl('choice-home-warranty', {}, {
+      src: 'guide_warranty',
+      slug: 'kitchen-remodel-dumpster-size',
+    });
+    expect(fallback.configured).toBe(false);
+    expect(fallback.linkId).toBe('12343503');
+    expect(fallback.url).toContain('sid=guide_warranty_kitchen-remodel-dumpster-size');
+
+    // Surfaces tastefully on remodel/cleanout/homeowner guides and stays off narrow disposal guides
+    expect(getHomeWarrantyContextForGuide('kitchen-remodel-dumpster-size')).not.toBeNull();
+    expect(
+      getHomeWarrantyContextForGuide('estate-cleanout-dumpster-vs-junk-removal'),
+    ).not.toBeNull();
+    expect(getHomeWarrantyContextForGuide('roof-tear-off-dumpster-size')).not.toBeNull();
+    expect(getHomeWarrantyContextForGuide('deck-demolition-dumpster-cost')).not.toBeNull();
+    expect(
+      getHomeWarrantyContextForGuide('concrete-driveway-removal-dumpster-guide'),
+    ).not.toBeNull();
+    expect(getHomeWarrantyContextForGuide('can-you-put-tires-in-a-dumpster')).toBeNull();
+    expect(getHomeWarrantyContextForGuide('dumpster-permits-overview')).toBeNull();
+  });
+
+  test('matches the 5 new project guides to context-relevant GARVEE hauling & demo gear', () => {
+    expect(
+      getGarveeProductsForContext('concrete-driveway-removal-dumpster-guide').map((p) => p.id),
+    ).toEqual(['demolition-jackhammer', 'dump-truck-tarp', 'tow-dump-trailer']);
+    expect(getGarveeProductsForContext('deck-demolition-dumpster-cost').map((p) => p.id)).toEqual([
+      'demolition-jackhammer',
+      'dump-truck-tarp',
+      'tow-dump-trailer',
+    ]);
+    expect(
+      getGarveeProductsForContext('estate-cleanout-dumpster-vs-junk-removal').map((p) => p.id),
+    ).toEqual(['stair-hand-truck', 'poly-dump-cart', 'dump-truck-tarp']);
+    expect(getGarveeProductsForContext('kitchen-remodel-dumpster-size').map((p) => p.id)).toEqual([
+      'stair-hand-truck',
+      'poly-dump-cart',
+      'dump-truck-tarp',
+    ]);
+    expect(getGarveeProductsForContext('roof-tear-off-dumpster-size').map((p) => p.id)).toEqual([
+      'tow-dump-trailer',
+      'dump-truck-tarp',
+      'poly-dump-cart',
+    ]);
   });
 
   test('builds self-serve vendor badge HTML with clean branded anchor text', () => {

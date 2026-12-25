@@ -11,6 +11,8 @@ import { BRAND } from '../../lib/constants';
 import { faqs as HOME_FAQS } from '../../lib/home-faqs';
 import {
   faqJsonLd,
+  HOME_PAGE_DESCRIPTION,
+  HOME_PAGE_TITLE,
   organizationJsonLd,
   pageSeoHead,
   webSiteJsonLd,
@@ -21,10 +23,6 @@ import { safeJsonLdStringify } from '../../lib/urls';
 import { getHomeData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
 
-const HOME_TITLE = 'Dumpster Rental Near You — Compare Local Haulers & Prices';
-const HOME_DESCRIPTION =
-  'Compare affordable 10–40 yd roll-off and 2–8 yd commercial dumpster rental prices near you. Local haulers, permit notes, same-day delivery & free quotes.';
-
 export const Route = createFileRoute('/_public/')({
   loader: async () => getHomeData(),
   headers: () => ({
@@ -33,8 +31,8 @@ export const Route = createFileRoute('/_public/')({
   head: () =>
     pageSeoHead({
       path: '/',
-      title: HOME_TITLE,
-      description: HOME_DESCRIPTION,
+      title: HOME_PAGE_TITLE,
+      description: HOME_PAGE_DESCRIPTION,
     }),
   component: HomePage,
 });
@@ -413,6 +411,88 @@ function HomePage() {
                 When you need a street permit and typical $20–$150 municipal fees.
               </p>
             </Link>
+          </div>
+
+          <div className="mt-10 border-t-2 border-charcoal-200 pt-8">
+            <p className="eyebrow text-brand-600">Project sizing &amp; weight math</p>
+            <h3 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
+              Renovation, roofing, concrete &amp; cleanout guides
+            </h3>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Link
+                to="/guides/$slug"
+                params={{ slug: 'roof-tear-off-dumpster-size' }}
+                className="card block p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-muted">Roofing</p>
+                <h4 className="mt-1.5 text-base font-bold">Roof tear-off dumpster size guide</h4>
+                <p className="mt-1.5 text-sm text-muted">
+                  Shingle weight per square &amp; bundle, plus 10-yd vs. 20-yd tonnage caps.
+                </p>
+              </Link>
+              <Link
+                to="/guides/$slug"
+                params={{ slug: 'deck-demolition-dumpster-cost' }}
+                className="card block p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-muted">Deck demo</p>
+                <h4 className="mt-1.5 text-base font-bold">Deck demolition dumpster cost</h4>
+                <p className="mt-1.5 text-sm text-muted">
+                  Pressure-treated lumber weight, footing rules &amp; 10/15/20-yard sizing.
+                </p>
+              </Link>
+              <Link
+                to="/guides/$slug"
+                params={{ slug: 'concrete-driveway-removal-dumpster-guide' }}
+                className="card block p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-muted">Concrete</p>
+                <h4 className="mt-1.5 text-base font-bold">Concrete driveway removal guide</h4>
+                <p className="mt-1.5 text-sm text-muted">
+                  10-yard heavy-debris lowboy rules, slab tonnage math &amp; clean-load savings.
+                </p>
+              </Link>
+              <Link
+                to="/guides/$slug"
+                params={{ slug: 'estate-cleanout-dumpster-vs-junk-removal' }}
+                className="card block p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-muted">Estate cleanout</p>
+                <h4 className="mt-1.5 text-base font-bold">Estate cleanout: dumpster vs. junk crew</h4>
+                <p className="mt-1.5 text-sm text-muted">
+                  Whole-house cleanout size math &amp; multi-day rental vs. junk hauling costs.
+                </p>
+              </Link>
+              <Link
+                to="/guides/$slug"
+                params={{ slug: 'kitchen-remodel-dumpster-size' }}
+                className="card block p-5 text-ink no-underline"
+              >
+                <p className="eyebrow text-muted">Kitchen remodel</p>
+                <h4 className="mt-1.5 text-base font-bold">Kitchen remodel dumpster size</h4>
+                <p className="mt-1.5 text-sm text-muted">
+                  Cabinets, granite countertops, drywall &amp; tile debris math by kitchen size.
+                </p>
+              </Link>
+              <Link
+                to="/guides"
+                className="card flex flex-col justify-between bg-charcoal-900 p-5 text-white no-underline hover:bg-charcoal-800"
+              >
+                <div>
+                  <p className="eyebrow text-brand-400">Complete library</p>
+                  <h4 className="mt-1.5 text-base font-bold text-white">
+                    Browse all dumpster rental guides
+                  </h4>
+                  <p className="mt-1.5 text-sm text-charcoal-300">
+                    Size calculators, prohibited-item rules, municipal permits &amp; side-by-side
+                    comparisons.
+                  </p>
+                </div>
+                <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400">
+                  View all guides →
+                </p>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
