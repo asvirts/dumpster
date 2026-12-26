@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { AmazonCleanoutGearBox } from '../../components/AmazonCleanoutGearBox';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
 import { HomeWarrantyBox } from '../../components/HomeWarrantyBox';
@@ -161,6 +162,7 @@ function GuideDetailPage() {
           )}
           {modules.homeWarranty && <HomeWarrantyBox context="guide" slug={guide.slug} />}
           {modules.diyGear && <DiyHaulingGearBox context="guide" slug={guide.slug} />}
+          {modules.amazonGear && <AmazonCleanoutGearBox context="guide" slug={guide.slug} />}
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
             <Link to="/search" className="font-semibold text-brand-600">
               Browse local dumpster operators by city →

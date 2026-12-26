@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildFindADumpsterBadgeHtml } from '../components/VerifiedBadgeEmbed';
 import {
+  AMAZON_ASSOCIATES_DISCLOSURE,
+  AMAZON_CLEANOUT_GEAR,
+  AMAZON_CLEANOUT_GEAR_ORDER,
   CHOICE_HOME_WARRANTY_CJ_ADVERTISER_ID,
   CHOICE_HOME_WARRANTY_HOMEPAGE_CJ_URL,
   CHOICE_HOME_WARRANTY_OFFERS,
@@ -8,17 +13,21 @@ import {
   GARVEE_PRODUCTS,
   GARVEE_PRODUCT_ORDER,
   PARTNER_CATALOG,
+  buildAmazonSearchUrl,
   buildPartnerGoPath,
   buildPartnerTargetUrl,
   buildSubId,
+  getAmazonCleanoutGearForContext,
   getGarveeProductsForContext,
   getGuideMonetizationModules,
   getHomeWarrantyContextForGuide,
   getPartnerEnvStatus,
   isAffiliatePartnerId,
+  isAmazonCleanoutGearId,
   isChoiceHomeWarrantyOfferId,
   isGarveeProductId,
   normalizePhoneHref,
+  resolveAmazonTag,
   resolvePublicMonetization,
 } from './affiliates';
 import { PARTNER_QUOTE_PROJECT_PILLS } from './angi-links';
@@ -646,3 +655,233 @@ describe('affiliates', () => {
     expect(html).not.toContain('cheap dumpster');
   });
 });
+
+describe('amazon associates cleanout gear', () => {
+  const SRC_DIR = join(import.meta.dir, '..');
+  const REPO_DIR = join(SRC_DIR, '..');
+
+  test('never adds amazon to /go/$partner allowlist (zero link cloaking)', () => {
+    expect(isAffiliatePartnerId('amazon')).toBe(false);
+    expect(isAffiliatePartnerId('amazon-associates')).toBe(false);
+  });
+
+  test('resolves AFFILIATE_AMAZON_TAG cleanly and disables when explicitly empty or malformed', () => {
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'andrewvirts-20' })).toBe('andrewvirts-20');
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: '  andrewvirts-20  ' })).toBe(
+      'andrewvirts-20',
+    );
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'custom_tag-20' })).toBe('custom_tag-20');
+
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: '' })).toBeNull();
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: '   ' })).toBeNull();
+    expect(resolveAmazonTag({})).toBeNull();
+    expect(resolveAmazonTag()).toBeNull();
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'bad tag?x=1' })).toBeNull();
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'javascript:alert(1)' })).toBeNull();
+
+    const enabled = resolvePublicMonetization({ AFFILIATE_AMAZON_TAG: 'andrewvirts-20' });
+    expect(enabled.amazonTag).toBe('andrewvirts-20');
+    expect(enabled.amazonGearEnabled).toBe(true);
+    // Configuring only Amazon tag does not suppress dumpster quote fallback boxes
+    expect(enabled.usingFallbackDefaults).toBe(true);
+
+    const disabledExplicit = resolvePublicMonetization({ AFFILIATE_AMAZON_TAG: '' });
+    expect(disabledExplicit.amazonTag).toBeNull();
+    expect(disabledExplicit.amazonGearEnabled).toBe(false);
+
+    const disabledUnset = resolvePublicMonetization({});
+    expect(disabledUnset.amazonTag).toBeNull();
+    expect(disabledUnset.amazonGearEnabled).toBe(false);
+  });
+
+  test('builds direct, uncloaked Amazon search URLs with exact tag and encoded query', () => {
+    const urlStr = buildAmazonSearchUrl(
+      '6 mil contractor   cleanup bags 42 55 gallon',
+      'andrewvirts-20',
+    );
+    const parsed = new URL(urlStr);
+    expect(parsed.origin).toBe('https://www.amazon.com');
+    expect(parsed.pathname).toBe('/s');
+    expect(parsed.searchParams.get('k')).toBe('6 mil contractor cleanup bags 42 55 gallon');
+    expect(parsed.searchParams.get('tag')).toBe('andrewvirts-20');
+    expect(urlStr).not.toContain('/go/');
+
+    expect(() => buildAmazonSearchUrl('   ', 'andrewvirts-20')).toThrow();
+    expect(() => buildAmazonSearchUrl('contractor bags', '')).toThrow();
+    expect(() => buildAmazonSearchUrl('contractor bags', 'bad tag!')).toThrow();
+  });
+
+  test('catalog has 6 cleanout items with zero dollar prices, ratings, or images and clear Amazon CTAs', () => {
+    const expectedIds = [
+      'contractor-bags',
+      'demo-gloves-masks',
+      'poly-tarp-bungees',
+      'wrecking-pry-bar',
+      'moving-straps',
+      'magnetic-sweeper',
+    ] as const;
+
+    expect(Object.keys(AMAZON_CLEANOUT_GEAR)).toHaveLength(6);
+    expect(AMAZON_CLEANOUT_GEAR_ORDER).toHaveLength(6);
+    expect(new Set(AMAZON_CLEANOUT_GEAR_ORDER).size).toBe(6);
+
+    for (const id of expectedIds) {
+      expect(isAmazonCleanoutGearId(id)).toBe(true);
+      const item = AMAZON_CLEANOUT_GEAR[id];
+      const allText = `${item.name} ${item.badge} ${item.blurb} ${item.ctaLabel} ${item.query}`;
+      expect(allText).not.toContain('$');
+      expect(allText).not.toMatch(/★|stars?\b|reviews?\b|\bprice:\s*\d/i);
+      expect(item.ctaLabel).toMatch(/amazon/i);
+      expect('price' in item).toBe(false);
+      expect('image' in item).toBe(false);
+      expect('rating' in item).toBe(false);
+
+      const url = new URL(buildAmazonSearchUrl(item.query, 'andrewvirts-20'));
+      expect(url.origin).toBe('https://www.amazon.com');
+      expect(url.pathname).toBe('/s');
+      expect(url.searchParams.get('tag')).toBe('andrewvirts-20');
+      expect(url.searchParams.get('k')).toBe(item.query);
+    }
+
+    expect(isAmazonCleanoutGearId('unknown-item')).toBe(false);
+    expect(isAmazonCleanoutGearId('__proto__')).toBe(false);
+    expect(isAmazonCleanoutGearId(undefined)).toBe(false);
+  });
+
+  test('selects context-matched Amazon cleanout gear by project, guide, or size hint', () => {
+    const roofDeckExpected = ['magnetic-sweeper', 'wrecking-pry-bar', 'demo-gloves-masks'];
+    expect(
+      getAmazonCleanoutGearForContext('roof-tear-off-dumpster-size').map((i) => i.id),
+    ).toEqual(roofDeckExpected);
+    expect(
+      getAmazonCleanoutGearForContext('deck-demolition-dumpster-cost').map((i) => i.id),
+    ).toEqual(roofDeckExpected);
+    expect(getAmazonCleanoutGearForContext('roofing').map((i) => i.id)).toEqual(roofDeckExpected);
+
+    const remodelExpected = ['wrecking-pry-bar', 'contractor-bags', 'demo-gloves-masks'];
+    expect(
+      getAmazonCleanoutGearForContext('kitchen-remodel-dumpster-size').map((i) => i.id),
+    ).toEqual(remodelExpected);
+    expect(getAmazonCleanoutGearForContext('bathroom remodel').map((i) => i.id)).toEqual(
+      remodelExpected,
+    );
+
+    const cleanoutExpected = ['contractor-bags', 'moving-straps', 'demo-gloves-masks'];
+    expect(
+      getAmazonCleanoutGearForContext('estate-cleanout-dumpster-vs-junk-removal').map((i) => i.id),
+    ).toEqual(cleanoutExpected);
+    expect(getAmazonCleanoutGearForContext('garage cleanout').map((i) => i.id)).toEqual(
+      cleanoutExpected,
+    );
+    expect(getAmazonCleanoutGearForContext('basement').map((i) => i.id)).toEqual(cleanoutExpected);
+    expect(
+      getAmazonCleanoutGearForContext('dumpster-rental-vs-junk-removal').map((i) => i.id),
+    ).toEqual(cleanoutExpected);
+
+    const defaultExpected = ['contractor-bags', 'poly-tarp-bungees', 'demo-gloves-masks'];
+    expect(
+      getAmazonCleanoutGearForContext('concrete-driveway-removal-dumpster-guide').map((i) => i.id),
+    ).toEqual(defaultExpected);
+    expect(
+      getAmazonCleanoutGearForContext('can-you-put-yard-waste-in-a-dumpster').map((i) => i.id),
+    ).toEqual(defaultExpected);
+    expect(getAmazonCleanoutGearForContext('10-yard').map((i) => i.id)).toEqual(defaultExpected);
+    expect(getAmazonCleanoutGearForContext('20-yard').map((i) => i.id)).toEqual(defaultExpected);
+    expect(getAmazonCleanoutGearForContext('dumpster-size-guide').map((i) => i.id)).toEqual(
+      defaultExpected,
+    );
+    expect(getAmazonCleanoutGearForContext().map((i) => i.id)).toEqual(defaultExpected);
+
+    expect(getAmazonCleanoutGearForContext('roof', 2).map((i) => i.id)).toEqual([
+      'magnetic-sweeper',
+      'wrecking-pry-bar',
+    ]);
+    expect(getAmazonCleanoutGearForContext('roof', 6)).toHaveLength(6);
+    expect(new Set(getAmazonCleanoutGearForContext('roof', 6).map((i) => i.id)).size).toBe(6);
+    expect(getAmazonCleanoutGearForContext('roof', 0)).toEqual([]);
+  });
+
+  test('surfaces amazonGear on cleanout/roof/remodel/size guides without duplicating diyGear', () => {
+    const allSlugs = [
+      'roof-tear-off-dumpster-size',
+      'kitchen-remodel-dumpster-size',
+      'estate-cleanout-dumpster-vs-junk-removal',
+      'dumpster-rental-vs-junk-removal',
+      'bagster-vs-dumpster-rental',
+      'can-you-put-a-mattress-in-a-dumpster',
+      'dumpster-size-guide',
+      'what-can-go-in-a-dumpster',
+      'residential-vs-commercial',
+      'concrete-driveway-removal-dumpster-guide',
+      'deck-demolition-dumpster-cost',
+      'can-you-put-yard-waste-in-a-dumpster',
+      'dumpster-trailer-vs-roll-off',
+      'dumpster-permits-overview',
+      'can-you-put-tires-in-a-dumpster',
+      'can-you-put-a-tv-in-a-dumpster',
+      'how-much-do-dumpster-rentals-cost',
+      'dumpster-rental-cost-factors',
+      'waste-management-vs-local-dumpster-rental',
+    ];
+
+    for (const slug of allSlugs) {
+      const m = getGuideMonetizationModules(slug);
+      // Never stack both GARVEE diyGear and Amazon cleanout gear on the same guide
+      expect(m.diyGear && m.amazonGear).toBe(false);
+      const total = [
+        m.partnerQuotes,
+        m.junkRemoval,
+        m.projectPros,
+        m.homeWarranty,
+        m.diyGear,
+        m.amazonGear,
+      ].filter(Boolean).length;
+      expect(total).toBeLessThanOrEqual(4);
+    }
+
+    expect(getGuideMonetizationModules('roof-tear-off-dumpster-size').amazonGear).toBe(true);
+    expect(getGuideMonetizationModules('kitchen-remodel-dumpster-size').amazonGear).toBe(true);
+    expect(getGuideMonetizationModules('estate-cleanout-dumpster-vs-junk-removal').amazonGear).toBe(
+      true,
+    );
+    expect(getGuideMonetizationModules('dumpster-size-guide').amazonGear).toBe(true);
+    expect(getGuideMonetizationModules('concrete-driveway-removal-dumpster-guide').amazonGear).toBe(
+      false,
+    );
+    expect(getGuideMonetizationModules('deck-demolition-dumpster-cost').amazonGear).toBe(false);
+    expect(getGuideMonetizationModules('dumpster-permits-overview').amazonGear).toBe(false);
+  });
+
+  test('enforces verbatim Amazon Associates disclosure, direct links, and rel attributes across UI and wrangler config', () => {
+    expect(AMAZON_ASSOCIATES_DISCLOSURE).toBe(
+      'As an Amazon Associate I earn from qualifying purchases.',
+    );
+
+    const gearBoxSrc = readFileSync(
+      join(SRC_DIR, 'components', 'AmazonCleanoutGearBox.tsx'),
+      'utf8',
+    );
+    const footerSrc = readFileSync(join(SRC_DIR, 'components', 'Footer.tsx'), 'utf8');
+    const disclosureSrc = readFileSync(
+      join(SRC_DIR, 'routes', '_public', 'disclosure.tsx'),
+      'utf8',
+    );
+    const wranglerSrc = readFileSync(join(REPO_DIR, 'wrangler.jsonc'), 'utf8');
+
+    expect(gearBoxSrc).toContain(AMAZON_ASSOCIATES_DISCLOSURE);
+    expect(footerSrc).toContain(AMAZON_ASSOCIATES_DISCLOSURE);
+    expect(disclosureSrc).toContain(AMAZON_ASSOCIATES_DISCLOSURE);
+
+    // Direct links only, proper rel/target, accessible labels, no /go cloaking, no $ prices
+    expect(gearBoxSrc).toContain('buildAmazonSearchUrl');
+    expect(gearBoxSrc).toContain('target="_blank"');
+    expect(gearBoxSrc).toContain('rel="sponsored noopener"');
+    expect(gearBoxSrc).not.toContain('noreferrer');
+    expect(gearBoxSrc).not.toContain('buildPartnerGoPath');
+    expect(gearBoxSrc).not.toContain('/go/');
+    expect(gearBoxSrc).toContain('aria-label={`${item.ctaLabel} for ${item.name}`}');
+
+    expect(wranglerSrc).toContain('"AFFILIATE_AMAZON_TAG": "andrewvirts-20"');
+  });
+});
+

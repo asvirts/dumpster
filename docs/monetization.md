@@ -43,6 +43,16 @@ Choice Home Warranty (`$20/quote`) is configured out of the box in `wrangler.jso
 
 ---
 
+## Live Amazon Associates Integration (Tag `andrewvirts-20`)
+
+Amazon Associates is configured in `wrangler.jsonc` (`vars.AFFILIATE_AMAZON_TAG = "andrewvirts-20"`; set to `""` to disable) and rendered via `AmazonCleanoutGearBox` (`src/lib/amazon-gear.ts`) on eligible guide pages (`/guides/$slug`) and size guide pages (`/sizes`, `/sizes/$slug`):
+
+- **Direct links only (no link cloaking):** Every Amazon link points directly to `https://www.amazon.com/s?k=<encodedQuery>&tag=<tag>` with `target="_blank" rel="sponsored noopener"` and NEVER routes through `/go/$partner`.
+- **Zero cached prices, ratings, or images:** Cards use non-price spec badges (`6-mil contractor grade`, `ANSI cut-resistant`, `Driveway & load cover`, etc.) and clear Amazon CTAs (`Check price on Amazon`).
+- **Verbatim disclosure:** `"As an Amazon Associate I earn from qualifying purchases."` appears in `AmazonCleanoutGearBox`, `Footer`, and `/disclosure`.
+
+---
+
 ## Partner Environment Variables
 
 Configure or override these in **Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets** (or `wrangler.jsonc` / `.dev.vars` locally).
@@ -52,6 +62,7 @@ Configure or override these in **Cloudflare Dashboard → Workers & Pages → Se
 | `AFFILIATE_ANGI_URL` | Angi (**Active**) | Dumpster + Project Pros | CJ Affiliate | `sid` | [angi.com/landing/affiliatepartners](https://www.angi.com/landing/affiliatepartners) / CJ (`7439025`) |
 | `AFFILIATE_GARVEE_URL` | GARVEE (**Active**) | DIY Hauling Gear | CJ Affiliate | `sid` | CJ Affiliate (`7305404`, PID `101952308`) |
 | `AFFILIATE_CHOICE_HOME_WARRANTY_URL` | Choice Home Warranty (**Active**) | Home Warranty | CJ Affiliate | `sid` | CJ Affiliate (`4593144`, PID `101952308`) |
+| `AFFILIATE_AMAZON_TAG` | Amazon Associates (**Active**) | Cleanout Supplies (direct links) | Amazon Associates | `tag` (direct URL) | `andrewvirts-20` (set `""` to disable) |
 | `AFFILIATE_THUMBTACK_URL` | Thumbtack | Dumpster | Impact | `subId1` | [partnerships](https://www.thumbtack.com/content/partnerships) / Impact |
 | `AFFILIATE_BARK_URL` | Bark | Dumpster | Awin | `clickref` | [bark.com/en/us/affiliates](https://www.bark.com/en/us/affiliates/) |
 | `AFFILIATE_LOADUP_URL` | LoadUp | Junk removal | Awin | `clickref` | [goloadup.com/affiliate](https://goloadup.com/affiliate/) |

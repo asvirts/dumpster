@@ -5,6 +5,7 @@ import {
   MobileMonetizationBar,
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
+import { AmazonCleanoutGearBox } from '../../components/AmazonCleanoutGearBox';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
@@ -298,6 +299,13 @@ function SizeDetailPage() {
             </Link>
           </p>
         </section>
+
+        <AmazonCleanoutGearBox
+          context="size"
+          size={String(spec.yards)}
+          slug={spec.slug}
+          heading={`Cleanout supplies for a ${spec.yards}-yard dumpster`}
+        />
 
         {/* Rent by city */}
         {cities.length > 0 && (

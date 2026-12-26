@@ -182,10 +182,10 @@ export function Footer() {
             © {new Date().getFullYear()} {BRAND.name} · Dumpster rental specs, permit guidance, and
             partner quote comparison.
           </p>
-          <p className="text-[11px] text-charcoal-500">
+          <p className="text-[11px] text-charcoal-400">
             Disclosure: {BRAND.name} participates in affiliate and pay-per-call partner programs and
             may earn a commission when you request quotes or book through partner links at no extra
-            cost to you.
+            cost to you. As an Amazon Associate I earn from qualifying purchases.
           </p>
         </div>
       </div>

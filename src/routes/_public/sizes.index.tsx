@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AmazonCleanoutGearBox } from '../../components/AmazonCleanoutGearBox';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
 import {
@@ -239,6 +240,8 @@ function SizesIndexPage() {
             ))}
           </ul>
         </section>
+
+        <AmazonCleanoutGearBox context="size_hub" />
 
         {/* Commercial front-load section */}
         <section id="commercial-sizes">

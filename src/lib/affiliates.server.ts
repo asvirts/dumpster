@@ -32,6 +32,8 @@ export function getServerPartnerEnvStatus(): {
   callConfigured: boolean;
   callDisplayPhone: string | null;
   callPartner: string | null;
+  amazonConfigured: boolean;
+  amazonTag: string | null;
   usingFallbackDefaults: boolean;
 } {
   const e = readWorkerEnv();
@@ -42,6 +44,8 @@ export function getServerPartnerEnvStatus(): {
     callConfigured: !!phone,
     callDisplayPhone: phone?.display ?? null,
     callPartner: phone ? (e.PAY_PER_CALL_PARTNER?.trim() || 'pay_per_call') : null,
+    amazonConfigured: pub.amazonGearEnabled,
+    amazonTag: pub.amazonTag,
     usingFallbackDefaults: pub.usingFallbackDefaults,
   };
 }

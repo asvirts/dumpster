@@ -1,4 +1,16 @@
 import {
+  AMAZON_ASSOCIATES_DISCLOSURE,
+  AMAZON_BROWSE_DEFAULT_QUERY,
+  AMAZON_CLEANOUT_GEAR,
+  AMAZON_CLEANOUT_GEAR_ORDER,
+  buildAmazonSearchUrl,
+  getAmazonCleanoutGearForContext,
+  isAmazonCleanoutGearId,
+  resolveAmazonTag,
+  type AmazonCleanoutGearEntry,
+  type AmazonCleanoutGearId,
+} from './amazon-gear';
+import {
   ANGI_CATEGORY_CATALOG,
   extractCjLinkId,
   resolveAngiCategoryId,
@@ -6,6 +18,19 @@ import {
 } from './angi-links';
 import { formatPhone } from './geo';
 import { isSafeHttpUrl } from './urls';
+
+export {
+  AMAZON_ASSOCIATES_DISCLOSURE,
+  AMAZON_BROWSE_DEFAULT_QUERY,
+  AMAZON_CLEANOUT_GEAR,
+  AMAZON_CLEANOUT_GEAR_ORDER,
+  buildAmazonSearchUrl,
+  getAmazonCleanoutGearForContext,
+  isAmazonCleanoutGearId,
+  resolveAmazonTag,
+  type AmazonCleanoutGearEntry,
+  type AmazonCleanoutGearId,
+};
 
 export type AffiliatePartnerId =
   | 'thumbtack'
@@ -29,6 +54,7 @@ export type AffiliateEnvKey =
 export type AffiliateEnv = Partial<
   Record<
     | AffiliateEnvKey
+    | 'AFFILIATE_AMAZON_TAG'
     | 'PAY_PER_CALL_PHONE'
     | 'PAY_PER_CALL_LABEL'
     | 'PAY_PER_CALL_HOURS'
@@ -246,6 +272,7 @@ export type GuideMonetizationModules = {
   projectPros: boolean;
   homeWarranty: boolean;
   diyGear: boolean;
+  amazonGear: boolean;
 };
 
 const GUIDE_JUNK_REMOVAL_SLUGS = new Set([
@@ -263,6 +290,18 @@ const GUIDE_DIY_GEAR_SLUGS = new Set([
   'dumpster-trailer-vs-roll-off',
 ]);
 
+const GUIDE_AMAZON_GEAR_SLUGS = new Set([
+  'roof-tear-off-dumpster-size',
+  'kitchen-remodel-dumpster-size',
+  'estate-cleanout-dumpster-vs-junk-removal',
+  'dumpster-rental-vs-junk-removal',
+  'bagster-vs-dumpster-rental',
+  'can-you-put-a-mattress-in-a-dumpster',
+  'dumpster-size-guide',
+  'what-can-go-in-a-dumpster',
+  'residential-vs-commercial',
+]);
+
 const GUIDE_NO_CONTRACTOR_PROS_SLUGS = new Set([
   'estate-cleanout-dumpster-vs-junk-removal',
   'dumpster-rental-vs-junk-removal',
@@ -275,8 +314,8 @@ const GUIDE_NO_CONTRACTOR_PROS_SLUGS = new Set([
 ]);
 
 /**
- * Select at most 2–3 contextually relevant monetization modules for a guide page
- * so articles never stack 5–6 competing affiliate boxes back-to-back.
+ * Select contextually relevant monetization modules for a guide page
+ * without stacking duplicate gear boxes (`diyGear` vs `amazonGear`) or 5–6 competing callouts.
  */
 export function getGuideMonetizationModules(guideSlug: string): GuideMonetizationModules {
   const slug = guideSlug.trim().toLowerCase();
@@ -284,6 +323,7 @@ export function getGuideMonetizationModules(guideSlug: string): GuideMonetizatio
   const junkRemoval = GUIDE_JUNK_REMOVAL_SLUGS.has(slug);
   const diyGear = !homeWarranty && !junkRemoval && GUIDE_DIY_GEAR_SLUGS.has(slug);
   const projectPros = !GUIDE_NO_CONTRACTOR_PROS_SLUGS.has(slug);
+  const amazonGear = !diyGear && GUIDE_AMAZON_GEAR_SLUGS.has(slug);
 
   return {
     partnerQuotes: true,
@@ -291,6 +331,7 @@ export function getGuideMonetizationModules(guideSlug: string): GuideMonetizatio
     projectPros,
     homeWarranty,
     diyGear,
+    amazonGear,
   };
 }
 
@@ -493,6 +534,10 @@ export type PublicMonetizationConfig = {
   gearCrossSellEnabled: boolean;
   /** True when Choice Home Warranty CJ is configured and homeowner warranty callouts should render. */
   warrantyCrossSellEnabled: boolean;
+  /** Configured Amazon Associates tracking tag (e.g. "andrewvirts-20"), or null when disabled. */
+  amazonTag: string | null;
+  /** True when AFFILIATE_AMAZON_TAG is configured and direct Amazon cleanout gear boxes should render. */
+  amazonGearEnabled: boolean;
 };
 
 export type PartnerEnvStatusRow = {
@@ -783,6 +828,7 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     PARTNER_CATALOG['choice-home-warranty'],
     envMap,
   );
+  const amazonTag = resolveAmazonTag(envMap);
 
   let dumpsterPartners: PublicPartnerInfo[];
   let usingFallbackDefaults = false;
@@ -832,6 +878,8 @@ export function resolvePublicMonetization(envMap: AffiliateEnv): PublicMonetizat
     projectCrossSellEnabled: angiConfigured,
     gearCrossSellEnabled: garveeConfigured,
     warrantyCrossSellEnabled: warrantyConfigured,
+    amazonTag,
+    amazonGearEnabled: amazonTag !== null,
   };
 }
 

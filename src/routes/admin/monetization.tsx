@@ -102,6 +102,26 @@ function AdminMonetizationPage() {
                   </span>
                 </td>
               </tr>
+              <tr>
+                <td className="px-4 py-3 font-semibold text-ink">
+                  Amazon Associates {envStatus.amazonTag ? `(${envStatus.amazonTag})` : ''}
+                </td>
+                <td className="px-4 py-3">Cleanout supplies (direct links)</td>
+                <td className="px-4 py-3">Amazon Associates</td>
+                <td className="px-4 py-3 font-mono text-xs">AFFILIATE_AMAZON_TAG</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={[
+                      'badge',
+                      envStatus.amazonConfigured
+                        ? 'badge-verified'
+                        : 'bg-charcoal-100 text-charcoal-600',
+                    ].join(' ')}
+                  >
+                    {envStatus.amazonConfigured ? 'Configured' : 'Inactive'}
+                  </span>
+                </td>
+              </tr>
               {envStatus.partners.map((p) => (
                 <tr key={p.id}>
                   <td className="px-4 py-3 font-semibold text-ink">{p.name}</td>

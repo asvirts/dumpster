@@ -51,10 +51,19 @@ function DisclosurePage() {
           third-party home services marketplaces, dumpster rental companies, junk removal
           providers, home warranty companies, and DIY hauling equipment retailers through affiliate
           networks such as <strong>CJ Affiliate</strong> (including <strong>Angi</strong>,{' '}
-          <strong>Choice Home Warranty</strong>, and <strong>GARVEE</strong>), Impact, and Awin.
-          When you follow one of those links and submit a quote request, purchase hauling gear,
-          complete a booking, or take another qualifying action, we may earn a referral fee or
-          commission at <strong>no additional cost to you</strong>.
+          <strong>Choice Home Warranty</strong>, and <strong>GARVEE</strong>), Impact, Awin, and{' '}
+          <strong>Amazon Associates</strong>. When you follow one of those links and submit a quote
+          request, purchase hauling or cleanout supplies, complete a booking, or take another
+          qualifying action, we may earn a referral fee or commission at{' '}
+          <strong>no additional cost to you</strong>.
+        </p>
+
+        <h2>Amazon Associates Program</h2>
+        <p>
+          <strong>As an Amazon Associate I earn from qualifying purchases.</strong> Cleanout and
+          demolition prep supply links labeled for Amazon open directly on Amazon.com with our
+          Associate tracking tag. We do not display cached Amazon prices, star ratings, or product
+          images — always check current pricing and availability directly on Amazon before ordering.
         </p>
 
         <h2>Pay-Per-Call Connections</h2>

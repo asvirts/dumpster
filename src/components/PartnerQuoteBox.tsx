@@ -13,7 +13,7 @@ function gtagEvent(name: string, params: Record<string, unknown> = {}) {
 }
 
 export function trackAffiliateClick(
-  partner: AffiliatePartnerId,
+  partner: AffiliatePartnerId | 'amazon',
   ctx: {
     src?: string;
     cat?: string;
