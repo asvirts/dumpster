@@ -163,6 +163,57 @@ function GuideDetailPage() {
           {modules.homeWarranty && <HomeWarrantyBox context="guide" slug={guide.slug} />}
           {modules.diyGear && <DiyHaulingGearBox context="guide" slug={guide.slug} />}
           {modules.amazonGear && <AmazonCleanoutGearBox context="guide" slug={guide.slug} />}
+          <aside className="card p-5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Related Home &amp; Jobsite Tools
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {guide.slug.includes('roof') || guide.slug.includes('shingle') || guide.slug.includes('siding') ? (
+                <>
+                  Replacing gutters alongside a roof or exterior tear-off? Compare vetted local
+                  installers at{' '}
+                  <a href="https://gutterdone.app/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    Gutter Done
+                  </a>
+                  . Securing an active remodel or demolition site? Browse local perimeter fencing at{' '}
+                  <a href="https://tempfencefinder.com/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    TempFenceFinder
+                  </a>
+                  .
+                </>
+              ) : guide.slug.includes('garage') ? (
+                <>
+                  Converting a newly cleared garage into an indoor bay? Check ceiling and room
+                  clearances with{' '}
+                  <a href="https://golfsimfit.net/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    GolfSimFit
+                  </a>
+                  , or size a backup generator and UPS for garage tools at{' '}
+                  <a href="https://wattready.app/calculators/generator-wattage" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    WattReady
+                  </a>
+                  .
+                </>
+              ) : (
+                <>
+                  Coordinating a larger cleanout, remodel, or jobsite? Compare local perimeter
+                  fencing at{' '}
+                  <a href="https://tempfencefinder.com/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    TempFenceFinder
+                  </a>
+                  , exterior gutter pros at{' '}
+                  <a href="https://gutterdone.app/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    Gutter Done
+                  </a>
+                  , or storm backup power calculators at{' '}
+                  <a href="https://wattready.app/calculators/generator-wattage" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
+                    WattReady
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          </aside>
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
             <Link to="/search" className="font-semibold text-brand-600">
               Browse local dumpster operators by city →

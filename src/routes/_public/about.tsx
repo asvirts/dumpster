@@ -200,6 +200,35 @@ function AboutPage() {
             Related policies: <Link to="/disclosure">Affiliate Disclosure</Link> ·{' '}
             <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Use</Link>
           </p>
+
+          <h2>Published by Virts.dev</h2>
+          <p>
+            {BRAND.name} is built and maintained independently by{' '}
+            <a href="https://virts.dev/" target="_blank" rel="noopener">
+              Virts.dev
+            </a>
+            . Explore our related home-project and jobsite directories:
+          </p>
+          <ul>
+            <li>
+              <a href="https://gutterdone.app/" target="_blank" rel="noopener">
+                Gutter Done
+              </a>{' '}
+              — local seamless gutter installation, repair, and exterior cost guides.
+            </li>
+            <li>
+              <a href="https://tempfencefinder.com/" target="_blank" rel="noopener">
+                TempFenceFinder
+              </a>{' '}
+              — commercial construction and event temporary fence rental yards nationwide.
+            </li>
+            <li>
+              <a href="https://wattready.app/" target="_blank" rel="noopener">
+                WattReady
+              </a>{' '}
+              — generator wattage, solar panel, and home outage battery sizing calculators.
+            </li>
+          </ul>
         </div>
       </article>
     </>
