@@ -7,7 +7,7 @@ category: projects
 
 Most full **kitchen remodels** fit cleanly in a **[15-yard](/sizes/15-yard) or [20-yard roll-off dumpster](/sizes/20-yard)** ($325–$575 typical for a 7-day rental). A small galley cabinet-and-countertop refresh often squeezes into a **[10-yard container](/sizes/10-yard)** ($250–$425), while an open-concept gut that removes load-bearing walls, tile flooring across adjacent rooms, or exterior framing/siding bump-outs calls for a **20- to 30-yard box**.
 
-Kitchens pack surprising weight into a small footprint. While hollow cabinets take up volume without weighing much, **granite or quartz countertops, ceramic floor tile with mortar, and pre-1950 lath-and-plaster walls** can quickly push a mid-size kitchen gut past **2.5 to 3.5 tons**. Doing quick debris math before demo day prevents both cramped overflows and unexpected tonnage fees.
+Kitchens pack surprising weight into a small footprint. While hollow cabinets take up volume without weighing much, **granite or quartz countertops, ceramic floor tile with mortar, and pre-1950 lath-and-plaster walls** can quickly push a mid-size kitchen gut past **2.5 to 3.5 tons**. Estimating both volume and weight before demo day prevents overflows and tonnage surcharges.
 
 ## Kitchen Remodel Dumpster Size & Cost Quick Chart
 
@@ -33,29 +33,29 @@ Add up the materials you are tearing out to avoid under-ordering by one tier:
 | **Lath & plaster walls (400 sq ft, older homes)** | 2.5–4.0 cu yd | **3,200–4,000 lbs** | Dense (~8–10 lbs/sq ft); step up tonnage cap to 3–4 tons |
 | **Ceramic / porcelain floor tile + thinset (200 sq ft)** | 1.0–1.5 cu yd | **1,400–2,000 lbs** | Heavy (~7–10 lbs/sq ft); breaks into dense, sharp shards |
 | **Hardwood / laminate / LVP flooring (200 sq ft)** | 1.0–1.5 cu yd | 400–800 lbs | Light and easy to bundle flat |
-| **New cabinet boxes, pallets & install offcuts** | 2.0–3.5 cu yd | 200–400 lbs | Often forgotten if you pick up the bin right after demo! |
+| **New cabinet boxes, pallets & install offcuts** | 2.0–3.5 cu yd | 200–400 lbs | Often forgotten if you schedule pickup right after demo |
 
 ## Don't Forget Appliances, Plumbing Rough-Ins & Restricted Items
 
 Kitchen tear-outs generate several items that trigger **$35–$75 per-item landfill surcharges** or outright rejections if tossed in a standard roll-off:
 
 1. **Refrigerators & freezers (Freon):** Cannot go into most roll-off dumpsters until a certified technician evacuates refrigerant. Use your appliance retailer's delivery haul-away, a municipal scrap program, or an electric utility rebate pickup instead.
-2. **Stoves, dishwashers, range hoods & cast-iron sinks:** Many C&D dumpsters accept non-Freon appliances, though posting working units free on local marketplaces — or letting a local metal scrapper haul them from the curb — saves dumpster volume and weight for free.
+2. **Stoves, dishwashers, range hoods & cast-iron sinks:** Many C&D dumpsters accept non-Freon appliances, though posting working units free on local marketplaces, or letting a local metal scrapper haul them from the curb, saves dumpster volume and weight.
 3. **Old paint cans, adhesives, & under-sink cleaners:** Wet paint, stains, and chemical strippers are prohibited nationwide; check [what can go in a dumpster](/guides/what-can-go-in-a-dumpster) before loading.
-4. **Pre-1980 vinyl flooring, mastic & popcorn ceilings:** Homes built before 1980 can contain asbestos in 9×9 floor tiles, black cutback adhesive, or pipe wrap. Landfills strictly prohibit asbestos — have suspect materials tested before demoing.
+4. **Pre-1980 vinyl flooring, mastic & popcorn ceilings:** Homes built before 1980 can contain asbestos in 9×9 floor tiles, black cutback adhesive, or pipe wrap. Landfills strictly prohibit asbestos. Have suspect materials tested before demoing.
 
 ## Timing Your Dumpster With Kitchen Trades
 
-Smart scheduling saves you from renting a second bin halfway through the remodel:
+Timing delivery around your trade schedule helps you avoid renting a second bin halfway through the remodel:
 
-- **Option 1 — Demo-only 7-day drop (cheapest for fast gut-outs):** Schedule delivery the morning before demo so cabinets, countertops, tile, and drywall clear out in days 1–4 before your plumber and electrician arrive for rough-ins.
-- **Option 2 — 10- to 14-day keep (best for DIY & phased remodels):** Keeping the container through drywall hanging, cabinet delivery, and trim carpentry lets you dispose of huge volumes of corrugated cabinet boxes, foam blocks, and flooring offcuts without clogging your garage. Extending a local rental typically costs just **$10–$25/day**.
+- **Option 1: Demo-only 7-day drop (cheapest for fast gut-outs).** Schedule delivery the morning before demo so cabinets, countertops, tile, and drywall clear out in days 1–4 before your plumber and electrician arrive for rough-ins.
+- **Option 2: 10- to 14-day keep (best for DIY & phased remodels).** Keeping the container through drywall hanging, cabinet delivery, and trim carpentry lets you dispose of large amounts of corrugated cabinet boxes, foam blocks, and flooring offcuts without clogging your garage. Extending a local rental typically costs **$10–$25/day**.
 - **Coordinate trades early:** Kitchen remodels commonly overlap **cabinetry & finish carpentry, licensed plumbing (sink/dishwasher/gas lines), interior painting, and exterior siding/trim** if you relocate a kitchen window or door. Confirm whether your general contractor or cabinet installer includes debris hauling in their bid so you do not pay twice.
 
 ## Frequently Asked Questions
 
 ### What size dumpster do I need for a 10×10 or 12×12 kitchen remodel?
-A full tear-out of a 10×10 to 12×12 kitchen — including upper/lower cabinets, countertops, backsplash, drywall, and flooring — fits comfortably in a **15-yard dumpster** ($325–$500, 2–3 tons included). If you are keeping the drywall and flooring and only swapping cabinets and laminate counters, a **10-yard dumpster** ($250–$425) is usually sufficient.
+A full tear-out of a 10×10 to 12×12 kitchen (upper/lower cabinets, countertops, backsplash, drywall, and flooring) fits in a **15-yard dumpster** ($325–$500, 2–3 tons included). If you are keeping the drywall and flooring and only swapping cabinets and laminate counters, a **10-yard dumpster** ($250–$425) is usually sufficient.
 
 ### Is a 15-yard or 20-yard dumpster better for a kitchen remodel?
 Pick a **15-yard dumpster** for a standard single-room kitchen gut on a shorter driveway. Upgrade to a **20-yard dumpster** (typically only **$35–$75 more**) if you have an oversized island, granite countertops, tile floors, lath-and-plaster walls, or adjacent dining/living room flooring coming up at the same time.

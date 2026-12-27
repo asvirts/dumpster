@@ -202,7 +202,7 @@ export const ANGI_CATEGORY_CATALOG: Record<AngiCategoryId, AngiCategoryEntry> = 
     mobileOptimized: true,
     publicLabel: 'Roofing Contractors',
     ctaLabel: 'Compare Roofing Quotes',
-    blurb: 'Compare quotes from top-rated roofers — many include shingle tear-off and disposal.',
+    blurb: 'Compare quotes from local roofers. Many include shingle tear-off and disposal.',
     badge: 'Roof tear-off',
   },
   foundations: {
@@ -397,7 +397,7 @@ export const ANGI_CATEGORY_CATALOG: Record<AngiCategoryId, AngiCategoryEntry> = 
     mobileOptimized: true,
     publicLabel: 'Asbestos, Lead & Mold Abatement',
     ctaLabel: 'Compare Abatement Quotes',
-    blurb: 'Landfills ban asbestos and hazardous mold — hire licensed testing and removal pros.',
+    blurb: 'Landfills ban asbestos and hazardous mold. Hire licensed testing and removal pros.',
     badge: 'Licensed abatement',
   },
   water_damage: {

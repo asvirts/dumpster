@@ -5,7 +5,7 @@ updated: 2026-12-14
 category: materials
 ---
 
-**No — whole tires are prohibited in standard roll-off dumpsters in virtually every US state.** Over 38 states strictly ban whole scrap tires from municipal landfills, and even in the handful of counties that allow shredded tires, local operators either forbid them outright or pass along **$15–$50+ per tire** in special disposal surcharges.
+**No. Whole tires are prohibited in standard roll-off dumpsters in nearly every US state.** Over 38 states strictly ban whole scrap tires from municipal landfills, and even in the handful of counties that allow shredded tires, local operators either forbid them outright or pass along **$15–$50+ per tire** in special disposal surcharges.
 
 Hiding old car, truck, or mower tires under demolition debris almost always backfires: landfill spotters inspect tipped loads, and operators bill back **$50–$150+ contamination fees** per tire discovered.
 
@@ -21,7 +21,7 @@ Scrap tires create three serious operational hazards inside landfills:
 
 | Disposal Option | Typical Cost | Accepts Off-Rim / On-Rim? | Notes |
 |---|---|---|---|
-| **Local tire shop or auto service center** | $2–$8 per passenger tire | Usually both (small extra fee on rim) | Fastest option for 1–8 tires — call ahead |
+| **Local tire shop or auto service center** | $2–$8 per passenger tire | Usually both (small extra fee on rim) | Fastest option for 1–8 tires; call ahead |
 | **County landfill / transfer station tire drop** | $3–$10 per tire (or free resident limit) | Usually passenger & light truck | Many counties allow 4–8 free resident tires/year |
 | **Municipal amnesty / clean-sweep events** | **$0 (Free)** | Passenger tires off-rim | Check city public works calendar each spring/fall |
 | **Commercial scrap tire recycler** | $150–$300/ton (bulk loads) | Bulk/estate cleanouts (20+ tires) | Best option for rural properties or barn cleanouts |
@@ -40,7 +40,7 @@ For the full breakdown of other banned automotive and garage items (motor oil, c
 ## Frequently Asked Questions
 
 ### Can you put bicycle tires or lawn mower tires in a dumpster?
-Bicycle tires and thin inner tubes are generally treated as normal household trash and accepted in roll-off dumpsters. Solid rubber or steel-belted lawn mower, ATV, trailer, and car tires are typically restricted under the same scrap-tire landfill rules — ask your operator before tossing them in.
+Bicycle tires and thin inner tubes are generally treated as normal household trash and accepted in roll-off dumpsters. Solid rubber or steel-belted lawn mower, ATV, trailer, and car tires are typically restricted under the same scrap-tire landfill rules, so ask your operator before tossing them in.
 
 ### Can you put tires in a dumpster if you cut them in half?
 Usually no. While some states allow *shredded* rubber chips at specific monofills, hand-cut tire halves are still rejected by standard municipal transfer stations and roll-off operators. Paying $3–$6 per tire at a local tire shop is faster, safer, and completely legal.

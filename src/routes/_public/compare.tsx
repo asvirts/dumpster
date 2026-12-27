@@ -106,7 +106,7 @@ function ComparePage() {
     },
     {
       label: 'Broker',
-      render: ({ operator: op }) => (op.isBroker ? 'Yes' : 'No — local operator'),
+      render: ({ operator: op }) => (op.isBroker ? 'Yes' : 'No (local operator)'),
     },
     ...(hasAnyTonnage
       ? [

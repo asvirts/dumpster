@@ -2,7 +2,7 @@ export const BRAND = {
   name: 'Find A Dumpster',
   tagline: 'Dumpster rental directory, local pricing bands, and quote comparison',
   description:
-    'Compare local dumpster rental sizes, typical pricing ranges, permit notes, and verified operator specs — then request free quotes in minutes.',
+    'Compare local dumpster rental sizes, typical pricing ranges, permit notes, and verified operator specs, then request free quotes.',
 } as const;
 
 export const DUMPSTER_SIZES = [10, 15, 20, 30, 40] as const;

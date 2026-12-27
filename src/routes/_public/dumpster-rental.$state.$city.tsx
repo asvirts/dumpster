@@ -103,7 +103,7 @@ function CityPage() {
       question: `Do I need a permit for a dumpster in ${city.name}?`,
       answer:
         city.localPermitSummary ||
-        `Street placement in ${city.name} often requires a municipal right-of-way permit. Private driveway placement is usually simpler — confirm with the city and your operator.`,
+        `Street placement in ${city.name} often requires a municipal right-of-way permit. Private driveway placement usually does not, but confirm with the city and your operator.`,
     },
     ...(ops.length > 0
       ? [
@@ -235,7 +235,7 @@ function CityPage() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
                 {city.localPermitSummary ||
-                  'Street placement often requires a municipal right-of-way permit. Private driveway placement is usually simpler — confirm with your city and the operator.'}
+                  'Street placement often requires a municipal right-of-way permit. Private driveway placement usually does not, but confirm with your city and the operator.'}
               </p>
             </div>
           </section>

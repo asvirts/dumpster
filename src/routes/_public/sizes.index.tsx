@@ -37,7 +37,7 @@ const HUB_FAQS = [
   {
     question: 'Should I rent a 10-yard, 12-yard, or 15-yard dumpster for a small project?',
     answer:
-      'Choose a 10-yard box for single-car garage cleanouts, small bathroom remodels, or heavy concrete/dirt loads. Step up to a 12- or 15-yard container if you are clearing bulky furniture, tearing out flooring, or remodeling a kitchen — the extra space typically adds only $25–$75.',
+      'Choose a 10-yard box for single-car garage cleanouts, small bathroom remodels, or heavy concrete/dirt loads. Step up to a 12- or 15-yard container if you are clearing bulky furniture, tearing out flooring, or remodeling a kitchen. The extra space typically adds $25–$75.',
   },
   {
     question: 'What is the difference between 2–8 yard commercial dumpsters and 10–40 yard roll-offs?',

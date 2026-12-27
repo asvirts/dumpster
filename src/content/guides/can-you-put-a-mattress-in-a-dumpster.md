@@ -5,9 +5,9 @@ updated: 2026-12-14
 category: materials
 ---
 
-**Sometimes — with conditions.** Many local roll-off operators accept mattresses and box springs for an extra **$25–$75 per item** to cover landfill handling fees, while **several states and municipalities ban mattresses from landfills entirely**. Never toss a mattress into a rented dumpster without confirming with your operator first, or you risk a $75–$150+ contamination surcharge.
+**Sometimes, with conditions.** Many local roll-off operators accept mattresses and box springs for an extra **$25–$75 per item** to cover landfill handling fees, while **several states and municipalities ban mattresses from landfills entirely**. Never toss a mattress into a rented dumpster without confirming with your operator first, or you risk a $75–$150+ contamination surcharge.
 
-Even where allowed, steel innersprings jam landfill compactors and mattresses take up huge space in a roll-off box — which is why specialized recycling or single-item pickup is often cheaper than paying per-item dumpster fees.
+Even where allowed, steel innersprings jam landfill compactors and mattresses take up a lot of space in a roll-off box, so specialized recycling or single-item pickup is often cheaper than paying per-item dumpster fees.
 
 ## Mattress Dumpster Rules by Situation
 
@@ -22,11 +22,11 @@ Even where allowed, steel innersprings jam landfill compactors and mattresses ta
 
 Five US states currently operate statewide landfill bans or extended producer responsibility (EPR) mattress recycling laws:
 
-- **California** (e.g., [Los Angeles](/dumpster-rental/ca/los-angeles), [San Francisco](/dumpster-rental/ca/san-francisco)) — Bye Bye Mattress recycling program; most landfills reject unseparated mattresses.
-- **Connecticut** ([Hartford](/dumpster-rental/ct/hartford)) — Statewide mattress stewardship program.
-- **Massachusetts** ([Boston](/dumpster-rental/ma/boston)) — Statewide waste ban prohibiting mattresses and box springs from trash/roll-off disposal.
-- **Rhode Island** ([Providence](/dumpster-rental/ri/providence)) — Statewide recycling program.
-- **Oregon** ([Portland](/dumpster-rental/or/portland)) — Statewide mattress stewardship & recycling rollout.
+- **California** (e.g., [Los Angeles](/dumpster-rental/ca/los-angeles), [San Francisco](/dumpster-rental/ca/san-francisco)): Bye Bye Mattress recycling program; most landfills reject unseparated mattresses.
+- **Connecticut** ([Hartford](/dumpster-rental/ct/hartford)): Statewide mattress stewardship program.
+- **Massachusetts** ([Boston](/dumpster-rental/ma/boston)): Statewide waste ban prohibiting mattresses and box springs from trash/roll-off disposal.
+- **Rhode Island** ([Providence](/dumpster-rental/ri/providence)): Statewide recycling program.
+- **Oregon** ([Portland](/dumpster-rental/or/portland)): Statewide mattress stewardship & recycling rollout.
 
 Counties and transfer stations in New York, New Jersey, Washington, and Colorado also enforce local landfill surcharges or separation rules even without a statewide ban.
 
@@ -49,10 +49,10 @@ Unlike mattresses, **wood bed frames, dressers, tables, couches, and chairs are 
 Where local landfills allow mattresses, roll-off operators typically pass through a $25–$75 fee per mattress and another $25–$75 per box spring. Undisclosed mattresses discovered at the transfer station often incur higher $75–$150 contamination fees.
 
 ### Can you put a memory foam mattress in a dumpster?
-Foam mattresses lack metal box springs, so some haulers charge lower fees or accept them as bulky household waste where metal-spring mattresses are restricted. However, statewide mattress landfill bans (such as Massachusetts, California, Connecticut, and Rhode Island) still cover foam mattresses — always check first.
+Foam mattresses lack metal box springs, so some haulers charge lower fees or accept them as bulky household waste where metal-spring mattresses are restricted. However, statewide mattress landfill bans (such as Massachusetts, California, Connecticut, and Rhode Island) still cover foam mattresses, so check before loading.
 
 ### Can I put a couch or recliner in a dumpster?
-Yes. Sofas, sectionals, loveseats, and recliners are accepted in almost all standard residential roll-off dumpsters without special fees (though bulky furniture fills a 10-yard container quickly — consider a [15-yard](/sizes/15-yard) or [20-yard dumpster](/sizes/20-yard) for whole-room cleanouts).
+Yes. Sofas, sectionals, loveseats, and recliners are accepted in almost all standard residential roll-off dumpsters without special fees (bulky furniture fills a 10-yard container quickly, so consider a [15-yard](/sizes/15-yard) or [20-yard dumpster](/sizes/20-yard) for whole-room cleanouts).
 
 ### Do I need to wrap a mattress before throwing it in a dumpster?
 If your hauler accepts mattresses, wrapping isn't always mandatory unless the mattress has bed bugs or local city rules require plastic encasement for sanitation workers. Wrapping a mattress in a $10 plastic disposal bag also stops rain from adding 100+ pounds of water weight to your scale ticket.

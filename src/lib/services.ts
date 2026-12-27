@@ -56,7 +56,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Active contractor job sites needing scheduled haul-and-swap service',
     ],
     watchOutFor: [
-      'Keep dense concrete, brick, and excavation dirt out of 30- and 40-yard C&D containers — heavy inert material hits DOT axle limits before the box is half full.',
+      'Keep dense concrete, brick, and excavation dirt out of 30- and 40-yard C&D containers. Heavy inert material hits DOT axle limits before the box is half full.',
       'Cities like Seattle, Portland, and San Francisco enforce mandatory C&D recycling diversion rules; confirm clean wood or metal sorting requirements upfront.',
       'Confirm multi-haul swap rates, daily extension terms, and weekend delivery cutoff times before framing starts.',
     ],
@@ -77,7 +77,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       {
         question: 'How much does a construction dumpster rental cost?',
         answer:
-          'Most 20- to 40-yard construction roll-off rentals cost $350–$875+ per haul including 2–6 tons of disposal and 7–14 days on site. High-tipping-fee coastal cities can exceed $950, while recurring contractor accounts often unlock discounted haul-and-swap rates.',
+          'Most 20- to 40-yard construction roll-off rentals cost $350–$875+ per haul including 2–6 tons of disposal and 7–14 days on site. High-tipping-fee coastal cities can exceed $950, while recurring contractor accounts often get discounted haul-and-swap rates.',
       },
       {
         question: 'What construction debris is allowed in a roll-off dumpster?',
@@ -113,7 +113,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Homeowners wanting private driveway drop-off with $0 street permit fees',
     ],
     watchOutFor: [
-      'Ask your operator to place 2×6 wooden boards or plywood under steel rails — or choose a rubber-wheel dumpster trailer for paver and stamped concrete driveways.',
+      'Ask your operator to place 2×6 wooden boards or plywood under steel rails, or choose a rubber-wheel dumpster trailer for paver and stamped concrete driveways.',
       'Confirm HOA duration rules before delivery; many subdivisions limit driveway containers to 7–14 days.',
       'Check overhead tree branches and utility wires (18–23 ft vertical clearance needed for roll-off delivery trucks).',
     ],
@@ -171,7 +171,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     ],
     watchOutFor: [
       'Review multi-year commercial front-load contracts carefully for automatic renewal windows, annual rate escalators, and fuel/environmental fees.',
-      'Never dump dense construction debris, pallets, or appliances into a 2–8 yd front-load bin — rent a temporary roll-off to avoid container damage and rejected lifts.',
+      'Never dump dense construction debris, pallets, or appliances into a 2–8 yd front-load bin. Rent a temporary roll-off to avoid container damage and rejected lifts.',
       'Confirm concrete pad thickness, enclosure gate clearance, and lock-bar needs before delivery.',
     ],
     filterCriteria: { minYards: 20 },
@@ -201,7 +201,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       {
         question: 'Are local commercial haulers cheaper than national waste companies?',
         answer:
-          'Often yes — independent local operators frequently offer simpler flat-rate pricing, shorter contracts, and fewer layered environmental or administrative surcharges than national corporate haulers.',
+          'Often yes. Independent local operators frequently offer simpler flat-rate pricing, shorter contracts, and fewer layered environmental or administrative surcharges than national corporate haulers.',
       },
     ],
   },
@@ -212,7 +212,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     eyebrow: 'Urgent & emergency roll-off dispatch',
     seoTitle: 'Same-Day Dumpster Rental: Fast Local Delivery & Quotes',
     seoDescription:
-      'Need a dumpster today? Compare verified local operators offering same-day and next-day roll-off delivery across US metros — call for instant dispatch.',
+      'Need a dumpster today? Compare verified local operators offering same-day and next-day roll-off delivery across US metros. Call for fast dispatch.',
     tagline: 'Urgent same-day and next-day roll-off drop-off direct from local dispatch yards',
     directAnswer:
       'Same-day dumpster rental is available in most major US metros when you call an independent local operator early in the morning (typically before 10:00–11:00 AM local time). Pricing usually matches standard flat rates ($275–$650) or adds a modest $25–$75 rush fee, with 10-, 15-, and 20-yard containers having the highest same-day availability.',
@@ -227,7 +227,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Weekend DIY cleanouts when you need a driveway drop before noon',
     ],
     watchOutFor: [
-      'Avoid national brokers for same-day jobs — brokers add relay delays while calling subcontractors; speak directly with local dispatch or use instant phone quotes.',
+      'Avoid national brokers for same-day jobs. Brokers add relay delays while calling subcontractors; speak directly with local dispatch or use instant phone quotes.',
       'Same-day drops are almost always limited to private driveways because municipal street permits take 2–5 business days to approve.',
       'Clear cars, basketball hoops, and locked gates immediately so the driver can drop on the first open route slot.',
     ],
@@ -243,7 +243,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       {
         question: 'Can I really get a dumpster delivered the same day?',
         answer:
-          'Yes, in most mid-size and major US metros — especially if you call local operators before 10:00 AM on a weekday and have a clear private driveway. During peak spring and October storm/remodel surges, calling early gives you the best shot at an afternoon slot.',
+          'Yes, in most mid-size and major US metros, especially if you call local operators before 10:00 AM on a weekday and have a clear private driveway. During peak spring and October storm/remodel surges, calling early gives you the best shot at an afternoon slot.',
       },
       {
         question: 'Does same-day dumpster rental cost extra?',
@@ -272,7 +272,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Rent a dedicated 10-yard concrete, brick, asphalt, or clean dirt dumpster ($300–$600). Avoid highway weight overages with clean-load heavy-debris pricing.',
     tagline: 'Lowboy 10-yard heavy-debris roll-offs built for concrete, brick, asphalt & dirt',
     directAnswer:
-      'A concrete or dirt dumpster rental almost always uses a dedicated 10-yard heavy-debris ("lowboy") roll-off and costs $300–$600 flat rate. Because concrete weighs roughly 2 tons per cubic yard, larger 20–40 yard dumpsters hit DOT road axle limits long before filling up — while clean, unmixed concrete can be recycled at lower rates.',
+      'A concrete or dirt dumpster rental almost always uses a dedicated 10-yard heavy-debris ("lowboy") roll-off and costs $300–$600 flat rate. Because concrete weighs roughly 2 tons per cubic yard, larger 20–40 yard dumpsters hit DOT road axle limits long before filling up, while clean, unmixed concrete can be recycled at lower rates.',
     typicalPriceRange: '$300–$600 (dedicated clean-load flat rate)',
     weightGuidance: 'Up to 8–10 tons on heavy-duty clean-load 10-yd boxes',
     leadTime: '1–2 days typical',
@@ -284,7 +284,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Contractors wanting clean-load recycling discounts instead of mixed-landfill tonnage',
     ],
     watchOutFor: [
-      'Never mix wood, drywall, plastic, trash, or heavy rebar into a clean-concrete load — contamination voids the clean-load rate and triggers full landfill per-ton billing.',
+      'Never mix wood, drywall, plastic, trash, or heavy rebar into a clean-concrete load. Contamination voids the clean-load rate and triggers full landfill per-ton billing.',
       'Do NOT fill a 20-, 30-, or 40-yard container full of concrete or dirt; drivers legally cannot haul overweight containers and will require you to offload debris by hand.',
       'Ask your operator about allowable slab thickness, wire mesh/rebar limits, and exact fill lines (many 20-yard boxes may only be filled 1/4 to 1/2 full with heavy inert rubble).',
     ],
@@ -341,7 +341,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Properties in states that ban green waste from regular household trash',
     ],
     watchOutFor: [
-      'Never toss plastic trash bags, treated fence lumber, landscape fabric, or household trash into a clean green-waste dumpster — it voids compost pricing.',
+      'Never toss plastic trash bags, treated fence lumber, landscape fabric, or household trash into a clean green-waste dumpster; it voids compost pricing.',
       'Wet sod, soil-packed roots, and large tree stumps are far heavier than brush; use a 10-yard box for dirt/sod and confirm stump rules upfront.',
       'Cut branches into 4–6 ft sections so bulky limbs pack flat instead of eating up empty air space.',
     ],
@@ -372,7 +372,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       {
         question: 'Can I mix old wooden fencing with yard waste?',
         answer:
-          'Not in a clean green-waste container — pressure-treated wood, nails, and paint cannot go into municipal compost or mulch grinders. If you are removing both a fence and bushes, ask for a standard mixed-debris container instead.',
+          'Not in a clean green-waste container. Pressure-treated wood, nails, and paint cannot go into municipal compost or mulch grinders. If you are removing both a fence and bushes, ask for a standard mixed-debris container instead.',
       },
     ],
   },
@@ -384,7 +384,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     seoTitle: 'Roofing Dumpster Rental: Shingle Sizes, Weights & Cost',
     seoDescription:
       'Compare 10–30 yd roofing dumpster rentals ($300–$650) for asphalt shingle tear-offs. Calculate shingle weight by roofing squares & avoid tonnage overages.',
-    tagline: 'Sized for asphalt shingle weight — 10, 15, 20 & 30 yard roofing roll-offs',
+    tagline: 'Sized for asphalt shingle weight: 10, 15, 20 & 30 yard roofing roll-offs',
     directAnswer:
       'A roofing dumpster rental typically uses a 15- or 20-yard roll-off and costs $325–$600 for a standard single-layer residential roof tear-off. Asphalt shingles weigh 250–400 lbs per roofing square (100 sq ft), so matching container tonnage to your roof size and layer count is the key to avoiding expensive weight overages.',
     typicalPriceRange: '$300–$650',
@@ -400,7 +400,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     watchOutFor: [
       'Always calculate weight before sizing: 25 squares of architectural shingles weigh ~3.5–4.5 tons, and a double-layer tear-off doubles that weight.',
       'Ask if your operator offers clean-shingle recycling pricing (shingles + felt only, no wood decking, flashing, or coffee cups).',
-      'Protect driveways and eaves — confirm exact truck drop placement so crews can chute or toss safely without damaging concrete.',
+      'Protect driveways and eaves by confirming exact truck drop placement so crews can chute or toss safely without damaging concrete.',
     ],
     filterCriteria: { material: 'roofing' },
     searchParams: { material: 'roofing' },
@@ -455,7 +455,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       'Multi-haul residential or light commercial wrecking sites',
     ],
     watchOutFor: [
-      'Older pre-1980 homes may require asbestos testing/abatement before demolition debris is accepted at local landfills — confirm municipal rules before swinging a sledgehammer.',
+      'Older pre-1980 homes may require asbestos testing and abatement before demolition debris is accepted at local landfills. Confirm municipal rules before swinging a sledgehammer.',
       'Do not drop heavy concrete chunks from excavators into a container floor from height; load gently or use a heavy-duty steel floor box to prevent damage charges.',
       'Separate concrete foundations and chimneys into a dedicated 10-yard heavy box rather than overloading a 30- or 40-yard demolition dumpster.',
     ],
@@ -481,7 +481,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
       {
         question: 'Can I put plaster, lath, and old siding in a demolition dumpster?',
         answer:
-          'Yes — standard wood framing, plaster, lath, drywall, vinyl/wood siding, and windows are accepted in demolition roll-offs. However, asbestos siding/floor tiles, lead-contaminated abatement waste, and fluorescent light ballasts require licensed hazardous disposal.',
+          'Yes. Standard wood framing, plaster, lath, drywall, vinyl/wood siding, and windows are accepted in demolition roll-offs. However, asbestos siding/floor tiles, lead-contaminated abatement waste, and fluorescent light ballasts require licensed hazardous disposal.',
       },
       {
         question: 'How should I handle concrete foundations during a demolition job?',

@@ -232,7 +232,7 @@ function SizeDetailPage() {
           categories={getProjectCategoriesForSize(spec.slug)}
           size={String(spec.yards)}
           slug={spec.slug}
-          heading={`Common ${spec.yards}-yard projects — compare local pros`}
+          heading={`Common ${spec.yards}-yard projects: compare local pros`}
         />
 
         <DiyHaulingGearBox

@@ -57,7 +57,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Properties with tight alley corrals or strict HOA/commercial space limits',
     ],
     watchOutFor: [
-      '2-yard dumpsters are permanent commercial front-load bins billed monthly — not one-time temporary residential roll-offs (for cleanouts, start at a 10-yard roll-off).',
+      '2-yard dumpsters are permanent commercial front-load bins billed monthly, unlike one-time temporary residential roll-offs (for cleanouts, start at a 10-yard roll-off).',
       'Exceeding the ~400 lb load cap with wet food waste or heavy construction rubble can trigger overweight surcharges or skipped lifts.',
       'Check contract length, fuel/environmental fees, and automatic renewal clauses before signing a commercial waste agreement.',
     ],
@@ -66,7 +66,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 2-yard dumpster and what are its dimensions?',
         answer:
-          'A standard 2-yard commercial dumpster measures roughly 6 feet wide, 3 feet deep, and 3 feet tall — about the footprint of a standard office desk. It holds 2 cubic yards of trash, roughly equivalent to 10–12 33-gallon trash bags or six 64-gallon rolling carts.',
+          'A standard 2-yard commercial dumpster measures roughly 6 feet wide, 3 feet deep, and 3 feet tall (about the footprint of a standard office desk). It holds 2 cubic yards of trash, roughly equivalent to 10–12 33-gallon trash bags or six 64-gallon rolling carts.',
       },
       {
         question: 'How much does a 2-yard dumpster cost per month?',
@@ -112,7 +112,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Small apartment buildings or condo associations (10–25 units)',
     ],
     watchOutFor: [
-      '4-yard bins use slanted or flat plastic lids that must close completely — overflowing lids often trigger $50–$125 overflow fees.',
+      '4-yard bins use slanted or flat plastic lids that must close completely. Overflowing lids often trigger $50–$125 overflow fees.',
       'Front-load trucks need roughly 23 feet of vertical clearance overhead to lift the container over the cab safely.',
       'For one-time renovations or cleanouts, a temporary 10- or 12-yard roll-off is cheaper and avoids multi-year commercial contracts.',
     ],
@@ -122,7 +122,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 4-yard dumpster and what are its dimensions?',
         answer:
-          'Most 4-yard commercial dumpsters measure 6 feet wide, 4 to 4.5 feet deep, and about 4.5 to 5 feet tall (often sloped slightly lower in front for easier loading). It holds 4 cubic yards — roughly 20–24 33-gallon trash bags or 1.2 pickup truck beds.',
+          'Most 4-yard commercial dumpsters measure 6 feet wide, 4 to 4.5 feet deep, and about 4.5 to 5 feet tall (often sloped slightly lower in front for easier loading). It holds 4 cubic yards, or roughly 20–24 33-gallon trash bags (1.2 pickup truck beds).',
       },
       {
         question: 'How much does a 4-yard commercial dumpster cost?',
@@ -137,7 +137,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'Should I choose a 4-yard or 6-yard dumpster for my business?',
         answer:
-          'Choose a 4-yard bin if your current trash carts stay under 20–24 bags per week and your enclosure depth is under 5 feet. Step up to a 6-yard container if cardboard boxes regularly prop the lid open — stepping up costs less than paying recurring overflow fees.',
+          'Choose a 4-yard bin if your current trash carts stay under 20–24 bags per week and your enclosure depth is under 5 feet. Step up to a 6-yard container if cardboard boxes regularly prop the lid open; stepping up costs less than paying recurring overflow fees.',
       },
     ],
   },
@@ -178,7 +178,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 6-yard dumpster and what are its dimensions?',
         answer:
-          'A standard 6-yard commercial dumpster measures roughly 6 feet wide, 5 feet deep, and 5.5 to 6 feet high. It holds 6 cubic yards of waste — equal to roughly 32–36 33-gallon garbage bags or two full-size pickup truck beds.',
+          'A standard 6-yard commercial dumpster measures roughly 6 feet wide, 5 feet deep, and 5.5 to 6 feet high. It holds 6 cubic yards of waste, equal to roughly 32–36 33-gallon garbage bags or two full-size pickup truck beds.',
       },
       {
         question: 'How much does a 6-yard dumpster cost per month?',
@@ -234,7 +234,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is an 8-yard dumpster and what are its dimensions?',
         answer:
-          'Standard 8-yard front-load dumpsters measure 6 feet wide, 6 feet deep, and 6.5 to 7 feet tall. It holds 8 cubic yards of waste — roughly 45–50 33-gallon trash bags or 2.5 pickup truck loads.',
+          'Standard 8-yard front-load dumpsters measure 6 feet wide, 6 feet deep, and 6.5 to 7 feet tall. It holds 8 cubic yards of waste, roughly 45–50 33-gallon trash bags or 2.5 pickup truck loads.',
       },
       {
         question: 'How much does an 8-yard dumpster cost per month?',
@@ -280,7 +280,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Tight urban driveways and historic neighborhoods with limited space',
     ],
     watchOutFor: [
-      'Voluminous bulky furniture (couches, mattresses) fills a 10-yard box fast — step up to 12 or 15 yards if you have large items.',
+      'Bulky furniture (couches, mattresses) fills a 10-yard box fast. Step up to 12 or 15 yards if you have large items.',
       'Heavy concrete or dirt loads usually require a dedicated clean-load container; ask your local hauler before mixing materials.',
       'Confirm the exact weight cap (1 vs. 2 tons) because overage rates run $40–$100+ per extra ton.',
     ],
@@ -290,7 +290,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 10-yard dumpster and what are its dimensions?',
         answer:
-          'Most 10-yard roll-off dumpsters measure roughly 12 feet long, 8 feet wide, and 3.5 to 4 feet tall — smaller than a standard midsize SUV footprint. It holds 10 cubic yards, equal to about 3 full-size pickup truck loads or 50–60 33-gallon trash bags.',
+          'Most 10-yard roll-off dumpsters measure roughly 12 feet long, 8 feet wide, and 3.5 to 4 feet tall, smaller than a standard midsize SUV footprint. It holds 10 cubic yards, equal to about 3 full-size pickup truck loads or 50–60 33-gallon trash bags.',
       },
       {
         question: 'How much does a 10-yard dumpster rental cost?',
@@ -305,7 +305,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'Can I put concrete or roofing shingles in a 10-yard dumpster?',
         answer:
-          'Yes — 10-yard dumpsters are the preferred size for dense materials like concrete, brick, dirt, and roofing shingles because larger boxes hit road weight limits before filling up. Always tell the operator up front so they quote a heavy-debris or clean-load rate.',
+          'Yes. 10-yard dumpsters are the preferred size for dense materials like concrete, brick, dirt, and roofing shingles because larger boxes hit road weight limits before filling up. Always tell the operator up front so they quote a heavy-debris or clean-load rate.',
       },
     ],
   },
@@ -337,7 +337,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Homeowners wanting more room than a 10-yard without a full 15-yard footprint',
     ],
     watchOutFor: [
-      'Not every local hauler stocks 12-yard boxes — many carry 10- and 15-yard containers at nearly the same price, so compare both when quoting.',
+      'Not every local hauler stocks 12-yard boxes. Many carry 10- and 15-yard containers at nearly the same price, so compare both when quoting.',
       'Higher 4-foot side walls make loading heavy rubble over the top harder unless the container has a swing-open rear door.',
       'Roofing tear-offs larger than ~15–20 squares usually need a 15- or 20-yard container to avoid overfilling.',
     ],
@@ -347,12 +347,12 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 12-yard dumpster and what are its dimensions?',
         answer:
-          'A standard 12-yard roll-off measures 12 to 14 feet long, 7.5 to 8 feet wide, and about 3.5 to 4.5 feet high — holding about 3.5–4 pickup truck loads (60–70 trash bags). Many residential operators also offer rubber-wheel 12-yard dump trailers designed specifically to protect concrete and paver driveways.',
+          'A standard 12-yard roll-off measures 12 to 14 feet long, 7.5 to 8 feet wide, and about 3.5 to 4.5 feet high, holding about 3.5–4 pickup truck loads (60–70 trash bags). Many residential operators also offer rubber-wheel 12-yard dump trailers designed specifically to protect concrete and paver driveways.',
       },
       {
         question: 'How much does a 12-yard dumpster rental cost?',
         answer:
-          'Most 12-yard dumpster rentals run $275–$475 for a standard 7-day rental with 1.5–3 tons included. Pricing sits only $25–$50 above a 10-yard box in most markets, making it strong value when you are close to maxing out a 10-yard container.',
+          'Most 12-yard dumpster rentals run $275–$475 for a standard 7-day rental with 1.5–3 tons included. Pricing sits only $25–$50 above a 10-yard box in most markets, making it a solid value when you are close to maxing out a 10-yard container.',
       },
       {
         question: 'How big is a 12-yard dumpster compared to a 10-yard or 15-yard?',
@@ -393,7 +393,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Moving cleanouts for a 2–3 bedroom home or townhouse',
     ],
     watchOutFor: [
-      'A 20-yard dumpster often costs only $30–$75 more than a 15-yard box — if your remodel could grow, stepping up avoids paying for a second haul.',
+      'A 20-yard dumpster often costs only $30–$75 more than a 15-yard box. If your remodel could grow, stepping up avoids paying for a second haul.',
       'Do not load above the top rim (water-level line); haulers cannot legally tarp or transport overfilled containers.',
       'Ask for wooden boards under the steel rails on asphalt or stamped concrete driveways.',
     ],
@@ -403,7 +403,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 15-yard dumpster and what are its dimensions?',
         answer:
-          'Most 15-yard roll-off containers measure about 16 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high — holding roughly 4.5 pickup truck loads (80–90 trash bags). That low wall height makes walking in heavy cabinets or tossing debris over the side straightforward for DIY projects.',
+          'Most 15-yard roll-off containers measure about 16 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high, holding roughly 4.5 pickup truck loads (80–90 trash bags). That low wall height makes walking in heavy cabinets or tossing debris over the side straightforward for DIY projects.',
       },
       {
         question: 'How much does a 15-yard dumpster cost to rent?',
@@ -432,7 +432,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     seoTitle: '20 Yard Dumpster Rental: Dimensions, Cost ($350–$575)',
     seoDescription:
       'Rent a 20-yard dumpster (22×8×4.5 ft, ~6 pickup loads) for $350–$575. Most popular size for roof tear-offs & whole-home cleanouts. Compare local haulers direct.',
-    tagline: 'Most popular residential roll-off — low walls, full driveway fit, best value per yard',
+    tagline: 'Most popular residential roll-off: low walls, full driveway fit, best value per yard',
     directAnswer:
       'A 20-yard dumpster typically measures 22 ft long by 8 ft wide by 4.5 ft tall, holds about 6 pickup truck loads (110–130 trash bags), and costs $350–$575 for a 7-day rental with 2–4 tons included. It is the most popular residential size for roof replacements, whole-home cleanouts, and multi-room remodels.',
     dimensions: '22 ft L × 8 ft W × 4.5 ft H',
@@ -449,7 +449,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Major landscaping, storm cleanup, and bulky household furniture',
     ],
     watchOutFor: [
-      'At 22 feet long, confirm your driveway has clear depth without blocking the public sidewalk — overhanging a sidewalk can trigger municipal right-of-way tickets.',
+      'At 22 feet long, confirm your driveway has clear depth without blocking the public sidewalk. Overhanging a sidewalk can trigger municipal right-of-way tickets.',
       'Two-layer architectural shingle roofs can exceed 3–4 tons; verify your included tonnage and per-ton overage rate before loading.',
       'Load heavy items evenly front-to-back and walk bulky furniture in through the rear swing door to maximize space.',
     ],
@@ -459,7 +459,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 20-yard dumpster and what are its dimensions?',
         answer:
-          'Standard 20-yard roll-off dumpsters measure roughly 22 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high — holding about 6 full-size pickup truck loads (110–130 trash bags). Because the side walls stay around chest height, it is much easier to load by hand than taller 30- and 40-yard containers.',
+          'Standard 20-yard roll-off dumpsters measure roughly 22 feet long, 7.5 to 8 feet wide, and 4 to 4.5 feet high, holding about 6 full-size pickup truck loads (110–130 trash bags). Because the side walls stay around chest height, it is much easier to load by hand than taller 30- and 40-yard containers.',
       },
       {
         question: 'How much does a 20-yard dumpster rental cost?',
@@ -496,7 +496,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     weightAllowance: '3–5 tons included',
     pickupLoads: '~9 pickup truck loads',
     trashBags: '~170–190 33-gal bags',
-    drivewayFit: 'Same 22×8 ft footprint as a 20-yard box, but heavier — check surface strength and overhead clearance.',
+    drivewayFit: 'Same 22×8 ft footprint as a 20-yard box, but heavier. Check surface strength and overhead clearance.',
     bestFor: [
       'Whole-house renovations, major additions, and gut remodels',
       'Full estate cleanouts, hoarding cleanups, and multi-floor moves',
@@ -505,7 +505,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Bulky, lighter construction framing and packaging waste',
     ],
     watchOutFor: [
-      'Do NOT fill a 30-yard dumpster with concrete, dirt, brick, or dense plaster — it will exceed legal road weight limits long before it is half full.',
+      'Do NOT fill a 30-yard dumpster with concrete, dirt, brick, or dense plaster. It will exceed legal road weight limits long before it is half full.',
       'The 6-foot walls require walking heavier loads through the rear swinging door; leave 8+ feet of clear space behind the container.',
       'Check city street-permit rules if your driveway cannot support a heavier roll-off load.',
     ],
@@ -515,7 +515,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 30-yard dumpster and what are its dimensions?',
         answer:
-          'Most 30-yard roll-offs measure 22 feet long, 7.5 to 8 feet wide, and 5.5 to 6 feet high — holding about 9 full-size pickup truck loads (170–190 trash bags). It occupies the same driveway footprint as a 20-yard container but adds 1.5–2 feet of wall height for 50% extra volume.',
+          'Most 30-yard roll-offs measure 22 feet long, 7.5 to 8 feet wide, and 5.5 to 6 feet high, holding about 9 full-size pickup truck loads (170–190 trash bags). It occupies the same driveway footprint as a 20-yard container but adds 1.5–2 feet of wall height for 50% extra volume.',
       },
       {
         question: 'How much does a 30-yard dumpster rental cost?',
@@ -530,7 +530,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'When should I choose a 30-yard instead of a 20-yard dumpster?',
         answer:
-          'Choose a 30-yard box for multi-room gut remodels, full estate cleanouts, garage demolitions, or bulky construction debris where volume — not heavy concrete or dirt — is the main constraint. One 30-yard container is much cheaper than hauling two 20-yard boxes.',
+          'Choose a 30-yard box for multi-room gut remodels, full estate cleanouts, garage demolitions, or bulky construction debris when box volume matters more than concrete or dirt weight. One 30-yard container is much cheaper than hauling two 20-yard boxes.',
       },
     ],
   },
@@ -552,7 +552,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     weightAllowance: '4–6+ tons included',
     pickupLoads: '~12 pickup truck loads',
     trashBags: '~230–250 33-gal bags',
-    drivewayFit: 'Best for commercial sites, wide lots, or long flat driveways — 8 ft walls and heavy lift weight require wide truck clearance.',
+    drivewayFit: 'Best for commercial sites, wide lots, or long flat driveways. The 8 ft walls and heavy lift weight require wide truck clearance.',
     bestFor: [
       'Commercial construction, retail/office build-outs, and new home builds',
       'Major structural demolition and commercial roof tear-offs',
@@ -561,7 +561,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       'Contractors needing continuous haul-and-swap service on active sites',
     ],
     watchOutFor: [
-      'Never use a 40-yard container for dense concrete, dirt, asphalt, or heavy roofing tear-offs — DOT axle limits cap total load weight well below container volume.',
+      'Never use a 40-yard container for dense concrete, dirt, asphalt, or heavy roofing tear-offs. DOT axle limits cap total load weight well below container volume.',
       'Requires ~60 feet of straight approach and 23+ feet of overhead clearance with no low trees or power lines.',
       'Confirm multi-haul swap rates and account billing terms with local haulers for multi-week commercial projects.',
     ],
@@ -570,7 +570,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
       {
         question: 'How big is a 40-yard dumpster and what are its dimensions?',
         answer:
-          'Standard 40-yard roll-off containers measure 22 feet long, 7.5 to 8 feet wide, and 7.5 to 8 feet tall — holding about 12 pickup truck loads (230–250 trash bags). Because the walls are 8 feet high, crews typically load through the rear swinging door or use machinery/chutes.',
+          'Standard 40-yard roll-off containers measure 22 feet long, 7.5 to 8 feet wide, and 7.5 to 8 feet tall, holding about 12 pickup truck loads (230–250 trash bags). Because the walls are 8 feet high, crews typically load through the rear swinging door or use machinery/chutes.',
       },
       {
         question: 'How much does a 40-yard dumpster rental cost?',

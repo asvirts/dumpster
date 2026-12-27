@@ -31,7 +31,7 @@ const HUB_FAQS = [
   {
     question: 'Can I book same-day dumpster rental through local operators?',
     answer:
-      'Yes — many verified local operators offer same-day driveway delivery when you call before 10:00 AM local time, avoiding national broker relay delays.',
+      'Yes. Many verified local operators offer same-day driveway delivery when you call before 10:00 AM local time, avoiding national broker relay delays.',
   },
   {
     question: 'Are commercial and residential dumpster rentals priced differently?',

@@ -24,17 +24,17 @@ Bagster is a smart pick for **small, slow-paced DIY jobs under 3 cubic yards** w
 
 ## Why Bagster Pickup Costs Surprise Homeowners
 
-Many seekers buy a $30 Bagster at Home Depot or Lowe's assuming disposal is included — or expecting a $50 haul fee. In reality:
+Many homeowners buy a $30 Bagster at Home Depot or Lowe's assuming disposal is included or expecting a $50 haul fee. Here is how pickup actually works:
 
-- **WM Bagster pickup cost varies dramatically by ZIP code.** Lower-cost Midwest and Southern markets typically run **$150–$200** for the first bag, while Northeast and West Coast metros like [New York](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), and [Los Angeles](/dumpster-rental/ca/los-angeles) frequently run **$230–$300+**.
-- **Not every ZIP code has Bagster collection.** Always check pickup availability and exact price on WM's Bagster site *before* unfolding and filling the bag — otherwise you are stuck unloading a 1-ton woven sack by hand.
+- **WM Bagster pickup cost varies widely by ZIP code.** Lower-cost Midwest and Southern markets typically run **$150–$200** for the first bag, while Northeast and West Coast metros like [New York](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), and [Los Angeles](/dumpster-rental/ca/los-angeles) frequently run **$230–$300+**.
+- **Not every ZIP code has Bagster collection.** Always check pickup availability and exact price on WM's Bagster site *before* unfolding and filling the bag, or you can get stuck unloading a 1-ton woven sack by hand.
 - **Strict crane-placement rules cause failed pickups.** The collection truck uses a hydraulic boom crane and requires the bag to sit within **16 feet of the street/driveway edge**, clear of overhead power lines and tree branches (18+ ft vertical clearance), and accessible to a full-size truck. A failed pickup can trigger a dry-run fee.
 
 ## Do Home Depot or Lowe's Rent Actual Dumpsters?
 
-Neither Home Depot nor Lowe's rents traditional steel roll-off dumpsters directly. Both retailers sell the **3-yard WM Bagster** (and occasionally partner with regional junk or trailer services in select stores), while Home Depot also rents **dump trailers** and flatbed trucks by the hour through its tool rental counter — which requires your own hitch-equipped tow vehicle and driving to the local landfill yourself. For curb-to-landfill convenience, compare a local [roll-off dumpster](/sizes) or read our [dumpster trailer vs. roll-off guide](/guides/dumpster-trailer-vs-roll-off).
+Neither Home Depot nor Lowe's rents traditional steel roll-off dumpsters directly. Both retailers sell the **3-yard WM Bagster** (and occasionally partner with regional junk or trailer services in select stores), while Home Depot also rents **dump trailers** and flatbed trucks by the hour through its tool rental counter, which requires your own hitch-equipped tow vehicle and driving to the landfill yourself. If you want delivery and hauling handled for you, compare a local [roll-off dumpster](/sizes) or read our [dumpster trailer vs. roll-off guide](/guides/dumpster-trailer-vs-roll-off).
 
-## When a Bagster Makes Sense — and When It Doesn't
+## When a Bagster Makes Sense (and When It Doesn't)
 
 **Choose a Bagster when:**
 - Your project is genuinely tiny (under 1 full pickup truck load): a small half-bath vanity swap, closet purge, or 1–2 squares of shingle repair.
@@ -45,7 +45,7 @@ Neither Home Depot nor Lowe's rents traditional steel roll-off dumpsters directl
 - You estimate **more than 3 cubic yards** (two bags cost nearly the same as a 10-yard or [12-yard dumpster](/sizes/12-yard) while holding 40–50% less volume).
 - You are clearing bulky furniture, cabinets, or drywall sheets (an 8×4×2.5 ft bag fills up fast with awkward shapes).
 - You have overhead trees or power lines along your curb where a Bagster crane cannot safely lift.
-- You are hauling [heavy concrete, brick, or dirt](/services/concrete-dumpster-rental) — a Bagster can only be filled partway with dense rubble before hitting the 3,300-lb cap, and straps tear easily if overloaded.
+- You are hauling [heavy concrete, brick, or dirt](/services/concrete-dumpster-rental): a Bagster can only be filled partway with dense rubble before hitting the 3,300-lb cap, and the straps tear if overloaded.
 
 ## Frequently Asked Questions
 
@@ -56,7 +56,7 @@ Waste Management typically charges $150–$275+ to collect a single filled Bagst
 Yes, in limited amounts. Heavy inert materials like concrete, brick, dirt, and shingles are capped at 1 cubic yard maximum inside a Bagster so the total load stays under the 3,300-pound lifting limit. For larger heavy-debris jobs, a dedicated [10-yard concrete dumpster](/services/concrete-dumpster-rental) is safer and far cheaper per ton.
 
 ### How big is a Bagster compared to a 10-yard dumpster?
-A Bagster measures 8 feet long by 4 feet wide by 2.5 feet tall, holding 3 cubic yards (about one full-size pickup truck bed). A standard 10-yard roll-off measures 12×8×3.5 feet and holds 10 cubic yards — roughly 3.3 Bagsters worth of debris.
+A Bagster measures 8 feet long by 4 feet wide by 2.5 feet tall, holding 3 cubic yards (about one full-size pickup truck bed). A standard 10-yard roll-off measures 12×8×3.5 feet and holds 10 cubic yards, or roughly 3.3 Bagsters worth of debris.
 
 ### Can I throw a mattress or appliances in a Bagster?
 Waste Management prohibits appliances (especially Freon units), tires, electronics, and hazardous waste in Bagsters, and many local WM zones also restrict or surcharge mattresses. For single-item disposal, compare upfront [junk removal vs. dumpster rental](/guides/dumpster-rental-vs-junk-removal).

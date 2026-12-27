@@ -7,7 +7,7 @@ category: local
 
 You generally **do not need a city permit** to place a roll-off dumpster on a private driveway or off-street property, while placing a container on a **public street, curb lane, sidewalk, or public alley** almost always requires a municipal right-of-way (ROW) permit. Street permits typically cost **$20–$150+**, take **2–5 business days** to approve, and must be in place before delivery.
 
-Skipping a required street permit can result in municipal fines, forced relocation, or towing — and permit fees are a common line item in total rental bills (see [how much dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost)).
+Skipping a required street permit can result in municipal fines, forced relocation, or towing. Permit fees are also a common line item in total rental bills (see [how much dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost)).
 
 ## Driveway vs. Street vs. Alley Placement Rules
 
@@ -34,7 +34,7 @@ Browse our full directory of [city dumpster rental pages](/) for local permit su
 
 ## Who Pulls the Permit: You or the Hauler?
 
-Local haulers handle street permits in one of two ways — clarify this **before** locking in your delivery date:
+Local haulers handle street permits in one of two ways, so clarify this **before** locking in your delivery date:
 
 1. **Hauler pulls the permit (most convenient):** Some cities (such as Chicago and San Francisco) require the licensed hauler to apply. Expect the municipal fee plus a small administrative charge ($15–$50).
 2. **Homeowner or contractor pulls the permit (often cheaper):** Many cities let property owners apply online through Public Works or Transportation portals in 10 minutes. Ask your hauler for the container dimensions and their business license number before submitting.

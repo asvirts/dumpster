@@ -77,7 +77,7 @@ function HomePage() {
               <HeroQuoteCta context="home" label="Compare Free Local Dumpster Quotes" />
             </div>
             <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
-              City, state, or ZIP — compare local specs and request free quotes
+              Enter a city, state, or ZIP to compare local specs and request free quotes
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ function HomePage() {
             <p className="font-display text-5xl text-brand-500">01</p>
             <h3 className="mt-4 text-lg font-bold text-ink">Search your city or ZIP</h3>
             <p className="mt-2 text-sm text-muted">
-              Explore operators serving your metro — with local pricing bands and municipal permit
+              Browse operators serving your metro with local pricing bands and municipal permit
               notes up front.
             </p>
           </div>
@@ -157,7 +157,7 @@ function HomePage() {
                 Pick your container &amp; compare prices
               </h2>
               <p className="mt-3 max-w-2xl text-charcoal-300">
-                From compact 10- and 12-yard driveway roll-offs to 40-yard demolition boxes — plus
+                Compare 10- to 40-yard roll-off dumpsters for cleanouts and construction, plus
                 2–8 yard commercial front-load bins for businesses.
               </p>
             </div>
@@ -259,8 +259,7 @@ function HomePage() {
               Dumpster rentals by city
             </h2>
             <p className="mt-2 text-muted">
-              Deep local coverage first — pricing bands, permit notes, and placement tips for every
-              metro.
+              Local pricing bands, municipal permit notes, and placement tips for every metro.
             </p>
           </div>
           <Link to="/search" className="btn-secondary">

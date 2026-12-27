@@ -86,8 +86,8 @@ function AboutPage() {
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
           {BRAND.name} (<code>findadumpster.net</code>) is an independent US dumpster rental
-          directory, sizing reference, and local permit guide built to take the guesswork out of
-          roll-off and commercial waste container rentals.
+          directory, sizing reference, and local permit guide built to make roll-off and commercial
+          container specs, pricing, and street rules clear before you book.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -116,10 +116,10 @@ function AboutPage() {
         <div className="prose-guide mt-8">
           <h2>Why We Built {BRAND.name}</h2>
           <p>
-            Renting a roll-off dumpster is deceptively opaque: advertised "starting at" rates often
-            hide weight caps, per-ton overage fees, municipal right-of-way permit rules, and
-            middleman broker markups. We built {BRAND.name} so homeowners, property managers, and
-            contractors can check exact{' '}
+            Roll-off dumpster pricing is easy to misread: advertised "starting at" rates often hide
+            weight caps, per-ton overage fees, municipal right-of-way permit rules, and middleman
+            broker markups. We built {BRAND.name} so homeowners, property managers, and contractors
+            can check exact{' '}
             <Link to="/sizes">container dimensions and weight allowances</Link>, compare{' '}
             <Link to="/services">debris-specific rules</Link> (concrete, roofing, yard waste,
             demolition), and review local city permit guidance before requesting quotes.
@@ -140,7 +140,7 @@ function AboutPage() {
             <li>
               <strong>City-specific permit &amp; pricing notes:</strong> Each metro page compiles
               typical flat-rate bands, driveway clearance guidance, and right-of-way street permit
-              notes tailored to that market.
+              notes specific to that market.
             </li>
             <li>
               <strong>No fake listings:</strong> Placeholder or unverified entries are excluded from
@@ -190,11 +190,10 @@ function AboutPage() {
           <h2>Contact &amp; Listing Updates</h2>
           <p>
             Local dumpster operators who want to update a listing, correct published pricing bands,
-            or report outdated municipal permit rules—as well as affiliate or partner managers with
-            compliance inquiries—can reach us at{' '}
-            <a href="mailto:support@findadumpster.net">support@findadumpster.net</a>. For privacy
-            requests, email <a href="mailto:privacy@findadumpster.net">privacy@findadumpster.net</a>
-            .
+            or report outdated municipal permit rules can email{' '}
+            <a href="mailto:support@findadumpster.net">support@findadumpster.net</a> (affiliate and
+            partner compliance inquiries can use the same address). For privacy requests, email{' '}
+            <a href="mailto:privacy@findadumpster.net">privacy@findadumpster.net</a>.
           </p>
           <p>
             Related policies: <Link to="/disclosure">Affiliate Disclosure</Link> ·{' '}
@@ -213,20 +212,20 @@ function AboutPage() {
             <li>
               <a href="https://gutterdone.app/" target="_blank" rel="noopener">
                 Gutter Done
-              </a>{' '}
-              — local seamless gutter installation, repair, and exterior cost guides.
+              </a>
+              : local seamless gutter installation, repair, and exterior cost guides.
             </li>
             <li>
               <a href="https://tempfencefinder.com/" target="_blank" rel="noopener">
                 TempFenceFinder
-              </a>{' '}
-              — commercial construction and event temporary fence rental yards nationwide.
+              </a>
+              : commercial construction and event temporary fence rental yards nationwide.
             </li>
             <li>
               <a href="https://wattready.app/" target="_blank" rel="noopener">
                 WattReady
-              </a>{' '}
-              — generator wattage, solar panel, and home outage battery sizing calculators.
+              </a>
+              : generator wattage, solar panel, and home outage battery sizing calculators.
             </li>
           </ul>
         </div>

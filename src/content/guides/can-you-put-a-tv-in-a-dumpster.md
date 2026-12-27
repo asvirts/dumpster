@@ -5,7 +5,7 @@ updated: 2026-12-14
 category: materials
 ---
 
-**In most of the US, no — you cannot put a TV, computer monitor, or electronic device in a rented dumpster.** Over **25 US states ban televisions and e-waste from landfills** because screens and circuit boards contain toxic lead, mercury, and cadmium. Even in states without a statutory ban, most local roll-off operators prohibit TVs or charge **$25–$75+ per screen** to separate them at the transfer station.
+**In most of the US, no. You cannot put a TV, computer monitor, or electronic device in a rented dumpster.** Over **25 US states ban televisions and e-waste from landfills** because screens and circuit boards contain toxic lead, mercury, and cadmium. Even in states without a statutory ban, most local roll-off operators prohibit TVs or charge **$25–$75+ per screen** to separate them at the transfer station.
 
 Tossing a TV at the bottom of a mixed cleanout load is one of the easiest ways to trigger a **$75–$250 contamination fee**. Instead, set electronics aside and drop them off at a free retailer or municipal e-waste collection point.
 
@@ -33,18 +33,18 @@ Major states with strict landfill e-waste bans include California, New York, Pen
 - **Best Buy & Staples drop-off.** Best Buy recycles most electronics (small fee for TVs in most states, free in select states with mandates), while Staples accepts computers, monitors, cables, and peripherals free of charge.
 - **County solid waste / e-waste events.** Almost every US county hosts free resident drop-off centers or quarterly electronics collection days.
 - **Working flat-screen donation.** Goodwill, Habitat for Humanity ReStore, and local charities frequently accept working HDMI flat-screen TVs under 5–7 years old.
-- **Curbside junk pickup.** If you have a heavy old projection TV, console CRT, or broken refrigerator during a cleanout, book a single-item pickup through a full-service junk hauler that separates e-waste legally — see our [dumpster rental vs. junk removal guide](/guides/dumpster-rental-vs-junk-removal).
+- **Curbside junk pickup.** If you have a heavy old projection TV, console CRT, or broken refrigerator during a cleanout, book a single-item pickup through a full-service junk hauler that separates e-waste legally (see our [dumpster rental vs. junk removal guide](/guides/dumpster-rental-vs-junk-removal)).
 
 ## Frequently Asked Questions
 
 ### Can you throw a broken flat-screen TV in a rented dumpster?
-In over half of US states it is illegal to throw any television — working or broken — into a landfill dumpster. Even where state law allows it, most transfer stations charge operators $25–$75+ per TV, which gets billed back to your invoice as a prohibited-item surcharge.
+In over half of US states it is illegal to throw any television, working or broken, into a landfill dumpster. Even where state law allows it, most transfer stations charge operators $25–$75+ per TV, which gets billed back to your invoice as a prohibited-item surcharge.
 
 ### Can you put a refrigerator or air conditioner in a dumpster?
 Not unless a licensed HVAC technician has evacuated the refrigerant (Freon/HFCs) and attached an official certification tag. Uncertified cooling appliances are prohibited under federal EPA rules; check your electric utility for free appliance haul-away rebates instead.
 
 ### Can you put non-Freon appliances like a washer, dryer, or dishwasher in a dumpster?
-Many local operators accept washers, dryers, ovens, and dishwashers — sometimes at no extra charge or for a small $15–$35 appliance fee — because they can be pulled for scrap metal recycling. Always disclose appliances when requesting quotes.
+Many local operators accept washers, dryers, ovens, and dishwashers (either at no extra charge or for a $15–$35 appliance fee) because they can be pulled for scrap metal recycling. Always disclose appliances when requesting quotes.
 
 ### What happens if the landfill finds a TV in my dumpster?
 Transfer stations visually inspect dumped loads and flag e-waste. The operator will typically bill your card on file a **$50–$250 contamination and special-handling fee** per incident. Keep all electronics, batteries, and cords out of the box.

@@ -25,11 +25,11 @@ export const faqs = [
   {
     question: 'What can I put in a rented dumpster?',
     answer:
-      'Most construction debris, household junk, furniture, yard waste, roofing, and concrete are accepted — while wet paint, batteries, propane tanks, tires, TVs, and hazardous chemicals are prohibited or restricted. Accepted materials are listed on every operator profile.',
+      'Most construction debris, household junk, furniture, yard waste, roofing, and concrete are accepted. Wet paint, batteries, propane tanks, tires, TVs, and hazardous chemicals are prohibited or restricted. Accepted materials are listed on every operator profile.',
   },
   {
     question: 'Can I get same-day dumpster rental delivery?',
     answer:
-      'Yes — many verified independent operators offer same-day or next-morning driveway delivery when you call early (typically before 10:00 AM local time). Browse our same-day dumpster rental hub or use the Same-Day filter on search to find fast local dispatch.',
+      'Yes. Many verified independent operators offer same-day or next-morning driveway delivery when you call early (typically before 10:00 AM local time). Browse our same-day dumpster rental hub or use the Same-Day filter on search to find fast local dispatch.',
   },
 ];

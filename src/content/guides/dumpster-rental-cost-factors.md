@@ -1,6 +1,6 @@
 ---
 title: Dumpster Rental Cost Factors & Hidden Fees Explained
-description: See the 7 factors that drive dumpster rental prices — size, tonnage overages, landfill fees, permits & broker markups — so your quote matches the bill.
+description: See the 7 factors that drive dumpster rental prices (size, tonnage overages, landfill fees, permits, and broker markups) so your quote matches the bill.
 updated: 2026-12-25
 category: basics
 ---
@@ -27,13 +27,13 @@ For current 2027 national dollar ranges across 10- to 40-yard boxes, start with 
 Larger boxes cost more to purchase, haul, and dump, though cost *per cubic yard* drops sharply as you move from a [10-yard](/sizes/10-yard) to a [20-yard](/sizes/20-yard) or [30-yard dumpster](/sizes/30-yard). Ordering a box too small and needing a second haul is the most expensive mistake homeowners make.
 
 ### 2. Included weight & overage rates
-Every quote pairs a container size with an included weight cap (commonly 1–3 tons for 10–15 yd and 2–4 tons for 20 yd). Once the roll-off truck crosses the landfill scale, any weight over that cap is billed per ton — often **$40–$100+ per ton** depending on local disposal rates.
+Every quote pairs a container size with an included weight cap (commonly 1–3 tons for 10–15 yd and 2–4 tons for 20 yd). Once the roll-off truck crosses the landfill scale, any weight over that cap is billed per ton, often **$40–$100+ per ton** depending on local disposal rates.
 
 ### 3. Local landfill & transfer station tipping fees
-Regional disposal costs create dramatic price gaps between cities. High-density coastal markets like [New York City](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), and [San Francisco](/dumpster-rental/ca/san-francisco) have transfer-station tipping fees more than double those in [Jacksonville](/dumpster-rental/fl/jacksonville), [Columbus](/dumpster-rental/oh/columbus), or [Dallas](/dumpster-rental/tx/dallas).
+Regional disposal costs create wide price gaps between cities. High-density coastal markets like [New York City](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), and [San Francisco](/dumpster-rental/ca/san-francisco) have transfer-station tipping fees more than double those in [Jacksonville](/dumpster-rental/fl/jacksonville), [Columbus](/dumpster-rental/oh/columbus), or [Dallas](/dumpster-rental/tx/dallas).
 
 ### 4. Material type & clean-load sorting
-Mixed construction & demolition (C&D) debris is priced at standard rates. Clean loads of **concrete, brick, asphalt, or clean yard waste** can often be recycled at lower tipping rates — saving $50–$150+ when separated. Conversely, loading banned items triggers costly fines (see [what can go in a dumpster](/guides/what-can-go-in-a-dumpster)).
+Mixed construction & demolition (C&D) debris is priced at standard rates. Clean loads of **concrete, brick, asphalt, or clean yard waste** can often be recycled at lower tipping rates, saving $50–$150+ when separated. Loading banned items triggers extra fines (see [what can go in a dumpster](/guides/what-can-go-in-a-dumpster)).
 
 ### 5. Rental duration & scheduling season
 Standard flat-rate quotes cover **7 to 14 days**. Keeping a container past the base period adds daily fees ($5–$25/day). Demand also spikes during spring/summer remodel season and immediately after regional hailstorms or hurricanes, tightening availability and rates.
@@ -61,7 +61,7 @@ An all-in quote includes delivery, pickup, disposal up to a stated weight limit 
 Weight overage fees typically range from $40 to $100+ per ton above your quote's included weight allowance, prorated or rounded up to the next ton depending on the hauler. Heavy materials like roofing shingles, concrete, dirt, and wet debris cause most overages.
 
 ### Do dumpster rentals cost more if I keep them longer than 7 days?
-Most haulers include 7 to 14 days in the base price and charge $5 to $25 for each additional day. If you know your remodel will take two to three weeks, negotiate a longer rental window up front — many local operators discount extended durations when booked ahead.
+Most haulers include 7 to 14 days in the base price and charge $5 to $25 for each additional day. If you know your remodel will take two to three weeks, negotiate a longer rental window up front; many local operators discount extended durations when booked ahead.
 
 ### Why does the exact same dumpster size cost twice as much in some cities?
 Local landfill and transfer-station tipping fees, fuel/haul distances, municipal licensing, and state recycling mandates drive most regional differences. Dense Northeast and California metros pay significantly higher per-ton disposal rates than Midwest or Southern markets.

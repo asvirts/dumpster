@@ -163,7 +163,7 @@ export function PartnerQuoteBox({
   if (variant === 'empty-area') {
     eyebrow = 'Partner quote network';
     heading = `Compare Local Quotes${areaLabel ? ` in ${areaLabel}` : ''}`;
-    subtext = `We don’t have direct directory profiles in ${areaLabel || 'this market'} yet — request competing quotes from local pros through our partner network below.`;
+    subtext = `We don’t have direct directory profiles in ${areaLabel || 'this market'} yet. Request competing quotes from local pros through our partner network below.`;
   } else if (context === 'operator' && operatorName) {
     eyebrow = 'Optional · Partner network';
     heading = 'Compare Multiple Local Quotes (Partner Network)';

@@ -7,7 +7,7 @@ category: projects
 
 Renting a dumpster for a **deck demolition** typically costs **$275 to $600** for a 7-day flat-rate rental, depending on deck square footage, lumber type, and whether concrete footings are coming out too. Most backyard decks between **200 and 500 square feet** fit cleanly into a [10-yard](/sizes/10-yard), [15-yard](/sizes/15-yard), or [20-yard roll-off dumpster](/sizes/20-yard), with **pressure-treated wood and composite boards** weighing significantly more than standard framing lumber.
 
-Two surprises inflate deck tear-out bills more than anything else: **waterlogged pressure-treated timber** pushing past a 2-ton weight allowance, and **uncut 12- to 16-foot joists** creating massive air pockets inside the bin. Sizing your container accurately — and breaking boards down flat — keeps your entire tear-out on a single affordable haul.
+Two surprises inflate deck tear-out bills more than anything else: **waterlogged pressure-treated timber** pushing past a 2-ton weight allowance, and **uncut 12- to 16-foot joists** leaving large air pockets inside the bin. Sizing the container accurately and cutting boards down flat keeps your tear-out on a single haul.
 
 ## Deck Demolition Dumpster Size & Cost by Deck Area
 
@@ -27,13 +27,13 @@ Deck weight is easy to underestimate because homeowners often count only the sur
 - **Pressure-treated Southern Yellow Pine:** Weighs roughly **8–12 lbs per square foot** for a complete single-level deck (surface boards + framing + railings). Wet or weathered PT lumber absorbs moisture and can climb **25–40% heavier** after rain.
 - **Composite decking (Trex, TimberTech, Azek):** Dense wood-plastic composite boards weigh **3.5–5 lbs per sq ft on their own**, pushing total deck tear-out weight (with PT substructure) to **10–15 lbs per sq ft**. A 400 sq ft composite deck easily hits **2.5–3 tons**.
 - **Cedar or redwood:** Lighter at **6–9 lbs per sq ft** complete, making volume (bulky railings and joists) the limiting factor rather than tonnage.
-- **Concrete pier footings:** Standard 12-inch Sonotube concrete piers poured 36–42 inches deep weigh **180–250 lbs each**. Pulling out 12 footings adds **1.2 to 1.5 tons** of dense masonry all by itself!
+- **Concrete pier footings:** Standard 12-inch Sonotube concrete piers poured 36–42 inches deep weigh **180–250 lbs each**. Pulling out 12 footings adds **1.2 to 1.5 tons** of dense masonry on its own.
 
 ## Disposal Rules for Treated Lumber & Concrete Footings
 
 Not every landfill or local hauler treats deck debris like plain wood or yard brush:
 
-1. **Pressure-treated lumber cannot go in yard-waste or clean-wood recycling bins.** Because PT wood contains chemical preservatives (ACQ, copper azole, or older pre-2004 CCA arsenic treatments), it must go into a **lined construction & demolition (C&D) landfill** — never a wood-chipping or mulch facility. Review [what can go in a dumpster](/guides/what-can-go-in-a-dumpster) before booking a clean-wood discount box.
+1. **Pressure-treated lumber cannot go in yard-waste or clean-wood recycling bins.** Because PT wood contains chemical preservatives (ACQ, copper azole, or older pre-2004 CCA arsenic treatments), it must go into a **lined construction & demolition (C&D) landfill**, never a wood-chipping or mulch facility. Review [what can go in a dumpster](/guides/what-can-go-in-a-dumpster) before booking a clean-wood discount box.
 2. **Ask before tossing concrete footings into a mixed wood bin.** Most C&D dumpsters accept a modest number of concrete piers as long as total load weight stays under the cap, while some operators ban concrete from mixed containers or cap heavy masonry at 1–2 cubic yards. If you are also tearing out an adjacent concrete patio or walkway, read our [concrete driveway removal dumpster guide](/guides/concrete-driveway-removal-dumpster-guide).
 3. **Nails, joist hangers, and galvanized screws are fine.** You do not need to pull fasteners before loading, though bending down protruding nails reduces injury risk while walking through the rear dumpster door.
 
@@ -52,15 +52,15 @@ Uncut 16-foot deck boards and intact railing sections bridge across container wa
 | Approach | Typical Total Cost (300 sq ft Deck) | Best When |
 |---|---|---|
 | **DIY demo + local roll-off dumpster** | **$350–$600** (dumpster + blades/tools) | You have a weekend, sawzall/pry bar, and a helper |
-| **Deck builder bundling demo + rebuild** | **$600–$1,500** demo line item | You are rebuilding immediately and want one turnkey permit & schedule |
+| **Deck builder bundling demo + rebuild** | **$600–$1,500** demo line item | You are rebuilding immediately and want one contractor handling permit & schedule |
 | **Full-service demolition / junk crew** | **$1,000–$2,200+** | High second-story decks, structural ledger risk, or zero time to lift |
 
-If you are replacing the old wood deck with a new composite deck, paved patio, or updated fence, get quotes from local builders before ordering your container — some crews supply their own dump trailer for less than a separate demo-and-haul setup, while others discount the rebuild if you have already cleared the footprint. Explore our [demolition dumpster rental hub](/services/demolition-dumpster-rental) for operator specs.
+If you are replacing the old wood deck with a new composite deck, paved patio, or updated fence, get quotes from local builders before ordering your container. Some crews bring their own dump trailer for less than a separate demo-and-haul setup, while others discount the rebuild if you have already cleared the footprint. Explore our [demolition dumpster rental hub](/services/demolition-dumpster-rental) for operator specs.
 
 ## Frequently Asked Questions
 
 ### What size dumpster do I need to tear down a 12×20 deck?
-A standard 12×20 deck (240 sq ft) with pressure-treated framing, stairs, and railings produces roughly **10 to 13 cubic yards** of broken-down lumber weighing **1.5 to 2.2 tons**. A **15-yard dumpster** gives comfortable breathing room without forcing you to cut every board into tiny pieces, though a tightly packed **10-yard dumpster** can work if there are no stairs or heavy benches.
+A standard 12×20 deck (240 sq ft) with pressure-treated framing, stairs, and railings produces roughly **10 to 13 cubic yards** of broken-down lumber weighing **1.5 to 2.2 tons**. A **15-yard dumpster** gives you room to spare without forcing you to cut every board into tiny pieces, though a tightly packed **10-yard dumpster** can work if there are no stairs or heavy benches.
 
 ### Can you put pressure-treated wood in a roll-off dumpster?
 Yes. Standard **construction & demolition (C&D) roll-off dumpsters** accept pressure-treated deck boards, joists, and posts because C&D waste goes to lined landfills. Just avoid booking a yard-waste-only or clean-wood recycling container, which strictly forbids chemically treated lumber.

@@ -129,7 +129,7 @@ export function getVisibleOperatorSpecRows(op: {
   rows.push({
     key: 'sameDayCapable',
     label: 'Same-day delivery',
-    value: op.sameDayCapable ? 'Yes (when available)' : 'Standard scheduling — call to confirm',
+    value: op.sameDayCapable ? 'Yes (when available)' : 'Standard scheduling (call to confirm)',
     mono: Boolean(op.sameDayCapable),
   });
 

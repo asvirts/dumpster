@@ -155,7 +155,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
         rationale:
           'A 10-yard heavy-debris roll-off is the largest box most haulers safely lift when loaded with 4-inch broken concrete or dirt.',
         weightWarning:
-          'Heavy inert loads hit the ~10-ton legal truck limit before a larger bin is even half full — ask local haulers about a flat-rate 10-yard clean concrete load.',
+          'Heavy inert loads hit the ~10-ton legal truck limit before a larger bin is even half full. Ask local haulers about a flat-rate 10-yard clean concrete load.',
       };
     }
     return {
@@ -167,7 +167,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
       rationale:
         'Full driveway or heavy masonry removals typically require two 10-yard heavy-debris swap loads rather than one oversized bin.',
       weightWarning:
-        'Do not rent a 30- or 40-yard dumpster for concrete or dirt — haulers cannot legally transport an overloaded roll-off and will make you offload it by hand.',
+        'Do not rent a 30- or 40-yard dumpster for concrete or dirt. Haulers cannot legally transport an overloaded roll-off and will make you offload it by hand.',
     };
   }
 
@@ -198,7 +198,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
         rationale:
           'A 20-yard roll-off handles 16–25 squares of shingles plus underlayment and flashing without risking overfill.',
         weightWarning:
-          'Confirm a 3- to 5-ton weight cap with your local hauler — architectural shingles can exceed a standard 2-ton residential allowance.',
+          'Confirm a 3- to 5-ton weight cap with your local hauler. Architectural shingles can exceed a standard 2-ton residential allowance.',
       };
     }
     return {
@@ -228,7 +228,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
           'Fits a single-car garage or room cleanout in almost any residential driveway (~3–4 pickup truck loads).',
         weightWarning:
           density === 'heavy'
-            ? 'Dense items like books, tile, or scrap metal add weight fast — verify the included weight cap (typically 1–2 tons).'
+            ? 'Dense items like books, tile, or scrap metal add weight fast. Verify the included weight cap (typically 1–2 tons).'
             : undefined,
       };
     }
@@ -277,7 +277,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
           'A 10-yard container easily holds vanity cabinets, tile, tub/shower surround, and drywall from a bathroom remodel.',
         weightWarning:
           density === 'heavy'
-            ? 'Cast-iron tubs, mortar beds, and ceramic tile are heavy — confirm a 2-ton minimum allowance.'
+            ? 'Cast-iron tubs, mortar beds, and ceramic tile are heavy. Confirm a 2-ton minimum allowance.'
             : undefined,
       };
     }
@@ -308,7 +308,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
         'Multi-room kitchen and bath tear-outs benefit from a 20-yard bin so cabinets, flooring, and drywall fit in one pull.',
       weightWarning:
         density === 'heavy'
-          ? 'Heavy tile and stone counters add tonnage quickly — confirm 3–4 tons included on your quote.'
+          ? 'Heavy tile and stone counters add tonnage quickly. Confirm 3–4 tons included on your quote.'
           : undefined,
     };
   }
@@ -338,7 +338,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
           'A 15-yard bin handles 250–450 sq ft of pressure-treated lumber, railings, and posts without forcing a second haul.',
         weightWarning:
           density === 'heavy'
-            ? 'Composite decking and concrete footings weigh far more than cedar — ask if concrete footings must stay separate.'
+            ? 'Composite decking and concrete footings weigh far more than cedar. Ask if concrete footings must stay separate.'
             : undefined,
       };
     }
@@ -353,7 +353,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
         'Large multi-level decks or composite teardowns fit well in a 20-yard roll-off while staying driveway-friendly.',
       weightWarning:
         density === 'heavy'
-          ? 'Wet pressure-treated joists, composite boards, and pier blocks can exceed 3 tons — verify tonnage allowance upfront.'
+          ? 'Wet pressure-treated joists, composite boards, and pier blocks can exceed 3 tons. Verify your tonnage allowance upfront.'
           : undefined,
     };
   }
@@ -397,7 +397,7 @@ function computeRawEstimate({ projectType, scope, density }: SizeEstimateInput):
       'Whole-home guts, major additions, and commercial build-outs need a 40-yard roll-off (or 30-yard for dense demo) to minimize haul swaps.',
     weightWarning:
       density === 'heavy'
-        ? 'Keep heavy plaster, masonry, or roofing separate — even a 40-yard container is capped by DOT highway weight limits (~5–8 tons).'
+        ? 'Keep heavy plaster, masonry, or roofing separate. Even a 40-yard container is capped by DOT highway weight limits (~5–8 tons).'
         : undefined,
   };
 }

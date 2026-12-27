@@ -242,7 +242,7 @@ const HOME_WARRANTY_GUIDE_MAP: Record<string, HomeWarrantyGuideContext> = {
     eyebrow: 'Preparing an older or inherited home?',
     heading: 'Protect aging HVAC, plumbing & appliances before selling or moving in',
     blurb:
-      'Clearing out a long-occupied home is the ideal time to guard against sudden mechanical breakdowns during listing prep, estate settlement, or move-in.',
+      'Before listing, settling an estate, or moving into a long-occupied home, a warranty plan can help cover sudden mechanical breakdowns.',
     ctaLabel: 'Get a Free Home Warranty Quote',
     secondaryLabel: 'See covered home systems',
   },
@@ -250,7 +250,7 @@ const HOME_WARRANTY_GUIDE_MAP: Record<string, HomeWarrantyGuideContext> = {
     eyebrow: 'Homeowner budget protection',
     heading: 'Avoid surprise system & appliance repair bills after a major roof job',
     blurb:
-      'Big exterior capital projects tighten renovation budgets fast. A home warranty plan can help cover unexpected HVAC, water heater, electrical, and optional limited roof-leak repairs.',
+      'A major roof replacement takes a big bite out of a home repair budget. A home warranty plan can help cover unexpected HVAC, water heater, electrical, and optional limited roof-leak repairs.',
     ctaLabel: 'Get a Free Home Warranty Quote',
     secondaryLabel: 'Compare coverage options',
   },
@@ -435,7 +435,7 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
     defaultUrl: 'https://goloadup.com/services/junk-removal/',
     ctaLabel: 'Get Instant Junk Pricing',
     badge: 'Upfront pricing',
-    blurb: 'Skip the dumpster — full-service pickup with guaranteed upfront pricing.',
+    blurb: 'Skip the dumpster. Full-service pickup with guaranteed upfront pricing.',
   },
   gotjunk: {
     id: 'gotjunk',
@@ -448,7 +448,7 @@ export const PARTNER_CATALOG: Record<AffiliatePartnerId, PartnerCatalogEntry> = 
     defaultUrl: 'https://www.1800gotjunk.com/en-us/what-we-take/items/dumpster-alternative',
     ctaLabel: 'Get Full-Service Hauling Quote',
     badge: 'Full-service crew',
-    blurb: 'A local crew loads and hauls everything away — often same day.',
+    blurb: 'A local crew loads and hauls everything away, often the same day.',
   },
   garvee: {
     id: 'garvee',

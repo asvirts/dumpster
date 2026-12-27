@@ -33,7 +33,7 @@ Understanding how full-service haulers price a job helps you spot the exact brea
 
 Choose a local roll-off container when your project fits any of these criteria:
 
-1. **Multi-day projects and remodels.** Contractors and DIYers tearing out drywall, cabinets, flooring, or roofing need debris gone continuously over 3–10 days — paying a junk crew for multiple visits costs double or triple a single [15-yard](/sizes/15-yard) or [20-yard dumpster](/sizes/20-yard).
+1. **Multi-day projects and remodels.** Contractors and DIYers tearing out drywall, cabinets, flooring, or roofing need debris gone continuously over 3–10 days, and paying a junk crew for multiple visits costs double or triple a single [15-yard](/sizes/15-yard) or [20-yard dumpster](/sizes/20-yard).
 2. **Large volume (3+ pickup truck loads).** A full junk-removal truck (~15 cu yd) often costs $600–$850, while a 20-yard dumpster holds ~33% more volume for $350–$575.
 3. **Dense construction materials.** Most junk removal crews add heavy-material surcharges or limit loads of [concrete, brick, dirt](/services/concrete-dumpster-rental), or [roofing shingles](/services/roofing-dumpster-rental), whereas local operators offer dedicated heavy-debris roll-offs.
 4. **Private driveway access.** If you have a flat driveway, delivery needs no street permit and keeps loading steps from your garage or porch.
@@ -42,14 +42,14 @@ Choose a local roll-off container when your project fits any of these criteria:
 
 Skip the dumpster and book junk removal when:
 
-1. **You only have 1–5 bulky items.** Paying $300+ for a 10-yard container to toss a couch, dresser, and broken fridge wastes capacity — single-item pickup costs far less.
+1. **You only have 1–5 bulky items.** Paying $300+ for a 10-yard container to toss a couch, dresser, and broken fridge wastes capacity; single-item pickup costs far less.
 2. **You have landfill-restricted surcharge items.** Many roll-off landfills ban or charge $25–$75 each for [mattresses](/guides/can-you-put-a-mattress-in-a-dumpster), [TVs and electronics](/guides/can-you-put-a-tv-in-a-dumpster), or Freon appliances, whereas junk haulers route them directly to recyclers.
-3. **No driveway or strict street permits.** In dense urban neighborhoods like [New York City](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), or [San Francisco](/dumpster-rental/ca/san-francisco), street permits can add $100–$250+ and days of wait time — a 30-minute junk pickup avoids permitting completely.
+3. **No driveway or strict street permits.** In dense urban neighborhoods like [New York City](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), or [San Francisco](/dumpster-rental/ca/san-francisco), street permits can add $100–$250+ and days of wait time. A 30-minute junk pickup avoids permitting completely.
 4. **Heavy stairs or limited mobility.** If items are in a third-floor walkup or deep basement and you do not have helpers, paying for labor is worth the premium.
 
 ## What About a Dumpster Bag (Bagster)?
 
-If your cleanout sits right in the 1–3 cubic yard middle ground (too much for a single-item pickup, too small for a 10-yard roll-off), a 3-yard woven dumpster bag can work — though combined bag + pickup fees ($180–$305) approach a 10-yard local roll-off in many cities. See our full [Bagster vs. dumpster rental breakdown](/guides/bagster-vs-dumpster-rental).
+If your cleanout sits right in the 1–3 cubic yard middle ground (too much for a single-item pickup, too small for a 10-yard roll-off), a 3-yard woven dumpster bag can work, though combined bag + pickup fees ($180–$305) approach a 10-yard local roll-off in many cities. See our full [Bagster vs. dumpster rental breakdown](/guides/bagster-vs-dumpster-rental).
 
 ## Frequently Asked Questions
 

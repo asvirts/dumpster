@@ -16,7 +16,7 @@ Mixing banned items into a container can trigger **$50–$250+ contamination fee
 | **Usually Accepted** | Wood, drywall, flooring, furniture, household junk, cardboard, siding, cabinetry | Allowed in standard mixed-debris roll-offs up to weight cap |
 | **Accepted with Weight / Clean-Load Rules** | Concrete, brick, dirt, asphalt, stone, roofing shingles, tree stumps | Often requires a dedicated [10-yard](/sizes/10-yard) clean-load box or lower fill line |
 | **Restricted (Ask First / Per-Item Fee)** | Mattresses, box springs, refrigerators/AC units (Freon), TVs/electronics, tires | Many landfills ban or charge $15–$75+ per item |
-| **Strictly Prohibited** | Liquid paint, solvents, motor oil, gasoline, propane tanks, asbestos, batteries, biohazard/medical waste | Never allowed in standard roll-offs — use municipal HHW drop-offs |
+| **Strictly Prohibited** | Liquid paint, solvents, motor oil, gasoline, propane tanks, asbestos, batteries, biohazard/medical waste | Never allowed in standard roll-offs (use municipal HHW drop-offs) |
 
 ## Heavy & Inert Materials: Concrete, Dirt, Brick & Roofing
 
@@ -33,7 +33,7 @@ Even non-toxic household items can trigger extra fees at local transfer stations
 1. **[Mattresses & box springs](/guides/can-you-put-a-mattress-in-a-dumpster)**: Banned from standard trash in states like Massachusetts ([Boston](/dumpster-rental/ma/boston)), Connecticut ([Hartford](/dumpster-rental/ct/hartford)), Rhode Island ([Providence](/dumpster-rental/ri/providence)), Oregon, and California, or billed $25–$75 each elsewhere.
 2. **Appliances with refrigerants**: Refrigerators, freezers, dehumidifiers, and window AC units cannot be dumped unless Freon is professionally evacuated and tagged.
 3. **[Tires](/guides/can-you-put-tires-in-a-dumpster)**: Prohibited in most landfills unless shredded; haulers either ban them or charge $15–$50 per tire.
-4. **Paint & stains**: Wet latex or oil-based paint is banned. Dried, completely hardened latex paint (mixed with cat litter or paint hardener, lids removed) is accepted in many — but not all — jurisdictions.
+4. **Paint & stains**: Wet latex or oil-based paint is banned. Dried, completely hardened latex paint (mixed with cat litter or paint hardener, lids removed) is accepted in many (though not all) jurisdictions.
 5. **[Electronics & TVs (e-waste)](/guides/can-you-put-a-tv-in-a-dumpster)**: TVs, monitors, and computers are banned from landfill disposal in over half of US states.
 
 ## 4-Step Checklist Before You Load
@@ -49,10 +49,10 @@ Even non-toxic household items can trigger extra fees at local transfer stations
 Most haulers accept couches, tables, dressers, and wooden furniture in standard roll-off dumpsters. Mattresses and box springs are restricted or banned in several states (including California, Connecticut, Massachusetts, and Rhode Island) and often carry a $25–$75 per-item fee where allowed.
 
 ### Can you put paint cans in a dumpster?
-Liquid paint, stains, and solvents are prohibited in roll-off dumpsters nationwide. Empty, completely dry metal paint cans — or latex paint fully solidified with cat litter or paint hardener with the lid off — are accepted by many haulers, though oil-based paint must go to a hazardous waste facility.
+Liquid paint, stains, and solvents are prohibited in roll-off dumpsters nationwide. Empty, completely dry metal paint cans (or latex paint fully solidified with cat litter or paint hardener, lids removed) are accepted by many haulers, though oil-based paint must go to a hazardous waste facility.
 
 ### What happens if a prohibited item is found in my dumpster?
-If a driver spots a banned item before hauling, they may ask you to remove it or charge a trip fee. If a landfill discovers prohibited material after dumping, the hauler passes along contamination, special-handling, or return fees — commonly $50 to $250+ per incident.
+If a driver spots a banned item before hauling, they may ask you to remove it or charge a trip fee. If a landfill discovers prohibited material after dumping, the hauler passes along contamination, special-handling, or return fees, commonly $50 to $250+ per incident.
 
 ### Can I throw concrete and regular trash in the same dumpster?
 Usually no, or only in very small quantities. Mixing concrete, brick, or dirt with regular construction or household trash prevents recycling, spikes your tonnage bill, and can push a large container over legal road weight limits. Rent a dedicated 10-yard clean-load box for heavy inert debris.
