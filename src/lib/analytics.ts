@@ -1,4 +1,9 @@
 const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+const DISTINCT_ID_STORAGE_KEY = 'ph_lite_did';
+const SESSION_STORAGE_KEY = 'ph_lite_sid';
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+const UUID_V7_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type AffiliateNetwork = 'amazon' | 'cj' | 'direct' | 'other';
 
@@ -12,20 +17,74 @@ export interface PostHogConfig {
   host?: string | null;
 }
 
-interface FetchLaterInit extends RequestInit {
-  activateAfter?: number;
+interface StoredSession {
+  id: string;
+  createdAt: number;
+  lastActivityAt: number;
 }
-
-type FetchLaterFn = (url: string, init?: FetchLaterInit) => { readonly activated: boolean };
 
 let runtimeConfig: { token: string; host: string } | null = null;
 let memoryDistinctId: string | null = null;
-let memorySessionId: string | null = null;
-let pageLeaveController: AbortController | null = null;
-let pageLeaveCleanup: (() => void) | null = null;
+let memorySession: StoredSession | null = null;
+let flushActivePageLeave: (() => void) | null = null;
+let cleanupActivePageLeave: (() => void) | null = null;
 
 function cleanString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+export function isValidUuidV7(value: unknown): value is string {
+  return typeof value === 'string' && UUID_V7_RE.test(value);
+}
+
+export function generateUuidV7(nowMs = Date.now()): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  let ts = Math.max(0, Math.floor(nowMs));
+  for (let i = 5; i >= 0; i--) {
+    bytes[i] = ts % 256;
+    ts = Math.floor(ts / 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x70;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  let hex = '';
+  for (let i = 0; i < 16; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function isLocalHostname(hostname?: string): boolean {
+  const raw = (hostname ?? (typeof window !== 'undefined' ? window.location.hostname : ''))
+    .trim()
+    .toLowerCase();
+  if (!raw) return false;
+  const clean = raw.startsWith('[') && raw.endsWith(']') ? raw.slice(1, -1) : raw;
+  return (
+    clean === 'localhost' ||
+    clean === '127.0.0.1' ||
+    clean === '::1' ||
+    clean === '0.0.0.0' ||
+    clean.endsWith('.localhost')
+  );
+}
+
+export function resetAnalyticsState(): void {
+  if (cleanupActivePageLeave) {
+    cleanupActivePageLeave();
+    cleanupActivePageLeave = null;
+  }
+  flushActivePageLeave = null;
+  runtimeConfig = null;
+  memoryDistinctId = null;
+  memorySession = null;
 }
 
 export function configurePostHog(config?: PostHogConfig): void {
@@ -98,21 +157,76 @@ export function classifyPartnerNetwork(partner: string): AffiliateNetwork {
   return 'other';
 }
 
-function generateAnonId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+function readSessionStorage(key: string): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage.getItem(key) : null;
+  } catch {
+    return null;
   }
-  return `ph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function writeSessionStorage(key: string, value: string): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(key, value);
+    }
+  } catch {
+    // Non-fatal: fall back to in-memory state when storage is unavailable
+  }
 }
 
 function getDistinctId(): string {
-  if (!memoryDistinctId) memoryDistinctId = generateAnonId();
+  const stored = cleanString(readSessionStorage(DISTINCT_ID_STORAGE_KEY));
+  if (stored) {
+    memoryDistinctId = stored;
+    return stored;
+  }
+  if (!memoryDistinctId) {
+    memoryDistinctId = generateUuidV7();
+  }
+  writeSessionStorage(DISTINCT_ID_STORAGE_KEY, memoryDistinctId);
   return memoryDistinctId;
 }
 
-function getSessionId(): string {
-  if (!memorySessionId) memorySessionId = generateAnonId();
-  return memorySessionId;
+function parseStoredSession(raw: string | null): StoredSession | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredSession>;
+    if (
+      isValidUuidV7(parsed.id) &&
+      typeof parsed.createdAt === 'number' &&
+      Number.isFinite(parsed.createdAt) &&
+      typeof parsed.lastActivityAt === 'number' &&
+      Number.isFinite(parsed.lastActivityAt)
+    ) {
+      return {
+        id: parsed.id,
+        createdAt: parsed.createdAt,
+        lastActivityAt: parsed.lastActivityAt,
+      };
+    }
+  } catch {
+    // Rotate legacy or corrupted session values
+  }
+  return null;
+}
+
+function isSessionActive(session: StoredSession | null, nowMs: number): session is StoredSession {
+  if (!session || !isValidUuidV7(session.id)) return false;
+  if (session.createdAt > nowMs + 60_000) return false;
+  if (nowMs - session.lastActivityAt >= SESSION_IDLE_MS) return false;
+  if (nowMs - session.createdAt >= SESSION_MAX_MS) return false;
+  return true;
+}
+
+export function getSessionId(nowMs = Date.now()): string {
+  const existing = parseStoredSession(readSessionStorage(SESSION_STORAGE_KEY)) ?? memorySession;
+  const session: StoredSession = isSessionActive(existing, nowMs)
+    ? { id: existing.id, createdAt: existing.createdAt, lastActivityAt: nowMs }
+    : { id: generateUuidV7(nowMs), createdAt: nowMs, lastActivityAt: nowMs };
+  memorySession = session;
+  writeSessionStorage(SESSION_STORAGE_KEY, JSON.stringify(session));
+  return session.id;
 }
 
 function getDeviceType(): 'Mobile' | 'Tablet' | 'Desktop' {
@@ -141,9 +255,11 @@ function buildPayload(
   token: string,
   event: string,
   properties: Record<string, unknown>,
+  options?: { search?: string; nowMs?: number },
 ): string {
+  const nowMs = options?.nowMs ?? Date.now();
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
-  const search = typeof window !== 'undefined' ? window.location.search : '';
+  const search = options?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
   let referringDomain: string | undefined;
   try {
     if (typeof document !== 'undefined' && document.referrer) {
@@ -157,7 +273,7 @@ function buildPayload(
     api_key: token,
     event,
     distinct_id: getDistinctId(),
-    timestamp: new Date().toISOString(),
+    timestamp: new Date(nowMs).toISOString(),
     properties: {
       $lib: 'findadumpster-lite',
       $process_person_profile: false,
@@ -167,7 +283,7 @@ function buildPayload(
       $host: typeof window !== 'undefined' ? window.location.host : undefined,
       $referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
       $referring_domain: referringDomain,
-      $session_id: getSessionId(),
+      $session_id: getSessionId(nowMs),
       $viewport_width: typeof window !== 'undefined' ? window.innerWidth : undefined,
       $viewport_height: typeof window !== 'undefined' ? window.innerHeight : undefined,
       $screen_width: typeof window !== 'undefined' ? window.screen?.width : undefined,
@@ -207,7 +323,13 @@ export function trackEvent(
   event: string,
   properties: Record<string, unknown> = {},
 ): boolean {
-  if (typeof window === 'undefined' || isDoNotTrackEnabled() || isLikelyBot() || isPrerendering()) {
+  if (
+    typeof window === 'undefined' ||
+    isLocalHostname() ||
+    isDoNotTrackEnabled() ||
+    isLikelyBot() ||
+    isPrerendering()
+  ) {
     return false;
   }
   if (isExcludedPath(window.location.pathname)) return false;
@@ -217,62 +339,93 @@ export function trackEvent(
   return sendPayloadNow(`${cfg.host}/capture/`, payload);
 }
 
-function schedulePageLeave(endpoint: string, token: string, pathname: string): void {
-  if (pageLeaveController) {
-    pageLeaveController.abort();
-    pageLeaveController = null;
+function armPageLeave(
+  endpoint: string,
+  token: string,
+  pathname: string,
+  url: string,
+  search: string,
+  startedAt: number,
+): void {
+  if (cleanupActivePageLeave) {
+    cleanupActivePageLeave();
+    cleanupActivePageLeave = null;
   }
-  if (pageLeaveCleanup) {
-    pageLeaveCleanup();
-    pageLeaveCleanup = null;
-  }
-
-  const payload = buildPayload(token, '$pageleave', { $pathname: pathname });
-  const fetchLaterFn = (globalThis as unknown as { fetchLater?: FetchLaterFn }).fetchLater;
-  if (typeof fetchLaterFn === 'function') {
-    const controller = new AbortController();
-    pageLeaveController = controller;
-    try {
-      fetchLaterFn(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: payload,
-        mode: 'cors',
-        signal: controller.signal,
-      });
-      return;
-    } catch {
-      pageLeaveController = null;
-    }
-  }
+  flushActivePageLeave = null;
 
   let sent = false;
+  const cleanup = () => {
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', emitLeave);
+    }
+    if (cleanupActivePageLeave === cleanup) cleanupActivePageLeave = null;
+    if (flushActivePageLeave === emitLeave) flushActivePageLeave = null;
+  };
+
+  const emitLeave = () => {
+    if (sent) return;
+    sent = true;
+    cleanup();
+    const nowMs = Date.now();
+    const durationSeconds = Math.max(0, Number(((nowMs - startedAt) / 1000).toFixed(2)));
+    const payload = buildPayload(
+      token,
+      '$pageleave',
+      {
+        $current_url: url,
+        $pathname: pathname,
+        $prev_pageview_pathname: pathname,
+        $prev_pageview_duration: durationSeconds,
+      },
+      { search, nowMs },
+    );
+    sendPayloadNow(endpoint, payload);
+  };
+
   const onVisibilityChange = () => {
-    if (document.visibilityState === 'hidden' && !sent) {
-      sent = true;
-      sendPayloadNow(endpoint, payload);
+    if (document.visibilityState === 'hidden') {
+      emitLeave();
     }
   };
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  pageLeaveCleanup = () => {
-    document.removeEventListener('visibilitychange', onVisibilityChange);
-  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', emitLeave);
+  }
+  cleanupActivePageLeave = cleanup;
+  flushActivePageLeave = emitLeave;
 }
 
 export function trackPageView(pathname: string): boolean {
-  if (typeof window === 'undefined' || isDoNotTrackEnabled() || isLikelyBot()) return false;
+  if (typeof window === 'undefined' || isLocalHostname() || isDoNotTrackEnabled() || isLikelyBot()) {
+    return false;
+  }
   if (isPrerendering()) {
     document.addEventListener('prerenderingchange', () => void trackPageView(pathname), {
       once: true,
     });
     return false;
   }
+  if (flushActivePageLeave) {
+    flushActivePageLeave();
+  }
   if (isExcludedPath(pathname)) return false;
   const cfg = getPostHogConfig();
   if (!cfg) return false;
 
-  const sent = trackEvent('$pageview', { $pathname: pathname });
-  schedulePageLeave(`${cfg.host}/capture/`, cfg.token, pathname);
+  const startedAt = Date.now();
+  const currentUrl = window.location.href;
+  const currentSearch = window.location.search;
+  const payload = buildPayload(cfg.token, '$pageview', { $pathname: pathname }, { nowMs: startedAt });
+  const sent = sendPayloadNow(`${cfg.host}/capture/`, payload);
+  if (sent) {
+    armPageLeave(`${cfg.host}/capture/`, cfg.token, pathname, currentUrl, currentSearch, startedAt);
+  }
   return sent;
 }
 
