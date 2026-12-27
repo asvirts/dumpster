@@ -57,7 +57,12 @@ export function AmazonCleanoutGearBox({
         ? 'sm:grid-cols-2'
         : 'grid-cols-1';
 
-  const handleAmazonClick = (itemId: string) => {
+  const handleAmazonClick = (
+    itemId: string,
+    event: { isTrusted: boolean; type: string; button: number },
+  ) => {
+    if (!event.isTrusted) return;
+    if (event.type === 'auxclick' && event.button !== 1) return;
     trackAffiliateClick('amazon', {
       src,
       cat: itemId,
@@ -67,7 +72,10 @@ export function AmazonCleanoutGearBox({
       slug,
     });
     trackEvent('affiliate_click', {
+      affiliate_network: 'amazon',
       partner: 'amazon',
+      is_live_affiliate: true,
+      amazon_tag: amazonTag,
       placement: src,
       category: itemId,
       city,
@@ -100,8 +108,10 @@ export function AmazonCleanoutGearBox({
           href={browseUrl}
           target="_blank"
           rel="sponsored noopener"
+          data-affiliate-tracked="1"
           aria-label="Shop on Amazon for dumpster cleanout supplies"
-          onClick={() => handleAmazonClick('browse_all')}
+          onClick={(e) => handleAmazonClick('browse_all', e)}
+          onAuxClick={(e) => handleAmazonClick('browse_all', e)}
           className="shrink-0 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 no-underline hover:underline"
         >
           Shop on Amazon <span aria-hidden="true">→</span>
@@ -128,8 +138,10 @@ export function AmazonCleanoutGearBox({
                   href={href}
                   target="_blank"
                   rel="sponsored noopener"
+                  data-affiliate-tracked="1"
                   aria-label={`${item.ctaLabel} for ${item.name}`}
-                  onClick={() => handleAmazonClick(item.id)}
+                  onClick={(e) => handleAmazonClick(item.id, e)}
+                  onAuxClick={(e) => handleAmazonClick(item.id, e)}
                   className="btn-secondary w-full justify-center text-center text-xs"
                 >
                   {item.ctaLabel} <span aria-hidden="true">→</span>
