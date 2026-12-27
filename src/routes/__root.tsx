@@ -9,7 +9,7 @@ import { AnalyticsTracker } from '../components/AnalyticsTracker';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
-import { BRAND } from '../lib/constants';
+import { ADSENSE_CLIENT, BRAND } from '../lib/constants';
 import { SITE_ORIGIN } from '../lib/seo';
 import { getAppConfig } from '../server/config';
 import appCss from '../styles/global.css?url';
@@ -23,6 +23,7 @@ export const Route = createRootRoute({
       { title: BRAND.name },
       { name: 'description', content: BRAND.description },
       { name: 'theme-color', content: '#121417' },
+      { name: 'google-adsense-account', content: ADSENSE_CLIENT },
       { property: 'og:site_name', content: BRAND.name },
       { property: 'og:type', content: 'website' },
       { property: 'og:image', content: `${SITE_ORIGIN}/og-image.png` },
