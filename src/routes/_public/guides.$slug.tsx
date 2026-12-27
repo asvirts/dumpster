@@ -11,6 +11,7 @@ import {
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { getGuideMonetizationModules } from '../../lib/affiliates';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
+import { getColonyTargetsForGuide } from '../../lib/colony-links';
 import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getGuideBySlug } from '../../lib/guides';
 import {
@@ -64,6 +65,7 @@ function GuideDetailPage() {
   const guideUrl = `${siteUrl}/guides/${guide.slug}`;
   const ogImage = guide.image ? new URL(guide.image, siteUrl).toString() : undefined;
   const modules = getGuideMonetizationModules(guide.slug);
+  const colonyPlan = getColonyTargetsForGuide(guide.slug);
 
   const jsonLdItems = [
     articleJsonLd({
@@ -163,6 +165,61 @@ function GuideDetailPage() {
           {modules.homeWarranty && <HomeWarrantyBox context="guide" slug={guide.slug} />}
           {modules.diyGear && <DiyHaulingGearBox context="guide" slug={guide.slug} />}
           {modules.amazonGear && <AmazonCleanoutGearBox context="guide" slug={guide.slug} />}
+          <section
+            aria-label={colonyPlan.heading}
+            className="card border-2 border-charcoal-900 p-5 sm:p-6"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-600">
+              Local Pricing &amp; Container Specs
+            </p>
+            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+              {colonyPlan.heading}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{colonyPlan.intro}</p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                  Popular Metro Markets
+                </p>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {colonyPlan.cities.map((target) => (
+                    <li key={target.href}>
+                      <a
+                        href={target.href}
+                        className="font-semibold text-brand-600 underline hover:text-brand-700"
+                      >
+                        {target.anchor}
+                      </a>
+                      <span className="block text-xs text-muted">{target.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                  Matched Roll-Off Sizes
+                </p>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {colonyPlan.sizes.map((target) => (
+                    <li key={target.href}>
+                      <a
+                        href={target.href}
+                        className="font-semibold text-brand-600 underline hover:text-brand-700"
+                      >
+                        {target.anchor}
+                      </a>
+                      <span className="block text-xs text-muted">{target.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted">
+              <Link to="/search" className="font-semibold text-brand-600">
+                Browse all local dumpster operators by city →
+              </Link>
+            </p>
+          </section>
           <aside className="card p-5">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
               Related Home &amp; Jobsite Tools
@@ -214,11 +271,6 @@ function GuideDetailPage() {
               )}
             </p>
           </aside>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted">
-            <Link to="/search" className="font-semibold text-brand-600">
-              Browse local dumpster operators by city →
-            </Link>
-          </p>
         </div>
       </article>
 

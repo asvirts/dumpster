@@ -66,4 +66,4 @@ Most haulers include 7 to 14 days in the base price and charge $5 to $25 for eac
 ### Why does the exact same dumpster size cost twice as much in some cities?
 Local landfill and transfer-station tipping fees, fuel/haul distances, municipal licensing, and state recycling mandates drive most regional differences. Dense Northeast and California metros pay significantly higher per-ton disposal rates than Midwest or Southern markets.
 
-**Related guides:** [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Compare all sizes](/sizes) · [Dumpster size guide](/guides/dumpster-size-guide) · [Permits overview](/guides/dumpster-permits-overview)
+**Related guides:** [Dumpster weight limits & overage fees](/guides/dumpster-weight-limits-and-overage-fees) · [Will a dumpster damage my driveway?](/guides/will-a-dumpster-damage-my-driveway) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Compare all sizes](/sizes) · [Dumpster size guide](/guides/dumpster-size-guide)
