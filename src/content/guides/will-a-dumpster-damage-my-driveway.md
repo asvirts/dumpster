@@ -7,16 +7,16 @@ category: basics
 
 **Will a dumpster damage my driveway?** A properly placed roll-off dumpster rarely damages a sound residential driveway, **provided the driver places wooden boards under the steel skids and the container stays within surface weight limits**. Most driveway damage happens from bare steel rails scraping stamped concrete, hot summer asphalt softening under narrow steel rollers, or overloaded concrete/shingle boxes cracking thin 3- to 4-inch slab edges.
 
-A loaded [20-yard dumpster](/sizes/20-yard) weighs **8,000 to 13,000+ pounds** including the steel container itself (~3,500–4,500 lbs empty), and the delivery truck adds another **22,000 to 30,000 pounds** while tilting the rails during drop-off and pickup. Spreading that point load across plywood sheets and choosing the right size prevents nearly every preventable scratch, gouge, and hairline crack.
+A loaded [20-yard dumpster](/sizes/20-yard) weighs **8,000 to 13,000+ pounds** including the steel container itself (~3,500–4,500 lbs empty), and the delivery truck adds another **22,000 to 30,000 pounds** while tilting the rails during drop-off and pickup. Spreading that point load across plywood sheets and choosing the right size prevents most scratches and slab cracks.
 
 ## Driveway Damage Risk by Surface Type
 
-Not all driveways handle roll-off trucks and steel skids the same way. Check your exact surface before booking:
+Driveway risk depends on the surface, slab thickness, and weather:
 
 | Driveway Surface | Damage Risk | Primary Failure Mode | Required Protection |
 |---|---|---|---|
 | **Standard poured concrete (4"+ thick, 30+ days cured)** | Low | Steel rust stains, corner scrapes, or hairline edge cracks if placed within 12" of slab edge | Two 4×8 ft sheets of **3/4" CDX plywood** or 2×6 planks under skids |
-| **Freshly poured concrete (< 28 days old)** | **High** | Structural slab cracking before full compressive strength cures | **Do not place on driveway** — wait 28+ days or use street with permit |
+| **Freshly poured concrete (< 28 days old)** | **High** | Structural slab cracking before full compressive strength cures | **Do not place on driveway:** wait 28+ days or use street with permit |
 | **Asphalt (cool weather, < 75°F)** | Low–Moderate | Surface gouges from rolling steel wheels during tilt-off | **3/4" plywood sheets** laid full-length along both wheel tracks |
 | **Asphalt (hot summer, 85°F+)** | **High** | Sunken wheel ruts and permanent dents as softened binder compresses | Full 3/4" plywood pads + schedule morning drop-off or rent a [rubber-wheel dumpster trailer](/guides/dumpster-trailer-vs-roll-off) |
 | **Brick pavers or stamped/decorative concrete** | Moderate–High | Chipped paver corners, shifted sand base, or scratched sealcoat | **3/4" plywood + 2×8 runners**, or request a smaller [10-yard](/sizes/10-yard) / rubber-wheel trailer |
@@ -52,12 +52,12 @@ Use **3/4-inch (23/32") CDX plywood** or solid **2×6 / 2×8 lumber**. Thinner 3
 A standard 4-inch residential concrete slab in good condition easily supports a household cleanout in a 10-yard, 15-yard, or 20-yard dumpster when placed on wood boards away from slab edges. Cracking risk rises sharply only on freshly poured concrete (< 28 days), undermined hollow slabs, or heavily overloaded concrete/dirt hauls.
 
 ### How can I protect an asphalt driveway from a dumpster in summer?
-Place two sheets of 3/4-inch plywood under both wheel tracks, keep the rental short (3–7 days) during 85°F+ heat waves, schedule an early-morning delivery and pickup while asphalt is cool, and avoid loading ultra-heavy masonry debris on asphalt.
+Place two sheets of 3/4-inch plywood under both wheel tracks, keep the rental short (3–7 days) during 85°F+ heat waves, schedule an early-morning delivery and pickup while asphalt is cool, and avoid loading heavy masonry debris on asphalt.
 
 ### Do dumpster rental companies provide wood boards for driveways?
 Many local residential haulers carry 2×6 or 2×8 boards on their trucks, while commercial-focused haulers expect homeowners to supply their own plywood. Always ask during your quote call so the driver brings boards or you can have plywood staged beforehand.
 
 ### Is it safer to put a dumpster on the street instead of my driveway?
-Street placement eliminates private driveway risk entirely, especially for decorative pavers or steep drives. However, most cities require a temporary right-of-way permit ($20–$150) and reflective barricades — check our [dumpster permit overview](/guides/dumpster-permits-overview) before choosing street delivery.
+Street placement eliminates private driveway risk entirely, especially for decorative pavers or steep drives. However, most cities require a temporary right-of-way permit ($20–$150) and reflective barricades. Check our [dumpster permit overview](/guides/dumpster-permits-overview) before choosing street delivery.
 
 **Related guides:** [Dumpster weight limits & overage fees](/guides/dumpster-weight-limits-and-overage-fees) · [Dumpster trailer vs. roll-off](/guides/dumpster-trailer-vs-roll-off) · [Dumpster size guide](/guides/dumpster-size-guide) · [Dumpster permits overview](/guides/dumpster-permits-overview)
