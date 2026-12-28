@@ -46,6 +46,8 @@ export function formatCurrency(n: number | null | undefined): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
+  // SQLite's CURRENT_TIMESTAMP is UTC but has no zone, so browsers would read it as local time.
+  const utc = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(iso) ? `${iso.replace(' ', 'T')}Z` : iso;
   try {
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
@@ -53,7 +55,7 @@ export function formatDate(iso: string | null | undefined): string {
       year: 'numeric',
       // Same day on the server and in every visitor's time zone.
       timeZone: 'UTC',
-    }).format(new Date(iso));
+    }).format(new Date(utc));
   } catch {
     return iso;
   }
