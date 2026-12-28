@@ -51,6 +51,8 @@ export function formatDate(iso: string | null | undefined): string {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
+      // Same day on the server and in every visitor's time zone.
+      timeZone: 'UTC',
     }).format(new Date(iso));
   } catch {
     return iso;
