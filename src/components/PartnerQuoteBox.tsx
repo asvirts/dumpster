@@ -121,6 +121,8 @@ export interface PartnerQuoteBoxProps {
   operatorName?: string;
   locationLabel?: string;
   variant?: 'default' | 'compact' | 'empty-area';
+  /** Show the related project quote links (roofing, decks and so on). */
+  showProjectPills?: boolean;
 }
 
 export function PartnerQuoteBox({
@@ -136,6 +138,7 @@ export function PartnerQuoteBox({
   operatorName,
   locationLabel,
   variant = 'default',
+  showProjectPills = true,
 }: PartnerQuoteBoxProps) {
   const { monetization } = RootRoute.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -420,7 +423,7 @@ export function PartnerQuoteBox({
           </div>
         )}
 
-        {monetization.projectCrossSellEnabled && variant !== 'compact' && (
+        {showProjectPills && monetization.projectCrossSellEnabled && variant !== 'compact' && (
           <div className="border-t border-border pt-3.5" data-monetization-project-pills="">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
               Also hiring pros for your project?
