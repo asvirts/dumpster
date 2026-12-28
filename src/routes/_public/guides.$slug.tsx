@@ -13,6 +13,7 @@ import { getGuideMonetizationModules } from '../../lib/affiliates';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
 import { getColonyTargetsForGuide } from '../../lib/colony-links';
 import { ADSENSE_CLIENT } from '../../lib/constants';
+import { hreflangLinks } from '../../lib/es';
 import { getGuideBySlug } from '../../lib/guides';
 import {
   articleJsonLd,
@@ -45,6 +46,7 @@ export const Route = createFileRoute('/_public/guides/$slug')({
         ogType: 'article',
         ogImage: guide.image,
         modifiedTime: guide.updated,
+        alternates: hreflangLinks(`/guides/${guide.slug}`),
       }),
       scripts: [
         {

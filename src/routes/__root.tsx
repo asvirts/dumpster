@@ -4,12 +4,14 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router';
 import { AnalyticsTracker } from '../components/AnalyticsTracker';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
 import { ADSENSE_CLIENT, BRAND } from '../lib/constants';
+import { isSpanishPath } from '../lib/es';
 import { SITE_ORIGIN } from '../lib/seo';
 import { getAppConfig } from '../server/config';
 import appCss from '../styles/global.css?url';
@@ -44,8 +46,9 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <html lang="en">
+    <html lang={isSpanishPath(pathname) ? 'es' : 'en'}>
       <head>
         <HeadContent />
         <script

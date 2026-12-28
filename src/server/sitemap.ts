@@ -1,5 +1,7 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '../lib/db';
+import { ES_HOME_PATH, esCityPath, getEsCity } from '../lib/es';
+import { getAllEsGuides } from '../lib/es-guides';
 import { getAllGuides } from '../lib/guides';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
 import { getAllServiceSpecs } from '../lib/services';
@@ -123,6 +125,15 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
         changefreq: 'weekly',
         priority: 0.9,
       });
+      const esCity = getEsCity(c.stateSlug, c.slug);
+      if (esCity) {
+        entries.push({
+          loc: absoluteUrl(base, esCityPath(esCity)),
+          lastmod,
+          changefreq: 'weekly',
+          priority: 0.8,
+        });
+      }
     }
 
     const ops = await db
@@ -172,6 +183,22 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
     }
 
     entries.push(entry);
+  }
+
+  const esGuides = getAllEsGuides();
+  entries.push({
+    loc: absoluteUrl(base, ES_HOME_PATH),
+    lastmod: maxLastmod(...esGuides.map((g) => g.updated)),
+    changefreq: 'weekly',
+    priority: 0.8,
+  });
+  for (const g of esGuides) {
+    entries.push({
+      loc: absoluteUrl(base, `/es/${g.slug}`),
+      lastmod: g.updated ?? null,
+      changefreq: 'monthly',
+      priority: 0.7,
+    });
   }
 
   const guidesMax = maxLastmod(...guideLastmods);

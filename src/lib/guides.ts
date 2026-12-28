@@ -51,7 +51,7 @@ function stripInlineMarkdown(md: string): string {
  * Supports both "### Question?" subsections and "**Question?**" bold-lead paragraphs.
  */
 export function extractGuideFaqs(markdownBody: string): GuideFaq[] {
-  const faqHeading = /^##\s+(?:Frequently Asked Questions|FAQ)\s*$/im.exec(markdownBody);
+  const faqHeading = /^##\s+(?:Frequently Asked Questions|FAQ|Preguntas frecuentes)\s*$/im.exec(markdownBody);
   if (!faqHeading || faqHeading.index == null) return [];
 
   const afterHeading = markdownBody.slice(faqHeading.index + faqHeading[0].length);

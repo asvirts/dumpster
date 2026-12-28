@@ -11,6 +11,7 @@ import {
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
+import { hreflangLinks } from '../../lib/es';
 import { formatCurrency } from '../../lib/geo';
 import { getOperatorContact } from '../../lib/operator-contact';
 import {
@@ -61,6 +62,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
       title,
       description,
       noIndex: ops.length === 0,
+      alternates: hreflangLinks(`/dumpster-rental/${city.stateSlug}/${city.slug}`),
     });
   },
   component: CityPage,

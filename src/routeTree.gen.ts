@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as EsRouteImport } from './routes/es'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -26,6 +27,8 @@ import { Route as AdminImportRouteImport } from './routes/admin/import'
 import { Route as AdminIndexnowRouteImport } from './routes/admin/indexnow'
 import { Route as AdminMonetizationRouteImport } from './routes/admin/monetization'
 import { Route as ApiTrackCallRouteImport } from './routes/api/track-call'
+import { Route as EsIndexRouteImport } from './routes/es.index'
+import { Route as EsSlugRouteImport } from './routes/es.$slug'
 import { Route as GoPartnerRouteImport } from './routes/go.$partner'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides.index'
 import { Route as PublicGuidesSlugRouteImport } from './routes/_public/guides.$slug'
@@ -39,6 +42,7 @@ import { Route as AdminOperatorsIdRouteImport } from './routes/admin/operators.$
 import { Route as AdminOperatorsNewRouteImport } from './routes/admin/operators.new'
 import { Route as PublicDumpsterRentalStateIndexRouteImport } from './routes/_public/dumpster-rental.$state.index'
 import { Route as PublicDumpsterRentalStateCityRouteImport } from './routes/_public/dumpster-rental.$state.$city'
+import { Route as EsRentaDeDompesStateCityRouteImport } from './routes/es.renta-de-dompes.$state.$city'
 
 const PublicRoute = PublicRouteImport.update({
   id: '/_public',
@@ -47,6 +51,11 @@ const PublicRoute = PublicRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsRoute = EsRouteImport.update({
+  id: '/es',
+  path: '/es',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -124,6 +133,16 @@ const ApiTrackCallRoute = ApiTrackCallRouteImport.update({
   path: '/api/track-call',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsIndexRoute = EsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EsRoute,
+} as any)
+const EsSlugRoute = EsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => EsRoute,
+} as any)
 const GoPartnerRoute = GoPartnerRouteImport.update({
   id: '/go/$partner',
   path: '/go/$partner',
@@ -191,10 +210,17 @@ const PublicDumpsterRentalStateCityRoute =
     path: '/dumpster-rental/$state/$city',
     getParentRoute: () => PublicRoute,
   } as any)
+const EsRentaDeDompesStateCityRoute =
+  EsRentaDeDompesStateCityRouteImport.update({
+    id: '/renta-de-dompes/$state/$city',
+    path: '/renta-de-dompes/$state/$city',
+    getParentRoute: () => EsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/es': typeof EsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/about': typeof PublicAboutRoute
@@ -208,8 +234,10 @@ export interface FileRoutesByFullPath {
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/admin/': typeof AdminIndexRoute
+  '/es/': typeof EsIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
@@ -221,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/sizes/': typeof PublicSizesIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/es/renta-de-dompes/$state/$city': typeof EsRentaDeDompesStateCityRoute
   '/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRoutesByTo {
@@ -237,9 +266,11 @@ export interface FileRoutesByTo {
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/es': typeof EsIndexRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
@@ -251,12 +282,14 @@ export interface FileRoutesByTo {
   '/sizes': typeof PublicSizesIndexRoute
   '/admin/operators': typeof AdminOperatorsIndexRoute
   '/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/es/renta-de-dompes/$state/$city': typeof EsRentaDeDompesStateCityRoute
   '/dumpster-rental/$state': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/es': typeof EsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_public/about': typeof PublicAboutRoute
@@ -270,9 +303,11 @@ export interface FileRoutesById {
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/es/': typeof EsIndexRoute
   '/_public/guides/$slug': typeof PublicGuidesSlugRoute
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
   '/_public/services/$slug': typeof PublicServicesSlugRoute
@@ -284,6 +319,7 @@ export interface FileRoutesById {
   '/_public/sizes/': typeof PublicSizesIndexRoute
   '/admin/operators/': typeof AdminOperatorsIndexRoute
   '/_public/dumpster-rental/$state/$city': typeof PublicDumpsterRentalStateCityRoute
+  '/es/renta-de-dompes/$state/$city': typeof EsRentaDeDompesStateCityRoute
   '/_public/dumpster-rental/$state/': typeof PublicDumpsterRentalStateIndexRoute
 }
 export interface FileRouteTypes {
@@ -291,6 +327,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/es'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/about'
@@ -304,8 +341,10 @@ export interface FileRouteTypes {
     | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
+    | '/es/$slug'
     | '/go/$partner'
     | '/admin/'
+    | '/es/'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/services/$slug'
@@ -317,6 +356,7 @@ export interface FileRouteTypes {
     | '/sizes/'
     | '/admin/operators/'
     | '/dumpster-rental/$state/$city'
+    | '/es/renta-de-dompes/$state/$city'
     | '/dumpster-rental/$state/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -333,9 +373,11 @@ export interface FileRouteTypes {
     | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
+    | '/es/$slug'
     | '/go/$partner'
     | '/'
     | '/admin'
+    | '/es'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/services/$slug'
@@ -347,11 +389,13 @@ export interface FileRouteTypes {
     | '/sizes'
     | '/admin/operators'
     | '/dumpster-rental/$state/$city'
+    | '/es/renta-de-dompes/$state/$city'
     | '/dumpster-rental/$state'
   id:
     | '__root__'
     | '/_public'
     | '/admin'
+    | '/es'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_public/about'
@@ -365,9 +409,11 @@ export interface FileRouteTypes {
     | '/admin/indexnow'
     | '/admin/monetization'
     | '/api/track-call'
+    | '/es/$slug'
     | '/go/$partner'
     | '/_public/'
     | '/admin/'
+    | '/es/'
     | '/_public/guides/$slug'
     | '/_public/operator/$slug'
     | '/_public/services/$slug'
@@ -379,12 +425,14 @@ export interface FileRouteTypes {
     | '/_public/sizes/'
     | '/admin/operators/'
     | '/_public/dumpster-rental/$state/$city'
+    | '/es/renta-de-dompes/$state/$city'
     | '/_public/dumpster-rental/$state/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  EsRoute: typeof EsRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiTrackCallRoute: typeof ApiTrackCallRoute
@@ -405,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es': {
+      id: '/es'
+      path: '/es'
+      fullPath: '/es'
+      preLoaderRoute: typeof EsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -512,6 +567,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrackCallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/es/': {
+      id: '/es/'
+      path: '/'
+      fullPath: '/es/'
+      preLoaderRoute: typeof EsIndexRouteImport
+      parentRoute: typeof EsRoute
+    }
+    '/es/$slug': {
+      id: '/es/$slug'
+      path: '/$slug'
+      fullPath: '/es/$slug'
+      preLoaderRoute: typeof EsSlugRouteImport
+      parentRoute: typeof EsRoute
+    }
     '/go/$partner': {
       id: '/go/$partner'
       path: '/go/$partner'
@@ -603,6 +672,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicDumpsterRentalStateCityRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/es/renta-de-dompes/$state/$city': {
+      id: '/es/renta-de-dompes/$state/$city'
+      path: '/renta-de-dompes/$state/$city'
+      fullPath: '/es/renta-de-dompes/$state/$city'
+      preLoaderRoute: typeof EsRentaDeDompesStateCityRouteImport
+      parentRoute: typeof EsRoute
+    }
   }
 }
 
@@ -671,9 +747,24 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface EsRouteChildren {
+  EsSlugRoute: typeof EsSlugRoute
+  EsIndexRoute: typeof EsIndexRoute
+  EsRentaDeDompesStateCityRoute: typeof EsRentaDeDompesStateCityRoute
+}
+
+const EsRouteChildren: EsRouteChildren = {
+  EsSlugRoute: EsSlugRoute,
+  EsIndexRoute: EsIndexRoute,
+  EsRentaDeDompesStateCityRoute: EsRentaDeDompesStateCityRoute,
+}
+
+const EsRouteWithChildren = EsRoute._addFileChildren(EsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  EsRoute: EsRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiTrackCallRoute: ApiTrackCallRoute,
