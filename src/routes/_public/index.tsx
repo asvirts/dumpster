@@ -8,6 +8,7 @@ import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { BRAND } from '../../lib/constants';
+import { hreflangLinks } from '../../lib/es';
 import { faqs as HOME_FAQS } from '../../lib/home-faqs';
 import {
   faqJsonLd,
@@ -33,6 +34,7 @@ export const Route = createFileRoute('/_public/')({
       path: '/',
       title: HOME_PAGE_TITLE,
       description: HOME_PAGE_DESCRIPTION,
+      alternates: hreflangLinks('/'),
     }),
   component: HomePage,
 });

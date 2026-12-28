@@ -2,7 +2,7 @@
 export const CANONICAL_HOST = 'findadumpster.net';
 
 /** Public sections whose slugs are always lowercase. Admin and portal ids are case-sensitive. */
-const LOWERCASE_PREFIXES = ['/dumpster-rental/', '/operator/', '/guides/', '/sizes/'];
+const LOWERCASE_PREFIXES = ['/dumpster-rental/', '/operator/', '/guides/', '/sizes/', '/es/'];
 
 function isAliasHost(hostname: string): boolean {
   return hostname === `www.${CANONICAL_HOST}` || hostname.endsWith('.workers.dev');

@@ -1,5 +1,6 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { BRAND } from '../lib/constants';
+import { ES_HOME_PATH, spanishPathFor } from '../lib/es';
 import { getAllServiceSpecs } from '../lib/services';
 import { getRollOffSizeSpecs } from '../lib/sizes';
 
@@ -34,6 +35,7 @@ const guides = [
 ] as const;
 
 export function Footer() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <footer className="mt-16 bg-charcoal-900 text-charcoal-200">
       <div className="hazard-bar" aria-hidden="true" />
@@ -53,6 +55,16 @@ export function Footer() {
           <p className="mt-4 text-sm leading-relaxed text-charcoal-300">{BRAND.tagline}.</p>
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             Local pricing · Permit notes · Quote comparison
+          </p>
+          <p className="mt-4 text-sm">
+            <a
+              href={spanishPathFor(pathname) ?? ES_HOME_PATH}
+              hrefLang="es"
+              lang="es"
+              className="font-semibold text-white no-underline hover:text-brand-400"
+            >
+              En español →
+            </a>
           </p>
         </div>
         <nav aria-label="Popular cities">

@@ -30,6 +30,10 @@ export type PageSeoHeadInput = {
   ogImage?: string;
   /** ISO timestamp for article:modified_time (when ogType === 'article'). */
   modifiedTime?: string;
+  /** og:locale, e.g. "es_US". Omitted for English pages. */
+  locale?: string;
+  /** hreflang links to the other language version. Dropped when the page is noindex. */
+  alternates?: ReadonlyArray<{ rel: 'alternate'; hrefLang: string; href: string }>;
 };
 
 /**
@@ -51,6 +55,7 @@ export function pageSeoHead(input: PageSeoHeadInput) {
     { property: 'og:title', content: input.title },
     { property: 'og:description', content: description },
     { property: 'og:type', content: ogType },
+    ...(input.locale ? [{ property: 'og:locale', content: input.locale }] : []),
     ...(canonical ? [{ property: 'og:url', content: canonical }] : []),
     { property: 'og:image', content: ogImage },
     { name: 'twitter:title', content: input.title },
@@ -61,7 +66,9 @@ export function pageSeoHead(input: PageSeoHeadInput) {
       : []),
   ];
 
-  const links = canonical ? [{ rel: 'canonical', href: canonical }] : [];
+  const links: Array<{ rel: string; href: string; hrefLang?: string }> = canonical
+    ? [{ rel: 'canonical', href: canonical }, ...(input.alternates ?? [])]
+    : [];
   return { meta, links };
 }
 
@@ -426,10 +433,13 @@ export function articleJsonLd(article: {
   /** ISO dates. */
   datePublished?: string;
   dateModified?: string;
+  /** BCP 47 language of the article. Omitted for English pages. */
+  inLanguage?: string;
 }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    inLanguage: article.inLanguage,
     headline: article.title,
     description: article.description,
     mainEntityOfPage: article.url,
