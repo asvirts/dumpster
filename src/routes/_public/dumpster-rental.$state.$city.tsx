@@ -9,7 +9,6 @@ import {
   PartnerQuoteBox,
 } from '../../components/PartnerQuoteBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
-import { SearchForm } from '../../components/SearchForm';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
 import { MATERIALS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/geo';
@@ -155,7 +154,7 @@ function CityPage() {
         />
       ))}
 
-      <div className="border-b-2 border-charcoal-900 bg-charcoal-900 py-12 text-white">
+      <div className="border-b-2 border-charcoal-900 bg-charcoal-900 py-8 text-white sm:py-12">
         <div className="container-page">
           <nav
             aria-label="Breadcrumb"
@@ -182,19 +181,21 @@ function CityPage() {
             Dumpster rental in <span className="text-brand-500">{city.name}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-charcoal-200">
-            Verified local operators with direct phone numbers, websites, typical pricing ranges,
-            driveway notes, and city-specific permit guidance.
+            {ops.length === 0
+              ? `Compare dumpster quotes from local pros serving ${city.name}.`
+              : `${ops.length} local hauler${ops.length === 1 ? '' : 's'} you can call directly${
+                  priceRange
+                    ? `, with published prices from ${formatCurrency(priceRange.min)} to ${formatCurrency(priceRange.max)}`
+                    : ''
+                }.`}
           </p>
-          <div className="mt-7 max-w-xl border-2 border-charcoal-600 bg-charcoal-800 p-3">
-            <SearchForm key={city.id} initialQ={`${city.name}, ${city.state}`} />
-          </div>
           {ops.length > 0 ? (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <a href="#local-haulers" className="btn-primary">
                 View {ops.length} Local Hauler{ops.length === 1 ? '' : 's'} ↓
               </a>
               <a href="#quotes" className="btn-outline-light">
-                Compare Partner Quotes
+                Compare Quotes
               </a>
             </div>
           ) : (
@@ -207,62 +208,88 @@ function CityPage() {
               stateSlug={city.stateSlug}
             />
           )}
-          <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
-            {ops.length === 0
-              ? `Compare partner dumpster quotes in ${city.name}, ${city.state} below`
-              : `${ops.length} local operator${ops.length === 1 ? '' : 's'} listed · direct phone, website & specs`}
-          </p>
         </div>
       </div>
 
       <div className="container-page grid gap-10 py-10 pb-24 sm:pb-10 lg:grid-cols-[1fr_340px]">
         <div className="space-y-10">
-          <section className="grid gap-5 sm:grid-cols-2">
-            <div className="card p-6">
-              <p className="eyebrow text-brand-600">Spec 01</p>
-              <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink">
-                Local pricing snapshot
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
-                {city.typicalPricingNotes ||
-                  'Pricing varies by size, weight, and dump fees. Compare ranges on operator profiles and always confirm an all-in quote.'}
-              </p>
+          <section id="local-haulers" className="scroll-mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
+                  Top operators in {city.name}
+                </h2>
+              </div>
+              <Link
+                to="/search"
+                search={{ q: `${city.name}, ${city.state}` }}
+                className="font-mono text-xs font-semibold uppercase tracking-widest"
+              >
+                Full search with filters →
+              </Link>
             </div>
-            <div className="card p-6">
-              <p className="eyebrow text-brand-600">Spec 02</p>
-              <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink">
-                Permit notes
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
-                {city.localPermitSummary ||
-                  'Street placement often requires a municipal right-of-way permit. Private driveway placement usually does not, but confirm with your city and the operator.'}
-              </p>
+            <div className="mt-6 space-y-4">
+              {ops.length === 0 ? (
+                <div className="space-y-4">
+                  <PartnerQuoteBox
+                    context="city"
+                    variant="empty-area"
+                    city={city.name}
+                    state={city.state}
+                    citySlug={city.slug}
+                    stateSlug={city.stateSlug}
+                  />
+                  <div className="card border-2 border-dashed border-charcoal-300 p-6 text-center">
+                    <p className="text-sm text-muted">
+                      Planning your project? Check container sizes, local cost factors, or nearby
+                      metros.
+                    </p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-3">
+                      <Link
+                        to="/sizes"
+                        hash="size-calculator"
+                        className="btn-secondary text-sm"
+                      >
+                        Size calculator
+                      </Link>
+                      <Link
+                        to="/guides/$slug"
+                        params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
+                        className="btn-secondary text-sm"
+                      >
+                        Cost guide
+                      </Link>
+                      <Link to="/search" className="btn-secondary text-sm">
+                        Search operators
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                ops.map((op) => <OperatorCard key={op.id} operator={op} headingLevel="h3" />)
+              )}
             </div>
           </section>
 
-          {city.specialRules && (
-            <section className="border-2 border-charcoal-900 bg-hazard shadow-[4px_4px_0_0_#121417]">
-              <div className="hazard-bar" aria-hidden="true" />
-              <div className="p-6">
-                <h2 className="font-display text-xl uppercase tracking-tight text-charcoal-900">
-                  Local tips
-                </h2>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-charcoal-900">
-                  {city.specialRules}
-                </p>
-              </div>
-            </section>
+          {ops.length > 0 && (
+            <PartnerQuoteBox
+              context="city"
+              city={city.name}
+              state={city.state}
+              citySlug={city.slug}
+              stateSlug={city.stateSlug}
+              showProjectPills={false}
+            />
           )}
 
           {ops.length > 0 && (
-            <section className="card p-6">
-              <p className="eyebrow text-brand-600">Side-by-side comparison</p>
-              <h2
+            <details className="card p-6">
+              <summary
                 id="city-haulers-table-heading"
-                className="mt-1 font-display text-2xl uppercase tracking-tight text-ink"
+                className="cursor-pointer font-display text-lg uppercase tracking-tight text-ink"
               >
-                Compare verified {city.name} haulers
-              </h2>
+                Compare prices, sizes and delivery side by side
+              </summary>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="border-2 border-charcoal-200 bg-surface p-3">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
@@ -456,112 +483,85 @@ function CityPage() {
                   })}
                 </div>
               )}
-            </section>
+            </details>
           )}
 
-          <section id="local-haulers" className="scroll-mt-24">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="eyebrow text-brand-600">The lineup</p>
-                <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
-                  Top operators in {city.name}
-                </h2>
-              </div>
-              <Link
-                to="/search"
-                search={{ q: `${city.name}, ${city.state}` }}
-                className="font-mono text-xs font-semibold uppercase tracking-widest"
-              >
-                Full search with filters →
-              </Link>
+          <section className="grid gap-5 sm:grid-cols-2">
+            <div className="card p-6">
+              <h2 className="font-display text-xl uppercase tracking-tight text-ink">
+                What it costs
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
+                {city.typicalPricingNotes ||
+                  'Pricing varies by size, weight, and dump fees. Compare ranges on operator profiles and always confirm an all-in quote.'}
+              </p>
             </div>
-            <div className="mt-6 space-y-4">
-              {ops.length === 0 ? (
-                <div className="space-y-4">
-                  <PartnerQuoteBox
-                    context="city"
-                    variant="empty-area"
-                    city={city.name}
-                    state={city.state}
-                    citySlug={city.slug}
-                    stateSlug={city.stateSlug}
-                  />
-                  <div className="card border-2 border-dashed border-charcoal-300 p-6 text-center">
-                    <p className="text-sm text-muted">
-                      Planning your project? Check container sizes, local cost factors, or nearby
-                      metros.
-                    </p>
-                    <div className="mt-4 flex flex-wrap justify-center gap-3">
-                      <Link
-                        to="/sizes"
-                        hash="size-calculator"
-                        className="btn-secondary text-sm"
-                      >
-                        Size calculator
-                      </Link>
-                      <Link
-                        to="/guides/$slug"
-                        params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
-                        className="btn-secondary text-sm"
-                      >
-                        Cost guide
-                      </Link>
-                      <Link to="/search" className="btn-secondary text-sm">
-                        Search operators
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                ops.map((op) => <OperatorCard key={op.id} operator={op} headingLevel="h3" />)
-              )}
+            <div className="card p-6">
+              <h2 className="font-display text-xl uppercase tracking-tight text-ink">
+                Permit notes
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-charcoal-700">
+                {city.localPermitSummary ||
+                  'Street placement often requires a municipal right-of-way permit. Private driveway placement usually does not, but confirm with your city and the operator.'}
+              </p>
             </div>
           </section>
 
-          {ops.length > 0 && (
-            <PartnerQuoteBox
-              context="city"
-              city={city.name}
-              state={city.state}
-              citySlug={city.slug}
-              stateSlug={city.stateSlug}
-            />
+          {city.specialRules && (
+            <section className="border-2 border-charcoal-900 bg-hazard shadow-[4px_4px_0_0_#121417]">
+              <div className="hazard-bar" aria-hidden="true" />
+              <div className="p-6">
+                <h2 className="font-display text-xl uppercase tracking-tight text-charcoal-900">
+                  Local tips
+                </h2>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-charcoal-900">
+                  {city.specialRules}
+                </p>
+              </div>
+            </section>
           )}
-
-          <JunkRemovalCallout context="city" city={city.name} state={city.state} />
-
-          <ProjectProsBox
-            context="city"
-            categories={getDefaultProjectCategories(4)}
-            city={city.name}
-            state={city.state}
-            citySlug={city.slug}
-            stateSlug={city.stateSlug}
-          />
-
-          <DiyHaulingGearBox
-            context="city"
-            city={city.name}
-            state={city.state}
-            citySlug={city.slug}
-            stateSlug={city.stateSlug}
-            heading={`Hauling & loading gear for your ${city.name} project`}
-          />
 
           <section className="card p-6">
             <p className="eyebrow text-brand-600">FAQ</p>
             <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
               {city.name} dumpster rental FAQ
             </h2>
-            <dl className="mt-5 space-y-5">
+            <div className="mt-4 divide-y divide-border">
               {faqs.map((f) => (
-                <div key={f.question}>
-                  <dt className="font-semibold text-ink">{f.question}</dt>
-                  <dd className="mt-1.5 text-sm leading-relaxed text-charcoal-700">{f.answer}</dd>
-                </div>
+                <details key={f.question} className="py-3">
+                  <summary className="cursor-pointer font-semibold text-ink">{f.question}</summary>
+                  <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">{f.answer}</p>
+                </details>
               ))}
-            </dl>
+            </div>
           </section>
+
+          <details className="card p-6">
+            <summary className="cursor-pointer font-display text-lg uppercase tracking-tight text-ink">
+              Junk removal, project pros and hauling gear
+            </summary>
+            <div className="mt-5 space-y-8">
+              <JunkRemovalCallout context="city" city={city.name} state={city.state} />
+
+              <ProjectProsBox
+                context="city"
+                categories={getDefaultProjectCategories(4)}
+                city={city.name}
+                state={city.state}
+                citySlug={city.slug}
+                stateSlug={city.stateSlug}
+              />
+
+              <DiyHaulingGearBox
+                context="city"
+                city={city.name}
+                state={city.state}
+                citySlug={city.slug}
+                stateSlug={city.stateSlug}
+                heading={`Hauling & loading gear for your ${city.name} project`}
+              />
+            </div>
+          </details>
 
           <section className="card p-6">
             <p className="eyebrow text-brand-600">Nearby</p>
@@ -590,11 +590,10 @@ function CityPage() {
             </p>
           </section>
 
-          <section className="card p-6">
-            <p className="eyebrow text-brand-600">Read next</p>
-            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+          <details className="card p-6">
+            <summary className="cursor-pointer font-display text-lg uppercase tracking-tight text-ink">
               Related services &amp; guides
-            </h2>
+            </summary>
             <ul className="mt-4 grid gap-2.5 text-sm font-medium sm:grid-cols-2">
               <li>
                 <Link to="/sizes" hash="size-calculator">
@@ -663,7 +662,7 @@ function CityPage() {
                 </Link>
               </li>
             </ul>
-          </section>
+          </details>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
@@ -687,10 +686,9 @@ function CityPage() {
               Open Size Calculator →
             </Link>
           </div>
-          <div className="card p-4 text-sm text-muted">
-            Map pins use operator HQ coordinates for illustration. Confirm delivery service area
-            when calling a local operator.
-          </div>
+          <p className="text-xs text-muted">
+            Pins show each hauler&apos;s office. Confirm they deliver to you when you call.
+          </p>
         </aside>
       </div>
 
