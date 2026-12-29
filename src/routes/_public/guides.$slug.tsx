@@ -20,7 +20,7 @@ import {
   breadcrumbJsonLd,
   faqJsonLd,
   pageSeoHead,
-  pageTitle,
+  guidePageTitle,
 } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { Route as RootRoute } from '../__root';
@@ -37,7 +37,7 @@ export const Route = createFileRoute('/_public/guides/$slug')({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { guide } = loaderData;
-    const title = pageTitle(guide.title);
+    const title = guidePageTitle(guide);
     return {
       ...pageSeoHead({
         path: `/guides/${guide.slug}`,

@@ -10,6 +10,7 @@ import {
   operatorPageDescription,
   operatorPageTitle,
   operatorPriceRange,
+  guidePageTitle,
   pageSeoHead,
   statePageTitle,
 } from './seo';
@@ -232,5 +233,19 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
     expect(HOME_PAGE_DESCRIPTION).toContain('$299');
     expect(HOME_PAGE_DESCRIPTION).toContain('direct hauler contacts');
     expect(HOME_PAGE_DESCRIPTION).not.toMatch(/\$0 broker|no brokers/i);
+  });
+});
+
+describe('guidePageTitle', () => {
+  test('keeps the site name on short titles and drops it from long ones', () => {
+    expect(guidePageTitle({ title: 'Dumpster Permits' })).toBe('Dumpster Permits | Find A Dumpster');
+    const long = 'Can You Put a Mattress in a Dumpster? Rules, Fees & State Bans';
+    expect(guidePageTitle({ title: long })).toBe(long);
+  });
+
+  test('prefers seoTitle', () => {
+    expect(guidePageTitle({ title: 'x'.repeat(70), seoTitle: 'Short' })).toBe(
+      'Short | Find A Dumpster',
+    );
   });
 });
