@@ -215,11 +215,7 @@ function SizesIndexPage() {
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rollOffSizes.map((s) => (
               <li key={s.slug}>
-                <Link
-                  to="/sizes/$slug"
-                  params={{ slug: s.slug }}
-                  className="card block h-full p-6 text-ink no-underline"
-                >
+                <article className="card group relative flex h-full flex-col p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-display text-4xl text-brand-500">
                       {s.yards}
@@ -229,13 +225,24 @@ function SizesIndexPage() {
                     </p>
                     <p className="font-mono text-sm font-bold text-ink">{s.typicalPriceRange}</p>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-ink">{s.label} rental</h3>
+                  <h3 className="mt-3 text-lg font-bold text-ink">
+                    <Link
+                      to="/sizes/$slug"
+                      params={{ slug: s.slug }}
+                      className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                    >
+                      {s.label} rental
+                    </Link>
+                  </h3>
                   <p className="mt-1 font-mono text-xs text-muted">{s.dimensions}</p>
                   <p className="mt-3 text-sm leading-relaxed text-charcoal-700">{s.tagline}</p>
-                  <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                  <span
+                    aria-hidden="true"
+                    className="mt-auto pt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                  >
                     Dimensions, pricing &amp; FAQ →
-                  </p>
-                </Link>
+                  </span>
+                </article>
               </li>
             ))}
           </ul>
@@ -316,11 +323,7 @@ function SizesIndexPage() {
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {commercialSizes.map((s) => (
               <li key={s.slug}>
-                <Link
-                  to="/sizes/$slug"
-                  params={{ slug: s.slug }}
-                  className="card block h-full p-5 text-ink no-underline"
-                >
+                <article className="card group relative flex h-full flex-col p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-display text-3xl text-brand-500">
                       {s.yards}
@@ -330,13 +333,24 @@ function SizesIndexPage() {
                     </p>
                     <p className="font-mono text-xs font-bold text-ink">{s.typicalPriceRange}</p>
                   </div>
-                  <h3 className="mt-2.5 text-base font-bold text-ink">{s.label}</h3>
+                  <h3 className="mt-2.5 text-base font-bold text-ink">
+                    <Link
+                      to="/sizes/$slug"
+                      params={{ slug: s.slug }}
+                      className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                    >
+                      {s.label}
+                    </Link>
+                  </h3>
                   <p className="mt-1 font-mono text-xs text-muted">{s.dimensions}</p>
                   <p className="mt-2.5 text-xs leading-relaxed text-charcoal-700">{s.tagline}</p>
-                  <p className="mt-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-600">
+                  <span
+                    aria-hidden="true"
+                    className="mt-auto pt-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                  >
                     Dimensions &amp; pricing →
-                  </p>
-                </Link>
+                  </span>
+                </article>
               </li>
             ))}
           </ul>

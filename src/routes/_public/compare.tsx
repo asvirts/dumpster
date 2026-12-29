@@ -51,7 +51,7 @@ function ComparePage() {
         if (!contact.phone && !contact.website) {
           return (
             <Link to="/operator/$slug" params={{ slug: op.slug }} className="underline">
-              View profile
+              View profile<span className="sr-only"> for {op.name}</span>
             </Link>
           );
         }
@@ -63,6 +63,7 @@ function ComparePage() {
                 className="font-bold text-brand-600 no-underline hover:underline"
               >
                 {contact.phone.display}
+                <span className="sr-only"> ({op.name})</span>
               </a>
             )}
             {contact.website && (
@@ -72,7 +73,9 @@ function ComparePage() {
                 rel="nofollow noopener noreferrer"
                 className="text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
               >
-                {contact.website.label} ↗
+                {contact.website.label}
+                <span className="sr-only"> ({op.name} website)</span>{' '}
+                <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>

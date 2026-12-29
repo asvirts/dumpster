@@ -120,23 +120,30 @@ function ServicesIndexPage() {
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((s) => (
               <li key={s.slug}>
-                <Link
-                  to="/services/$slug"
-                  params={{ slug: s.slug }}
-                  className="card flex h-full flex-col justify-between p-5 text-ink no-underline"
-                >
+                <article className="card group relative flex h-full flex-col justify-between p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                   <div>
                     <p className="eyebrow text-brand-600">{s.eyebrow}</p>
-                    <h3 className="mt-2 text-lg font-bold text-ink">{s.name}</h3>
+                    <h3 className="mt-2 text-lg font-bold text-ink">
+                      <Link
+                        to="/services/$slug"
+                        params={{ slug: s.slug }}
+                        className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                      >
+                        {s.name}
+                      </Link>
+                    </h3>
                     <p className="mt-2 text-sm leading-relaxed text-charcoal-700">{s.tagline}</p>
                   </div>
                   <div className="mt-4 border-t border-border pt-3">
                     <p className="font-mono text-xs font-bold text-ink">{s.typicalPriceRange}</p>
-                    <p className="mt-2 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                    >
                       Specs, haulers &amp; FAQ →
-                    </p>
+                    </span>
                   </div>
-                </Link>
+                </article>
               </li>
             ))}
           </ul>

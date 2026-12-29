@@ -59,7 +59,7 @@ export function MapView({
         const br = document.createElement('br');
         const link = document.createElement('a');
         link.href = `/operator/${encodeURIComponent(m.slug)}`;
-        link.textContent = 'View profile';
+        link.textContent = `View ${m.name} profile`;
         popupContent.appendChild(title);
         popupContent.appendChild(br);
         popupContent.appendChild(link);

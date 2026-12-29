@@ -175,28 +175,34 @@ function HomePage() {
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {getRollOffSizeSpecs().map((s) => (
               <li key={s.slug}>
-                <Link
-                  to="/sizes/$slug"
-                  params={{ slug: s.slug }}
-                  className="group block h-full border-2 border-charcoal-600 bg-charcoal-800 p-5 text-white no-underline transition hover:border-brand-500 hover:bg-charcoal-700"
-                >
+                <article className="group relative flex h-full flex-col border-2 border-charcoal-600 bg-charcoal-800 p-5 text-white transition hover:border-brand-500 hover:bg-charcoal-700 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-400">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-display text-4xl text-brand-500 transition group-hover:text-brand-400">
-                      {s.yards}
-                      <span className="ml-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
-                        Yard
-                      </span>
-                    </p>
+                    <h3 className="font-display text-4xl text-brand-500 transition group-hover:text-brand-400">
+                      <Link
+                        to="/sizes/$slug"
+                        params={{ slug: s.slug }}
+                        className="text-brand-500 no-underline transition after:absolute after:inset-0 group-hover:text-brand-400 hover:text-brand-400 focus-visible:outline-none"
+                      >
+                        {s.yards}
+                        <span className="ml-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-300">
+                          Yard
+                        </span>
+                        <span className="sr-only"> dumpster rental</span>
+                      </Link>
+                    </h3>
                     <p className="font-mono text-xs font-bold text-charcoal-200">
                       {s.typicalPriceRange}
                     </p>
                   </div>
                   <p className="mt-2 font-mono text-[11px] text-charcoal-400">{s.dimensions}</p>
                   <p className="mt-2.5 text-sm text-charcoal-200">{s.tagline}</p>
-                  <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400">
+                  <span
+                    aria-hidden="true"
+                    className="mt-auto pt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400"
+                  >
                     {s.yards}-yard specs &amp; pricing →
-                  </p>
-                </Link>
+                  </span>
+                </article>
               </li>
             ))}
           </ul>
@@ -236,20 +242,27 @@ function HomePage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {getAllServiceSpecs().map((svc) => (
             <li key={svc.slug}>
-              <Link
-                to="/services/$slug"
-                params={{ slug: svc.slug }}
-                className="card block h-full p-5 text-ink no-underline"
-              >
+              <article className="card group relative flex h-full flex-col p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-brand-600">{svc.eyebrow}</p>
-                <h3 className="mt-2 text-base font-bold text-ink">{svc.name}</h3>
+                <h3 className="mt-2 text-base font-bold text-ink">
+                  <Link
+                    to="/services/$slug"
+                    params={{ slug: svc.slug }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    {svc.name}
+                  </Link>
+                </h3>
                 <p className="mt-2 font-mono text-xs font-bold text-charcoal-700">
                   {svc.typicalPriceRange}
                 </p>
-                <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                <span
+                  aria-hidden="true"
+                  className="mt-auto pt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                >
                   Compare specs &amp; haulers →
-                </p>
-              </Link>
+                </span>
+              </article>
             </li>
           ))}
         </ul>
@@ -284,21 +297,32 @@ function HomePage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {cities.map((c) => (
             <li key={c.id}>
-              <Link
-                to="/dumpster-rental/$state/$city"
-                params={{ state: c.stateSlug, city: c.slug }}
-                className="card block p-4 text-ink no-underline"
-              >
-                <span className="block border-l-4 border-brand-500 pl-3">
-                  <span className="block font-bold">{c.name}</span>
-                  <span className="mt-0.5 block font-mono text-xs uppercase tracking-widest text-muted">
+              <article className="card group relative p-4 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
+                <div className="border-l-4 border-brand-500 pl-3">
+                  <h3 className="font-bold text-ink">
+                    <Link
+                      to="/dumpster-rental/$state/$city"
+                      params={{ state: c.stateSlug, city: c.slug }}
+                      className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                    >
+                      {c.name}
+                      <span className="sr-only">, {c.state}</span>
+                    </Link>
+                  </h3>
+                  <p
+                    aria-hidden="true"
+                    className="mt-0.5 font-mono text-xs uppercase tracking-widest text-muted"
+                  >
                     {c.state}
-                  </span>
-                </span>
-                <span className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                >
                   View operators →
                 </span>
-              </Link>
+              </article>
             </li>
           ))}
         </ul>
@@ -342,94 +366,126 @@ function HomePage() {
             </Link>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Pricing</p>
-              <h3 className="mt-2 text-lg font-bold">How much do dumpster rentals cost</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'how-much-do-dumpster-rentals-cost' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  How much do dumpster rentals cost
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Typical $250–$850 local prices by size, weight limits, and fees to watch for.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'dumpster-rental-vs-junk-removal' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Comparison</p>
-              <h3 className="mt-2 text-lg font-bold">Dumpster rental vs. junk removal</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'dumpster-rental-vs-junk-removal' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Dumpster rental vs. junk removal
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 1-800-GOT-JUNK?, LoadUp &amp; Junk King prices compared to a local roll-off.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'bagster-vs-dumpster-rental' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Comparison</p>
-              <h3 className="mt-2 text-lg font-bold">Bagster vs. 10-yard dumpster</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'bagster-vs-dumpster-rental' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Bagster vs. 10-yard dumpster
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Real WM Bagster pickup costs vs. local driveway roll-off capacity.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'dumpster-trailer-vs-roll-off' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Comparison</p>
-              <h3 className="mt-2 text-lg font-bold">Dumpster trailer vs. roll-off</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'dumpster-trailer-vs-roll-off' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Dumpster trailer vs. roll-off
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Rubber-wheel driveway protection, tight-alley access, and weight caps compared.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'waste-management-vs-local-dumpster-rental' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Comparison</p>
-              <h3 className="mt-2 text-lg font-bold">Waste Management vs. local haulers</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'waste-management-vs-local-dumpster-rental' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Waste Management vs. local haulers
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Compare national waste brands, brokers &amp; independent local operators.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'dumpster-size-guide' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Basics</p>
-              <h3 className="mt-2 text-lg font-bold">Dumpster size guide</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'dumpster-size-guide' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Dumpster size guide
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Match project scope to 10–40 yard roll-off containers.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'what-can-go-in-a-dumpster' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Materials</p>
-              <h3 className="mt-2 text-lg font-bold">What can go in a dumpster</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'what-can-go-in-a-dumpster' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  What can go in a dumpster
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 Allowed materials plus rules for mattresses, TVs, tires &amp; yard waste.
               </p>
-            </Link>
-            <Link
-              to="/guides/$slug"
-              params={{ slug: 'dumpster-permits-overview' }}
-              className="card block p-6 text-ink no-underline"
-            >
+            </article>
+            <article className="card group relative p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
               <p className="eyebrow text-muted">Local</p>
-              <h3 className="mt-2 text-lg font-bold">Permit overview</h3>
+              <h3 className="mt-2 text-lg font-bold">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: 'dumpster-permits-overview' }}
+                  className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                >
+                  Permit overview
+                </Link>
+              </h3>
               <p className="mt-2 text-sm text-muted">
                 When you need a street permit and typical $20–$150 municipal fees.
               </p>
-            </Link>
+            </article>
           </div>
 
           <div className="mt-10 border-t-2 border-charcoal-200 pt-8">
@@ -438,79 +494,104 @@ function HomePage() {
               Renovation, roofing, concrete &amp; cleanout guides
             </h3>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Link
-                to="/guides/$slug"
-                params={{ slug: 'roof-tear-off-dumpster-size' }}
-                className="card block p-5 text-ink no-underline"
-              >
+              <article className="card group relative p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-muted">Roofing</p>
-                <h4 className="mt-1.5 text-base font-bold">Roof tear-off dumpster size guide</h4>
+                <h4 className="mt-1.5 text-base font-bold">
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: 'roof-tear-off-dumpster-size' }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    Roof tear-off dumpster size guide
+                  </Link>
+                </h4>
                 <p className="mt-1.5 text-sm text-muted">
                   Shingle weight per square &amp; bundle, plus 10-yd vs. 20-yd tonnage caps.
                 </p>
-              </Link>
-              <Link
-                to="/guides/$slug"
-                params={{ slug: 'deck-demolition-dumpster-cost' }}
-                className="card block p-5 text-ink no-underline"
-              >
+              </article>
+              <article className="card group relative p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-muted">Deck demo</p>
-                <h4 className="mt-1.5 text-base font-bold">Deck demolition dumpster cost</h4>
+                <h4 className="mt-1.5 text-base font-bold">
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: 'deck-demolition-dumpster-cost' }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    Deck demolition dumpster cost
+                  </Link>
+                </h4>
                 <p className="mt-1.5 text-sm text-muted">
                   Pressure-treated lumber weight, footing rules &amp; 10/15/20-yard sizing.
                 </p>
-              </Link>
-              <Link
-                to="/guides/$slug"
-                params={{ slug: 'concrete-driveway-removal-dumpster-guide' }}
-                className="card block p-5 text-ink no-underline"
-              >
+              </article>
+              <article className="card group relative p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-muted">Concrete</p>
-                <h4 className="mt-1.5 text-base font-bold">Concrete driveway removal guide</h4>
+                <h4 className="mt-1.5 text-base font-bold">
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: 'concrete-driveway-removal-dumpster-guide' }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    Concrete driveway removal guide
+                  </Link>
+                </h4>
                 <p className="mt-1.5 text-sm text-muted">
                   10-yard heavy-debris lowboy rules, slab tonnage math &amp; clean-load savings.
                 </p>
-              </Link>
-              <Link
-                to="/guides/$slug"
-                params={{ slug: 'estate-cleanout-dumpster-vs-junk-removal' }}
-                className="card block p-5 text-ink no-underline"
-              >
+              </article>
+              <article className="card group relative p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-muted">Estate cleanout</p>
-                <h4 className="mt-1.5 text-base font-bold">Estate cleanout: dumpster vs. junk crew</h4>
+                <h4 className="mt-1.5 text-base font-bold">
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: 'estate-cleanout-dumpster-vs-junk-removal' }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    Estate cleanout: dumpster vs. junk crew
+                  </Link>
+                </h4>
                 <p className="mt-1.5 text-sm text-muted">
                   Whole-house cleanout size math &amp; multi-day rental vs. junk hauling costs.
                 </p>
-              </Link>
-              <Link
-                to="/guides/$slug"
-                params={{ slug: 'kitchen-remodel-dumpster-size' }}
-                className="card block p-5 text-ink no-underline"
-              >
+              </article>
+              <article className="card group relative p-5 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                 <p className="eyebrow text-muted">Kitchen remodel</p>
-                <h4 className="mt-1.5 text-base font-bold">Kitchen remodel dumpster size</h4>
+                <h4 className="mt-1.5 text-base font-bold">
+                  <Link
+                    to="/guides/$slug"
+                    params={{ slug: 'kitchen-remodel-dumpster-size' }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    Kitchen remodel dumpster size
+                  </Link>
+                </h4>
                 <p className="mt-1.5 text-sm text-muted">
                   Cabinets, granite countertops, drywall &amp; tile debris math by kitchen size.
                 </p>
-              </Link>
-              <Link
-                to="/guides"
-                className="card flex flex-col justify-between bg-charcoal-900 p-5 text-white no-underline hover:bg-charcoal-800"
-              >
+              </article>
+              <article className="card group relative flex flex-col justify-between bg-charcoal-900 p-5 text-white hover:bg-charcoal-800 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-400">
                 <div>
                   <p className="eyebrow text-brand-400">Complete library</p>
                   <h4 className="mt-1.5 text-base font-bold text-white">
-                    Browse all dumpster rental guides
+                    <Link
+                      to="/guides"
+                      className="text-white no-underline after:absolute after:inset-0 group-hover:text-brand-400 hover:text-brand-400 focus-visible:outline-none"
+                    >
+                      Browse all dumpster rental guides
+                    </Link>
                   </h4>
                   <p className="mt-1.5 text-sm text-charcoal-300">
                     Sizing &amp; weight math, prohibited-item rules, municipal permits &amp;
                     side-by-side comparisons.
                   </p>
                 </div>
-                <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-400">
+                <span
+                  aria-hidden="true"
+                  className="mt-4 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-400"
+                >
                   View all guides →
-                </p>
-              </Link>
+                </span>
+              </article>
             </div>
           </div>
         </div>

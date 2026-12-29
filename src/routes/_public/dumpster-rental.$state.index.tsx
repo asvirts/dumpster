@@ -137,21 +137,29 @@ function StateDirectoryPage() {
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {listed.map((c) => (
                 <li key={c.slug}>
-                  <Link
-                    to="/dumpster-rental/$state/$city"
-                    params={{ state: state.slug, city: c.slug }}
-                    className="card block p-4 text-ink no-underline"
-                  >
-                    <span className="block border-l-4 border-brand-500 pl-3">
-                      <span className="block font-bold">{c.name}</span>
-                      <span className="mt-0.5 block font-mono text-xs uppercase tracking-widest text-muted">
+                  <article className="card group relative p-4 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
+                    <div className="border-l-4 border-brand-500 pl-3">
+                      <h3 className="font-bold text-ink">
+                        <Link
+                          to="/dumpster-rental/$state/$city"
+                          params={{ state: state.slug, city: c.slug }}
+                          className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                        >
+                          {c.name}
+                          <span className="sr-only">, {state.abbr} dumpster rentals</span>
+                        </Link>
+                      </h3>
+                      <p className="mt-0.5 font-mono text-xs uppercase tracking-widest text-muted">
                         {c.operatorCount} listed operator{c.operatorCount === 1 ? '' : 's'}
-                      </span>
-                    </span>
-                    <span className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600"
+                    >
                       View city →
                     </span>
-                  </Link>
+                  </article>
                 </li>
               ))}
             </ul>
@@ -231,7 +239,8 @@ function StateDirectoryPage() {
                           rel="nofollow noopener noreferrer"
                           className="btn-secondary py-1.5 text-xs"
                         >
-                          Website ↗<span className="sr-only"> — {op.name}</span>
+                          Website<span className="sr-only"> for {op.name}</span>{' '}
+                          <span aria-hidden="true">↗</span>
                         </a>
                       )}
                       <Link

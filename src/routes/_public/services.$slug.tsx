@@ -282,7 +282,8 @@ function ServiceDetailPage() {
                           rel="nofollow noopener noreferrer"
                           className="btn-secondary py-1.5 text-xs"
                         >
-                          Website ↗<span className="sr-only"> — {op.name}</span>
+                          Website<span className="sr-only"> for {op.name}</span>{' '}
+                          <span aria-hidden="true">↗</span>
                         </a>
                       )}
                       <Link

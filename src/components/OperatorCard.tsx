@@ -126,7 +126,12 @@ export function OperatorCard({
             rel="nofollow noopener noreferrer"
             className="btn-secondary text-xs"
           >
-            Website ↗<span className="sr-only"> — {op.name} ({contact.website.label})</span>
+            Website
+            <span className="sr-only">
+              {' '}
+              for {op.name} ({contact.website.label})
+            </span>{' '}
+            <span aria-hidden="true">↗</span>
           </a>
         )}
         <Link

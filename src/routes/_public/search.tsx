@@ -251,12 +251,14 @@ function SearchPage() {
                     to="/compare"
                     search={{ ids: compareIds.join(',') }}
                     rel="nofollow"
+                    aria-disabled={compareIds.length < 2 || undefined}
+                    tabIndex={compareIds.length < 2 ? -1 : undefined}
                     className={[
                       'btn-primary',
                       compareIds.length < 2 ? 'pointer-events-none opacity-50' : '',
                     ].join(' ')}
                   >
-                    Compare
+                    Compare selected haulers
                   </Link>
                 </div>
               </div>

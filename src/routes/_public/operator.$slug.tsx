@@ -234,7 +234,9 @@ function OperatorPage() {
                 rel="nofollow noopener noreferrer"
                 className={contact.phone ? 'btn-outline-light' : 'btn-primary'}
               >
-                Visit Website ({contact.website.label}) ↗
+                Visit Website ({contact.website.label})
+                <span className="sr-only"> — {op.name}</span>{' '}
+                <span aria-hidden="true">↗</span>
               </a>
             )}
             {!contact.phone && !contact.website && (
@@ -370,7 +372,9 @@ function OperatorPage() {
                       rel="nofollow noopener noreferrer"
                       className="break-all text-brand-600 underline decoration-2 underline-offset-2 hover:text-brand-700"
                     >
-                      {contact.website.label} ↗
+                      {contact.website.label}
+                      <span className="sr-only"> ({op.name} official website)</span>{' '}
+                      <span aria-hidden="true">↗</span>
                     </a>
                   </dd>
                 </div>
@@ -544,7 +548,9 @@ function OperatorPage() {
                         : 'btn-primary w-full justify-center text-xs'
                     }
                   >
-                    Visit {contact.website.label} ↗
+                    Visit {contact.website.label}
+                    <span className="sr-only"> ({op.name} website)</span>{' '}
+                    <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </div>
@@ -612,7 +618,8 @@ function OperatorPage() {
                     : 'btn-primary flex-1 text-center text-xs'
                 }
               >
-                Website ↗
+                Website<span className="sr-only"> for {op.name}</span>{' '}
+                <span aria-hidden="true">↗</span>
               </a>
             ) : (
               <a
