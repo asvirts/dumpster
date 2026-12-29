@@ -64,7 +64,7 @@ function escapeRegex(value: string): string {
 const BLOCKED_UA_RE = new RegExp(BLOCKED_UA_TOKENS.map(escapeRegex).join('|'), 'i');
 
 export type GoGuardDecision =
-  | { action: 'allow'; redirectStatus: 302 | 303; reason: string }
+  | { action: 'allow'; redirectStatus: 303; reason: string }
   | { action: 'confirm'; reason: string }
   | { action: 'method_not_allowed'; status: 405; reason: string }
   | { action: 'prefetch'; status: 204; reason: string }
@@ -155,24 +155,8 @@ export function evaluateGoRequest(request: Request): GoGuardDecision {
       return { action: 'block', status: 403, reason: 'non_html_accept' };
     }
 
-    const secFetchUser = headers.get('sec-fetch-user')?.trim() ?? '';
-    const secFetchSite = headers.get('sec-fetch-site')?.trim().toLowerCase() ?? '';
-    const hasSameOriginReferer = isSameOriginUrl(headers.get('referer'), requestOrigin);
-
-    const hasVerifiedUserActivation =
-      secFetchUser === '?1' &&
-      (!secFetchSite || secFetchSite === 'same-origin' || secFetchSite === 'none');
-    const hasTrustedSameOriginReferer =
-      hasSameOriginReferer && (!secFetchSite || secFetchSite === 'same-origin');
-
-    if (hasVerifiedUserActivation || hasTrustedSameOriginReferer) {
-      return {
-        action: 'allow',
-        redirectStatus: 302,
-        reason: hasVerifiedUserActivation ? 'sec_fetch_user' : 'same_origin_referer',
-      };
-    }
-
+    // Never trust a GET as a click: scrapers forge Sec-Fetch-User, Sec-Fetch-Site and Referer.
+    // Real clicks arrive as a same-origin POST from `go-click.ts` or the confirmation page.
     return { action: 'confirm', reason: 'unverified_direct_get' };
   }
 
@@ -445,7 +429,7 @@ export function buildGoConfirmationResponse(actionPath: string, backPath?: strin
   });
 }
 
-export function buildGoRedirectResponse(location: string, status: 302 | 303): Response {
+export function buildGoRedirectResponse(location: string, status: 303): Response {
   return new Response(null, {
     status,
     headers: {
