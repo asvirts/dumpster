@@ -129,14 +129,19 @@ function SpanishHome() {
           </h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {ES_CITIES.map((c) => (
-              <li key={c.city} className="card p-5">
-                <Link
-                  to="/es/renta-de-dompes/$state/$city"
-                  params={{ state: c.state, city: c.city }}
-                  className="text-lg font-bold"
-                >
-                  {c.name}, {c.abbr}
-                </Link>
+              <li
+                key={c.city}
+                className="card group relative p-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500"
+              >
+                <h3 className="text-lg font-bold">
+                  <Link
+                    to="/es/renta-de-dompes/$state/$city"
+                    params={{ state: c.state, city: c.city }}
+                    className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                  >
+                    {c.name}, {c.abbr}
+                  </Link>
+                </h3>
                 <p className="mt-1 text-sm text-charcoal-700">{c.summary}</p>
               </li>
             ))}

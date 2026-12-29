@@ -84,7 +84,8 @@ function EsOperatorCard({ op }: { op: OperatorResult }) {
             rel="nofollow noopener noreferrer"
             className="btn-secondary text-xs"
           >
-            Sitio web ↗<span className="sr-only"> de {op.name}</span>
+            Sitio web<span className="sr-only"> de {op.name}</span>{' '}
+            <span aria-hidden="true">↗</span>
           </a>
         )}
         <Link to="/operator/$slug" params={{ slug: op.slug }} className="btn-secondary text-xs">

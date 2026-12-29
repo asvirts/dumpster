@@ -415,8 +415,9 @@ function CityPage() {
                                   rel="nofollow noopener noreferrer"
                                   className="whitespace-nowrap font-semibold text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
                                 >
-                                  Website ↗
-                                  <span className="sr-only"> — {op.name}</span>
+                                  Website
+                                  <span className="sr-only"> for {op.name}</span>{' '}
+                                  <span aria-hidden="true">↗</span>
                                 </a>
                               )}
                               {!contact.phone && !contact.website && (
@@ -425,7 +426,9 @@ function CityPage() {
                                   params={{ slug: op.slug }}
                                   className="whitespace-nowrap font-bold uppercase tracking-wider text-brand-600 no-underline hover:underline"
                                 >
-                                  Profile →
+                                  Profile
+                                  <span className="sr-only"> for {op.name}</span>{' '}
+                                  <span aria-hidden="true">→</span>
                                 </Link>
                               )}
                             </div>

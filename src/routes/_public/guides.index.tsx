@@ -117,18 +117,25 @@ function GuidesIndexPage() {
             <ul className="mt-5 grid gap-5 sm:grid-cols-2">
               {group.items.map((g) => (
                 <li key={g.slug}>
-                  <Link
-                    to="/guides/$slug"
-                    params={{ slug: g.slug }}
-                    className="card block h-full p-6 text-ink no-underline"
-                  >
+                  <article className="card group relative flex h-full flex-col p-6 text-ink has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
                     <p className="eyebrow text-muted">{g.category}</p>
-                    <h3 className="mt-2 text-lg font-bold">{g.title}</h3>
+                    <h3 className="mt-2 text-lg font-bold">
+                      <Link
+                        to="/guides/$slug"
+                        params={{ slug: g.slug }}
+                        className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                      >
+                        {g.title}
+                      </Link>
+                    </h3>
                     <p className="mt-2 text-sm text-muted">{g.description}</p>
-                    <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+                    <span
+                      aria-hidden="true"
+                      className="mt-auto pt-4 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 group-hover:text-brand-700"
+                    >
                       Read the guide →
-                    </p>
-                  </Link>
+                    </span>
+                  </article>
                 </li>
               ))}
             </ul>
