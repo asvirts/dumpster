@@ -219,6 +219,7 @@ function ServiceDetailPage() {
               <Link
                 to="/search"
                 search={spec.searchParams}
+                rel="nofollow"
                 className="btn-secondary text-xs"
               >
                 Filter all {matchingOperatorCount} matching operators →

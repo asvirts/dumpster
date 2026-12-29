@@ -225,6 +225,7 @@ function CityPage() {
               <Link
                 to="/search"
                 search={{ q: `${city.name}, ${city.state}` }}
+                rel="nofollow"
                 className="font-mono text-xs font-semibold uppercase tracking-widest"
               >
                 Full search with filters →

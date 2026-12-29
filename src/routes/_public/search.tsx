@@ -250,6 +250,7 @@ function SearchPage() {
                   <Link
                     to="/compare"
                     search={{ ids: compareIds.join(',') }}
+                    rel="nofollow"
                     className={[
                       'btn-primary',
                       compareIds.length < 2 ? 'pointer-events-none opacity-50' : '',
