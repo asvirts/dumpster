@@ -240,6 +240,7 @@ export function DumpsterSizeEstimator({
               <Link
                 to="/search"
                 search={{ size: String(result.recommendedYards) }}
+                rel="nofollow"
                 className="btn-outline-light flex-1 text-center text-xs"
               >
                 Find Local Haulers

@@ -44,7 +44,7 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ request, ne
  * Canonical URL 301 redirect:
  * - www.findadumpster.net / *.workers.dev -> https://findadumpster.net
  * - strip trailing slashes, lowercase public slugs
- * - skips /api/*, /go/*, /_serverFn*, /robots.txt, /sitemap.xml
+ * - skips /api/*, /go/*, /_serverFn*, /_server/*, /.vite/*, /assets/*, /robots.txt, /sitemap.xml
  */
 const canonicalMiddleware = createMiddleware().server(async ({ request, next }) => {
   const path = new URL(request.url).pathname;
@@ -52,6 +52,9 @@ const canonicalMiddleware = createMiddleware().server(async ({ request, next }) 
     !path.startsWith('/api/') &&
     !path.startsWith('/go/') &&
     !path.startsWith('/_serverFn') &&
+    !path.startsWith('/_server/') &&
+    !path.startsWith('/.vite/') &&
+    !path.startsWith('/assets/') &&
     path !== '/robots.txt' &&
     path !== '/sitemap.xml'
   ) {
