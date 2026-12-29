@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, inArray, notExists, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, notExists, or, sql, type SQL } from 'drizzle-orm';
 import type { AppDb } from './db';
 import {
   cities,
@@ -8,6 +8,10 @@ import {
   operators,
 } from './schema';
 import { distanceMiles } from './geo';
+import { resolveLocation } from './location';
+import { NEARBY_MILES } from './nearby';
+import { placeKey } from './place-key';
+import type { Place, ResolvedLocation } from './place-label';
 
 /** Cloudflare D1 enforces a 100 bound-parameter ceiling per SQL statement; stay well below it. */
 export const D1_IN_CHUNK_SIZE = 50;
@@ -66,46 +70,60 @@ export type OperatorResult = {
   distanceMiles?: number;
 };
 
-export async function findCityByQuery(db: AppDb, q: string) {
-  const trimmed = q.trim();
-  if (!trimmed) return null;
+type City = typeof cities.$inferSelect;
 
-  // ZIP (5 digits)
-  if (/^\d{5}$/.test(trimmed)) {
-    const viaZip = await db
-      .select({ city: cities })
-      .from(operatorServiceAreas)
-      .innerJoin(cities, eq(operatorServiceAreas.cityId, cities.id))
-      .where(eq(operatorServiceAreas.zip, trimmed))
-      .limit(1);
-    if (viaZip[0]) return viaZip[0].city;
+export type SearchLocation = {
+  /** The city page this search belongs to, if there is one. */
+  city: City | null;
+  /** Null when the text could not be matched to anywhere in the US. */
+  resolved: ResolvedLocation | null;
+};
+
+/** Matches what a visitor typed to a place, and to one of our cities where possible. */
+export async function findLocation(db: AppDb, q: string): Promise<SearchLocation> {
+  const allCities = await db.select().from(cities);
+  const cityFor = (name: string, state?: string) =>
+    allCities.find(
+      (c) => placeKey(c.name) === placeKey(name) && (!state || c.state === state),
+    ) ?? null;
+
+  // Our own cities win a bare name: "Portland" or "New York" need no state.
+  const byName = cityFor(q);
+  if (byName) {
+    return { city: byName, resolved: { kind: 'place', place: cityPlace(byName) } };
   }
 
-  // "City, ST" or "City ST"
-  const m = trimmed.match(/^(.+?)[,\s]+([A-Za-z]{2})$/);
-  if (m) {
-    const cityName = m[1].trim();
-    const state = m[2].toUpperCase();
-    const row = await db.query.cities.findFirst({
-      where: and(
-        eq(cities.state, state),
-        sql`lower(${cities.name}) = ${cityName.toLowerCase()}`,
-      ),
-    });
-    if (row) return row;
+  const resolved = await resolveLocation(q);
+  if (resolved?.kind === 'place') {
+    return { city: cityFor(resolved.place.name, resolved.place.state), resolved };
   }
+  if (!resolved) {
+    // Cities that aren't postal places, such as "Long Island, NY".
+    const own = allCities.find((c) => placeKey(`${c.name} ${c.state}`) === placeKey(q));
+    if (own) return { city: own, resolved: { kind: 'place', place: cityPlace(own) } };
+  }
+  return { city: null, resolved };
+}
 
-  // City name only
-  const byName = await db.query.cities.findFirst({
-    where: sql`lower(${cities.name}) = ${trimmed.toLowerCase()}`,
-  });
-  if (byName) return byName;
+function cityPlace(city: City): Place {
+  return { name: city.name, state: city.state, lat: city.lat, lng: city.lng };
+}
 
-  // Fuzzy contains
-  const fuzzy = await db.query.cities.findFirst({
-    where: sql`lower(${cities.name}) like ${`%${trimmed.toLowerCase()}%`}`,
-  });
-  return fuzzy ?? null;
+/** Our cities and haulers within `NEARBY_MILES` of a point. */
+async function findNearby(db: AppDb, place: Place) {
+  const isNear = (lat: number | null, lng: number | null) =>
+    lat != null && lng != null && distanceMiles(place.lat, place.lng, lat, lng) <= NEARBY_MILES;
+  const [cityRows, operatorRows] = await Promise.all([
+    db.select({ id: cities.id, lat: cities.lat, lng: cities.lng }).from(cities),
+    db
+      .select({ id: operators.id, lat: operators.hqLat, lng: operators.hqLng })
+      .from(operators)
+      .where(and(eq(operators.isPublished, true), eq(operators.isDemo, false))),
+  ]);
+  return {
+    cityIds: cityRows.filter((c) => isNear(c.lat, c.lng)).map((c) => c.id),
+    operatorIds: operatorRows.filter((o) => isNear(o.lat, o.lng)).map((o) => o.id),
+  };
 }
 
 export async function searchOperators(
@@ -114,9 +132,12 @@ export async function searchOperators(
 ): Promise<{
   operators: OperatorResult[];
   totalCount: number;
-  city: typeof cities.$inferSelect | null;
+  city: City | null;
+  /** What the search text matched; null when there was none or it matched nothing. */
+  location: ResolvedLocation | null;
 }> {
-  let city: typeof cities.$inferSelect | null = null;
+  let city: City | null = null;
+  let location: ResolvedLocation | null = null;
 
   if (filters.citySlug && filters.state) {
     city =
@@ -127,7 +148,7 @@ export async function searchOperators(
         ),
       })) ?? null;
   } else if (filters.q) {
-    city = await findCityByQuery(db, filters.q);
+    ({ city, resolved: location } = await findLocation(db, filters.q));
   }
 
   const verifiedOnly = filters.verifiedOnly !== false;
@@ -150,19 +171,44 @@ export async function searchOperators(
 
   // Filter relational tables via SQL EXISTS subqueries rather than IN(operatorIds):
   // Cloudflare D1 rejects any query with >100 bound parameters.
-  if (city) {
+  const servesArea = (area: SQL | undefined) =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(operatorServiceAreas)
+        .where(and(eq(operatorServiceAreas.operatorId, operators.id), area)),
+    );
+
+  if (location?.kind === 'place') {
+    const { place } = location;
+    const near = await findNearby(db, place);
     conditions.push(
-      exists(
-        db
-          .select({ one: sql`1` })
-          .from(operatorServiceAreas)
-          .where(
-            and(
-              eq(operatorServiceAreas.operatorId, operators.id),
-              eq(operatorServiceAreas.cityId, city.id),
-            ),
-          ),
-      ),
+      or(
+        // One JSON parameter each, so a dense area can't pass D1's bound-parameter limit.
+        sql`${operators.id} in (select value from json_each(${JSON.stringify(near.operatorIds)}))`,
+        servesArea(
+          sql`${operatorServiceAreas.cityId} in (select value from json_each(${JSON.stringify(near.cityIds)}))`,
+        ),
+        place.zip ? servesArea(eq(operatorServiceAreas.zip, place.zip)) : undefined,
+      )!,
+    );
+  } else if (location?.kind === 'state') {
+    conditions.push(
+      or(
+        eq(operators.hqState, location.state),
+        servesArea(
+          sql`${operatorServiceAreas.cityId} in (select ${cities.id} from ${cities} where ${cities.state} = ${location.state})`,
+        ),
+      )!,
+    );
+  } else if (city) {
+    conditions.push(servesArea(eq(operatorServiceAreas.cityId, city.id)));
+  } else if (filters.q) {
+    // Not a place we know: it may be a hauler's name. Never fall back to the whole country.
+    // instr, not LIKE: D1 rejects LIKE patterns over 50 bytes, which broke long searches.
+    const name = filters.q.trim().toLowerCase();
+    conditions.push(
+      name.length >= 3 ? sql`instr(lower(${operators.name}), ${name}) > 0` : sql`0`,
     );
   } else if (filters.zip) {
     conditions.push(
@@ -230,7 +276,7 @@ export async function searchOperators(
     .limit(effectiveLimit);
 
   if (rows.length === 0) {
-    return { operators: [], totalCount: 0, city };
+    return { operators: [], totalCount: 0, city, location };
   }
 
   const idChunks = chunkArray(
@@ -312,12 +358,13 @@ export async function searchOperators(
     serviceCityNames: [...new Set(citiesByOp.get(r.id) ?? [])],
   }));
 
-  if (city && (sort === 'distance' || sort === 'quality')) {
+  const origin = location?.kind === 'place' ? location.place : city;
+  if (origin && (sort === 'distance' || sort === 'quality')) {
     results = results.map((r) => {
       if (r.hqLat != null && r.hqLng != null) {
         return {
           ...r,
-          distanceMiles: distanceMiles(city.lat, city.lng, r.hqLat, r.hqLng),
+          distanceMiles: distanceMiles(origin.lat, origin.lng, r.hqLat, r.hqLng),
         };
       }
       return r;
@@ -329,7 +376,7 @@ export async function searchOperators(
     }
   }
 
-  return { operators: results, totalCount, city };
+  return { operators: results, totalCount, city, location };
 }
 
 export async function getOperatorBySlug(db: AppDb, slug: string) {
