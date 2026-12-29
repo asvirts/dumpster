@@ -31,6 +31,7 @@ Admin is at `/admin` (including `/admin/monetization` and `/admin/indexnow`). Lo
 - Tailwind CSS v4
 - MapLibre + OpenFreeMap tiles
 - Affiliate clickouts (`/go/$partner`) + Pay-Per-Call (`/api/track-call`) configured via env vars (see `docs/monetization.md`)
+- Quote form + pay-by-link leads (Resend, Stripe Checkout, hourly cron; see `docs/leads.md`)
 - Google AdSense on `/guides` pages only
 - IndexNow instant indexing (`INDEXNOW_KEY` + `public/<key>.txt`, auto-pings on admin edits, `/admin/indexnow`, and `bun run indexnow:submit`)
 

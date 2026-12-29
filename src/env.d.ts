@@ -24,6 +24,11 @@ declare global {
       PAY_PER_CALL_LABEL?: string;
       PAY_PER_CALL_HOURS?: string;
       PAY_PER_CALL_PARTNER?: string;
+      /** Lead emails and pay-by-link unlocks (docs/leads.md) */
+      RESEND_API_KEY?: string;
+      ADMIN_NOTIFY_EMAIL?: string;
+      STRIPE_SECRET_KEY?: string;
+      STRIPE_WEBHOOK_SECRET?: string;
       /** Public IndexNow ownership key (8-128 chars) hosted at /<INDEXNOW_KEY>.txt */
       INDEXNOW_KEY?: string;
     }

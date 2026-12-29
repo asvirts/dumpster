@@ -6,6 +6,7 @@ const EXCLUDED_PATH_PREFIXES = [
   '/admin',
   '/api',
   '/go',
+  '/unlock',
   '/assets',
   '/_serverFn',
   '/_server',

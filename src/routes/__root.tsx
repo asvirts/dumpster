@@ -10,6 +10,7 @@ import { AnalyticsTracker } from '../components/AnalyticsTracker';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
+import { isSecretLinkPath } from '../lib/analytics';
 import { ADSENSE_CLIENT, BRAND } from '../lib/constants';
 import { isSpanishPath } from '../lib/es';
 import { SITE_ORIGIN } from '../lib/seo';
@@ -51,20 +52,24 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang={isSpanishPath(pathname) ? 'es' : 'en'}>
       <head>
         <HeadContent />
-        <script
-          src="https://analytics.ahrefs.com/analytics.js"
-          data-key="iwCcxXUCA2L1/PCyM0NfZA"
-          async
-        />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-1EZY6X8XCW" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
+        {!isSecretLinkPath(pathname) && (
+          <>
+            <script
+              src="https://analytics.ahrefs.com/analytics.js"
+              data-key="iwCcxXUCA2L1/PCyM0NfZA"
+              async
+            />
+            <script async src="https://www.googletagmanager.com/gtag/js?id=G-1EZY6X8XCW" />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-1EZY6X8XCW');`,
-          }}
-        />
+              }}
+            />
+          </>
+        )}
       </head>
       <body className="flex min-h-screen flex-col">
         {children}

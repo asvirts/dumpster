@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { LeadForm } from '../../components/LeadForm';
 import {
   MobileMonetizationBar,
   PartnerQuoteBox,
@@ -91,6 +92,7 @@ function OperatorPage() {
   const {
     op,
     hasPublishedPrice,
+    takesQuotes,
     areaAverage,
     sizes,
     materials,
@@ -454,6 +456,17 @@ function OperatorPage() {
             )}
           </section>
 
+          {takesQuotes && primaryCity && (
+            <LeadForm
+              key={op.id}
+              city={{ id: primaryCity.id, name: primaryCity.name, state: primaryCity.state }}
+              operator={{ slug: op.slug, name: op.name }}
+              defaultZip={search.zip}
+              defaultSize={search.size}
+              defaultMaterial={search.material}
+            />
+          )}
+
           {cities.length > 0 && (
             <section>
               <p className="eyebrow text-brand-600">Coverage</p>
@@ -634,6 +647,7 @@ function OperatorPage() {
       ) : (
         <MobileMonetizationBar
           context="operator"
+          hasQuoteForm={takesQuotes && !!primaryCity}
           city={primaryCity?.name ?? op.hqCity ?? undefined}
           state={primaryCity?.state ?? op.hqState ?? undefined}
           citySlug={primaryCity?.slug}

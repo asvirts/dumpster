@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
+import { LeadForm } from '../../components/LeadForm';
 import { MapView } from '../../components/MapView';
 import { OperatorCard } from '../../components/OperatorCard';
 import {
@@ -69,7 +70,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/$city')({
 });
 
 function CityPage() {
-  const { city, operators: ops, nearby } = Route.useLoaderData();
+  const { city, operators: ops, nearby, takesQuotes } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
 
   const markers = ops
@@ -196,8 +197,8 @@ function CityPage() {
               <a href="#local-haulers" className="btn-primary">
                 View {ops.length} Local Hauler{ops.length === 1 ? '' : 's'} ↓
               </a>
-              <a href="#quotes" className="btn-outline-light">
-                Compare Quotes
+              <a href={takesQuotes ? '#get-quote' : '#quotes'} className="btn-outline-light">
+                {takesQuotes ? 'Get a Quote' : 'Compare Quotes'}
               </a>
             </div>
           ) : (
@@ -273,6 +274,10 @@ function CityPage() {
               )}
             </div>
           </section>
+
+          {takesQuotes && (
+            <LeadForm key={city.id} city={{ id: city.id, name: city.name, state: city.state }} />
+          )}
 
           {ops.length > 0 && (
             <PartnerQuoteBox
@@ -700,6 +705,7 @@ function CityPage() {
 
       <MobileMonetizationBar
         context="city"
+        hasQuoteForm={takesQuotes}
         city={city.name}
         state={city.state}
         citySlug={city.slug}

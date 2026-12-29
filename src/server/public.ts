@@ -1,9 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
 import { and, eq, inArray } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { getDb } from '../lib/db';
 import { formatCurrency } from '../lib/geo';
+import { leadEnv } from '../lib/leads/http';
+import { cityHasLeadBuyers, operatorCanBuyLeads } from '../lib/leads/store';
 import {
   events,
   operatorMaterials,
@@ -231,8 +234,11 @@ export const getCityData = createServerFn({ method: 'GET' })
       data.city.toLowerCase(),
     );
     if (!res) return null;
-    const nearby = await getNearbyListedCities(db, res.city);
-    return { ...res, nearby };
+    const [nearby, takesQuotes] = await Promise.all([
+      getNearbyListedCities(db, res.city),
+      cityHasLeadBuyers(env.DB, leadEnv(), res.city.id),
+    ]);
+    return { ...res, nearby, takesQuotes };
   });
 
 export const getOperatorData = createServerFn({ method: 'GET' })
@@ -261,7 +267,7 @@ export const getOperatorData = createServerFn({ method: 'GET' })
       serviceCities[0] ??
       null;
 
-    const [areaAverage, nearbyResult] = await Promise.all([
+    const [areaAverage, nearbyResult, takesQuotes] = await Promise.all([
       !hasPublishedPrice && primaryCity ? getAreaPriceAverage(db, primaryCity.id, op.id) : null,
       primaryCity
         ? searchOperators(db, {
@@ -273,6 +279,7 @@ export const getOperatorData = createServerFn({ method: 'GET' })
             limit: 5,
           })
         : null,
+      primaryCity ? operatorCanBuyLeads(env.DB, leadEnv(), op.id) : false,
     ]);
 
     const otherOperators = (nearbyResult?.operators ?? [])
@@ -290,6 +297,7 @@ export const getOperatorData = createServerFn({ method: 'GET' })
     return {
       op,
       hasPublishedPrice,
+      takesQuotes,
       areaAverage,
       sizes: op.sizes.map((s) => s.yards).sort((a, b) => a - b),
       materials: op.materials.map((m) => m.material),
@@ -302,6 +310,7 @@ export const getOperatorData = createServerFn({ method: 'GET' })
         .sort((a, b) => a.label.localeCompare(b.label)),
       primaryCity: primaryCity
         ? {
+            id: primaryCity.id,
             name: primaryCity.name,
             state: primaryCity.state,
             stateSlug: primaryCity.stateSlug,

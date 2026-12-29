@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Privacy Policy');
-const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering cookieless analytics, affiliate referral cookies, guide ads, and outbound partner links.`;
+const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering quote requests, cookieless analytics, affiliate referral cookies, guide ads, and outbound partner links.`;
 
 export const Route = createFileRoute('/_public/privacy')({
   head: () =>
@@ -45,9 +45,13 @@ function PrivacyPage() {
         <h2>1. Information We Collect</h2>
         <ul>
           <li>
-            <strong>No on-site quote forms or account sales:</strong> {BRAND.name} does not collect
-            or sell personal quote forms on-site. When you click an outbound quote button or tap a
-            partner phone number, you interact directly with that third-party partner under their
+            <strong>Quote requests:</strong> When you send our quote form, we collect your name,
+            phone number, email address, ZIP code, and the project details you enter. We also keep a
+            scrambled (hashed) version of your IP address to limit spam.
+          </li>
+          <li>
+            <strong>Partner links and calls:</strong> When you click an outbound quote button or tap
+            a partner phone number, you interact directly with that third-party partner under their
             privacy policy.
           </li>
           <li>
@@ -63,7 +67,22 @@ function PrivacyPage() {
           </li>
         </ul>
 
-        <h2>2. Affiliate Tracking &amp; Third-Party Cookies</h2>
+        <h2>2. How We Share Quote Requests</h2>
+        <p>
+          We send the project details, city, and ZIP code from your request to a few local dumpster
+          companies, without your name, phone number, email address, or notes. The first company to
+          take the request gets those details so it can contact you about your project, and{' '}
+          <strong>it may pay {BRAND.name} for them</strong>. No other dumpster company gets your
+          contact details. We ask for your agreement on the form before you send it.
+        </p>
+        <p>
+          We use service providers to run this: Cloudflare hosts the site and stores requests,
+          Resend delivers our emails, and Stripe processes payments from companies. To have your
+          request deleted, email{' '}
+          <a href="mailto:privacy@findadumpster.net">privacy@findadumpster.net</a>.
+        </p>
+
+        <h2>3. Affiliate Tracking &amp; Third-Party Cookies</h2>
         <p>
           When you click an outbound quote button on {BRAND.name}, you may be forwarded through
           affiliate networks including <strong>CJ Affiliate</strong>, <strong>Impact</strong>, or{' '}
@@ -72,7 +91,7 @@ function PrivacyPage() {
           to attribute bookings or quote requests back to {BRAND.name}.
         </p>
 
-        <h2>3. Display Advertising (Google AdSense)</h2>
+        <h2>4. Display Advertising (Google AdSense)</h2>
         <p>
           Guide pages under <code>/guides</code> may load Google AdSense to display advertisements.
           Google and its partners may use cookies or device identifiers to serve and measure ads
@@ -80,14 +99,14 @@ function PrivacyPage() {
           through your Google Account Ad Settings or browser cookie controls.
         </p>
 
-        <h2>4. Third-Party Websites &amp; Calls</h2>
+        <h2>5. Third-Party Websites &amp; Calls</h2>
         <p>
           External partner websites and pay-per-call services operate independently of{' '}
           {BRAND.name}. We encourage you to review the privacy policy and terms of any partner site
           before submitting your contact details or project information.
         </p>
 
-        <h2>5. Managing Cookies &amp; Contact</h2>
+        <h2>6. Managing Cookies &amp; Contact</h2>
         <p>
           You can block or clear cookies at any time through your browser settings. For privacy
           inquiries or to request removal/correction of a business directory listing, email{' '}
