@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Privacy Policy');
-const DESCRIPTION = `Privacy Policy for ${BRAND.name}, covering analytics, affiliate referral cookies, guide ads, and outbound links.`;
+const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering cookieless analytics, affiliate referral cookies, guide ads, and outbound partner links.`;
 
 export const Route = createFileRoute('/_public/privacy')({
   head: () =>

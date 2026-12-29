@@ -39,7 +39,10 @@ export function Footer() {
   return (
     <footer className="mt-16 bg-charcoal-900 text-charcoal-200">
       <div className="hazard-bar" aria-hidden="true" />
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
+      <div
+        data-nosnippet=""
+        className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5"
+      >
         <div>
           <Link to="/" className="flex items-center gap-2.5 text-white no-underline hover:text-white">
             <img
@@ -197,7 +200,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-charcoal-700 py-5">
+      <div data-nosnippet="" className="border-t border-charcoal-700 py-5">
         <div className="container-page space-y-2 text-center font-mono text-xs text-charcoal-400">
           <p>
             © {new Date().getFullYear()} {BRAND.name} · Dumpster rental specs, permit guidance, and

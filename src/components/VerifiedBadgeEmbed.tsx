@@ -103,7 +103,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
   };
 
   return (
-    <section aria-label={`Verified listing badge for ${operatorName}`}>
+    <section data-nosnippet="" aria-label={`Verified listing badge for ${operatorName}`}>
       <details className="group card overflow-hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-sm font-bold text-ink hover:bg-surface [&::-webkit-details-marker]:hidden">
           <span>

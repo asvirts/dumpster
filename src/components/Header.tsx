@@ -25,7 +25,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-charcoal-900 text-white">
       <div className="hazard-bar" aria-hidden="true" />
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+      <div
+        data-nosnippet=""
+        className="container-page flex h-16 items-center justify-between gap-4"
+      >
         <Link to="/" className="flex items-center gap-2.5 text-white no-underline hover:text-white">
           <img
             src="/logo-mark.svg"
@@ -127,7 +130,7 @@ export function Header() {
         </button>
       </div>
       {mobileOpen && (
-        <div id="mobile-nav" className="border-t-2 border-charcoal-700 sm:hidden">
+        <div id="mobile-nav" data-nosnippet="" className="border-t-2 border-charcoal-700 sm:hidden">
           <nav className="container-page flex flex-col gap-1 py-4" aria-label="Mobile">
             {links.map((l) => {
               const active = pathname.startsWith(l.href);

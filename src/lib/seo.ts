@@ -51,7 +51,12 @@ export function pageSeoHead(input: PageSeoHeadInput) {
   const meta: Array<Record<string, string>> = [
     { title: input.title },
     { name: 'description', content: description },
-    ...(input.noIndex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
+    {
+      name: 'robots',
+      content: input.noIndex
+        ? 'noindex, follow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
+    },
     { property: 'og:title', content: input.title },
     { property: 'og:description', content: description },
     { property: 'og:type', content: ogType },

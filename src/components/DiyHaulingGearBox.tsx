@@ -58,6 +58,7 @@ export function DiyHaulingGearBox({
     <section
       className="card p-6"
       aria-label={heading}
+      data-nosnippet=""
       data-monetization-gear=""
       data-monetization-context={context}
     >

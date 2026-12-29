@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Terms of Use');
-const DESCRIPTION = `Terms of Use for ${BRAND.name}, covering directory accuracy, pricing estimates, and third-party partner links.`;
+const DESCRIPTION = `Terms of Use for ${BRAND.name} (findadumpster.net), covering informational directory listings, pricing and permit estimates, and third-party links.`;
 
 export const Route = createFileRoute('/_public/terms')({
   head: () =>

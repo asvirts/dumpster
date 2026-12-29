@@ -62,6 +62,7 @@ export function ProjectProsBox({
     <section
       className="card p-6"
       aria-label={resolvedHeading}
+      data-nosnippet=""
       data-monetization-pros=""
       data-monetization-context={context}
     >

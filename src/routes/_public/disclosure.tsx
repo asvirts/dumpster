@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Affiliate & Advertising Disclosure');
-const DESCRIPTION = `How ${BRAND.name} earns referral commissions from partner networks, pay-per-call connections, and guide advertising.`;
+const DESCRIPTION = `How ${BRAND.name} earns affiliate commissions, Amazon Associates fees, pay-per-call referrals, and guide ad revenue without affecting editorial specs.`;
 
 export const Route = createFileRoute('/_public/disclosure')({
   head: () =>
