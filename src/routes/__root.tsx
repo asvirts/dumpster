@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import {
   createRootRoute,
   HeadContent,
@@ -27,6 +27,8 @@ export const Route = createRootRoute({
       { name: 'description', content: BRAND.description },
       { name: 'theme-color', content: '#121417' },
       { name: 'google-adsense-account', content: ADSENSE_CLIENT },
+      // Impact.com checks `value`, not the standard `content`, to verify site ownership.
+      { name: 'impact-site-verification', value: '538fdf44-87af-4730-88f2-82a9dc9aa527' } as ComponentProps<'meta'>,
       { property: 'og:site_name', content: BRAND.name },
       { property: 'og:type', content: 'website' },
       { property: 'og:image', content: `${SITE_ORIGIN}/og-image.png` },
