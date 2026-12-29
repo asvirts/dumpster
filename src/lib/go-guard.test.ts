@@ -270,8 +270,8 @@ describe('handleGuardedGoRequest', () => {
     }
   });
 
-  test('verified interactive GET logs click and returns 302 to CJ', async () => {
-    const verifiedHeaderSets: Array<Record<string, string>> = [
+  test('never redirects a GET, even with the headers of a real browser click', async () => {
+    const forgedClickHeaderSets: Array<Record<string, string>> = [
       // Modern browser click (same-origin + Sec-Fetch-User: ?1)
       {
         'User-Agent': DESKTOP_CHROME_UA,
@@ -314,7 +314,7 @@ describe('handleGuardedGoRequest', () => {
       },
     ];
 
-    for (const headers of verifiedHeaderSets) {
+    for (const headers of forgedClickHeaderSets) {
       const spy = makeSpyDeps();
       const res = await handleGuardedGoRequest(
         makeRequest('https://findadumpster.net/go/angi?src=city&city=Austin&state=TX', { headers }),
@@ -322,15 +322,10 @@ describe('handleGuardedGoRequest', () => {
         spy.deps,
       );
 
-      expect(res.status).toBe(302);
-      expect(res.headers.get('Location')).toBe(
-        'https://www.jdoqocy.com/click-101952308-17142837?sid=city_tx_austin',
-      );
-      expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
-      expect(res.headers.get('Cache-Control')).toBe('no-store, no-cache, must-revalidate');
-      expect(res.headers.get('Referrer-Policy')).toBe('no-referrer-when-downgrade');
-      expect(spy.getResolveCalls()).toBe(1);
-      expect(spy.getLogCalls()).toBe(1);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Location')).toBeNull();
+      expect(spy.getResolveCalls()).toBe(0);
+      expect(spy.getLogCalls()).toBe(0);
     }
   });
 
@@ -574,6 +569,7 @@ describe('handleGuardedGoRequest', () => {
       makeRequest(
         'https://findadumpster.net/go/choice-home-warranty?src=guide_warranty&slug=kitchen-remodel-dumpster-size&from=%2Fguides%2Fkitchen-remodel-dumpster-size',
         {
+          method: 'POST',
           headers: {
             'User-Agent': DESKTOP_CHROME_UA,
             Accept: HTML_ACCEPT,
@@ -589,7 +585,7 @@ describe('handleGuardedGoRequest', () => {
       spy.deps,
     );
 
-    expect(res.status).toBe(302);
+    expect(res.status).toBe(303);
     expect(res.headers.get('Location')).toBe(
       'https://www.tkqlhce.com/click-101952308-12343503-1783646658000?sid=guide_warranty_kitchen-remodel-dumpster-size',
     );
