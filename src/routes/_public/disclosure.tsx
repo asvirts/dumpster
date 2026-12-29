@@ -1,19 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { BRAND } from '../../lib/constants';
-import { pageTitle } from '../../lib/seo';
+import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Affiliate & Advertising Disclosure');
-const DESCRIPTION = `How ${BRAND.name} earns referral commissions from partner networks, pay-per-call connections, and guide advertising.`;
+const DESCRIPTION = `How ${BRAND.name} earns affiliate commissions, Amazon Associates fees, pay-per-call referrals, and guide ad revenue without affecting editorial specs.`;
 
 export const Route = createFileRoute('/_public/disclosure')({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: 'description', content: DESCRIPTION },
-      { property: 'og:title', content: TITLE },
-      { property: 'og:description', content: DESCRIPTION },
-    ],
-  }),
+  head: () =>
+    pageSeoHead({
+      path: '/disclosure',
+      title: TITLE,
+      description: DESCRIPTION,
+    }),
   component: DisclosurePage,
 });
 

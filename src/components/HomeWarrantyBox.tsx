@@ -64,68 +64,70 @@ export function HomeWarrantyBox({
       data-monetization-warranty=""
       data-monetization-context={context}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="eyebrow text-brand-600">{copy.eyebrow}</p>
-        <span className="chip bg-charcoal-900 text-brand-400">Home protection</span>
+      <div data-nosnippet="">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="eyebrow text-brand-600">{copy.eyebrow}</p>
+          <span className="chip bg-charcoal-900 text-brand-400">Home protection</span>
+        </div>
+        <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink sm:text-2xl">
+          {copy.heading}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{copy.blurb}</p>
+
+        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-charcoal-600">
+          <li>✓ Heating, cooling &amp; water heaters</li>
+          <li>✓ Kitchen &amp; laundry appliances</li>
+          <li>✓ Plumbing &amp; electrical systems</li>
+        </ul>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <a
+            href={primaryHref}
+            target="_blank"
+            rel="sponsored noopener"
+            onClick={() =>
+              trackAffiliateClick('choice-home-warranty', {
+                src,
+                cat: 'avoid-repairs',
+                city,
+                state,
+                size,
+                slug,
+              })
+            }
+            className="btn-primary text-xs"
+          >
+            {copy.ctaLabel} →
+          </a>
+          <a
+            href={secondaryHref}
+            target="_blank"
+            rel="sponsored noopener"
+            onClick={() =>
+              trackAffiliateClick('choice-home-warranty', {
+                src,
+                cat: 'homepage',
+                city,
+                state,
+                size,
+                slug,
+              })
+            }
+            className="btn-secondary text-xs"
+          >
+            {copy.secondaryLabel} →
+          </a>
+        </div>
+
+        <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted">
+          Affiliate partner link to Choice Home Warranty — we may earn a referral fee when you request
+          a free quote at no extra cost to you.{' '}
+          <Link to="/disclosure" className="underline hover:text-brand-600">
+            Advertising disclosure
+          </Link>
+          .
+        </p>
       </div>
-      <h2 className="mt-2 font-display text-xl uppercase tracking-tight text-ink sm:text-2xl">
-        {copy.heading}
-      </h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{copy.blurb}</p>
-
-      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-charcoal-600">
-        <li>✓ Heating, cooling &amp; water heaters</li>
-        <li>✓ Kitchen &amp; laundry appliances</li>
-        <li>✓ Plumbing &amp; electrical systems</li>
-      </ul>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <a
-          href={primaryHref}
-          target="_blank"
-          rel="sponsored noopener"
-          onClick={() =>
-            trackAffiliateClick('choice-home-warranty', {
-              src,
-              cat: 'avoid-repairs',
-              city,
-              state,
-              size,
-              slug,
-            })
-          }
-          className="btn-primary text-xs"
-        >
-          {copy.ctaLabel} →
-        </a>
-        <a
-          href={secondaryHref}
-          target="_blank"
-          rel="sponsored noopener"
-          onClick={() =>
-            trackAffiliateClick('choice-home-warranty', {
-              src,
-              cat: 'homepage',
-              city,
-              state,
-              size,
-              slug,
-            })
-          }
-          className="btn-secondary text-xs"
-        >
-          {copy.secondaryLabel} →
-        </a>
-      </div>
-
-      <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted">
-        Affiliate partner link to Choice Home Warranty — we may earn a referral fee when you request
-        a free quote at no extra cost to you.{' '}
-        <Link to="/disclosure" className="underline hover:text-brand-600">
-          Advertising disclosure
-        </Link>
-        .
-      </p>
     </aside>
   );
 }

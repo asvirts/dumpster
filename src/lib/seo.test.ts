@@ -57,7 +57,10 @@ describe('canonicalUrl & pageSeoHead', () => {
       property: 'og:url',
       content: 'https://findadumpster.net/dumpster-rental/il/chicago',
     });
-    expect(head.meta.find((m) => m.name === 'robots')).toBeUndefined();
+    expect(head.meta).toContainEqual({
+      name: 'robots',
+      content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
+    });
   });
 
   test('omits canonical and og:url on noindex pages and uses noindex, follow', () => {

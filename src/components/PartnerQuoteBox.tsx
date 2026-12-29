@@ -193,6 +193,7 @@ export function PartnerQuoteBox({
       id={id || undefined}
       className="card overflow-hidden p-0"
       aria-label={heading}
+      data-nosnippet=""
       data-monetization-box=""
       data-monetization-context={context}
     >
@@ -531,7 +532,7 @@ export function HeroQuoteCta({
   const ctaText = label || 'Compare Partner Quotes';
 
   return (
-    <div className={className}>
+    <div data-nosnippet="" className={className}>
       {call && (
         <a
           href={`tel:${call.phone}`}
@@ -631,77 +632,79 @@ export function InlineQuoteStrip({
       className="border-2 border-charcoal-900 bg-white p-4 shadow-[4px_4px_0_0_#121417]"
       aria-label={heading}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-600">
-            Partner quote network
-          </p>
-          <p className="mt-0.5 font-display text-base uppercase tracking-tight text-ink">
-            {heading}
-          </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtext}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {call && (
-            <a
-              href={`tel:${call.phone}`}
-              onClick={() =>
-                trackCallClick({
-                  partner: call.partner,
+      <div data-nosnippet="">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-600">
+              Partner quote network
+            </p>
+            <p className="mt-0.5 font-display text-base uppercase tracking-tight text-ink">
+              {heading}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtext}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {call && (
+              <a
+                href={`tel:${call.phone}`}
+                onClick={() =>
+                  trackCallClick({
+                    partner: call.partner,
+                    src,
+                    path: pathname,
+                    city,
+                    state,
+                    size,
+                    slug,
+                  })
+                }
+                className="btn-primary whitespace-nowrap text-xs"
+              >
+                <PhoneIcon />
+                <span>{call.displayPhone}</span>
+              </a>
+            )}
+            {primaryPartner && (
+              <a
+                href={buildPartnerGoPath(primaryPartner.id, {
                   src,
-                  path: pathname,
                   city,
                   state,
+                  citySlug,
+                  stateSlug,
                   size,
                   slug,
-                })
-              }
-              className="btn-primary whitespace-nowrap text-xs"
-            >
-              <PhoneIcon />
-              <span>{call.displayPhone}</span>
-            </a>
-          )}
-          {primaryPartner && (
-            <a
-              href={buildPartnerGoPath(primaryPartner.id, {
-                src,
-                city,
-                state,
-                citySlug,
-                stateSlug,
-                size,
-                slug,
-                from: pathname,
-              })}
-              target="_blank"
-              rel="sponsored noopener"
-              onClick={() =>
-                trackAffiliateClick(primaryPartner.id, {
-                  src,
-                  cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                  city,
-                  state,
-                  size,
-                  slug,
-                })
-              }
-              className={[
-                call ? 'btn-secondary' : 'btn-primary',
-                'whitespace-nowrap text-xs',
-              ].join(' ')}
-            >
-              {ctaLabel || primaryPartner.ctaLabel} →
-            </a>
-          )}
+                  from: pathname,
+                })}
+                target="_blank"
+                rel="sponsored noopener"
+                onClick={() =>
+                  trackAffiliateClick(primaryPartner.id, {
+                    src,
+                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
+                    city,
+                    state,
+                    size,
+                    slug,
+                  })
+                }
+                className={[
+                  call ? 'btn-secondary' : 'btn-primary',
+                  'whitespace-nowrap text-xs',
+                ].join(' ')}
+              >
+                {ctaLabel || primaryPartner.ctaLabel} →
+              </a>
+            )}
+          </div>
         </div>
+        <p className="mt-2.5 text-[10px] text-muted">
+          Affiliate partner link ·{' '}
+          <Link to="/disclosure" className="underline hover:text-brand-600">
+            Disclosure
+          </Link>
+        </p>
       </div>
-      <p className="mt-2.5 text-[10px] text-muted">
-        Affiliate partner link ·{' '}
-        <Link to="/disclosure" className="underline hover:text-brand-600">
-          Disclosure
-        </Link>
-      </p>
     </aside>
   );
 }
@@ -732,51 +735,53 @@ export function JunkRemovalCallout({
       className="border-2 border-charcoal-900 bg-brand-50 p-5 shadow-[4px_4px_0_0_#121417]"
       aria-label="Full-service junk removal alternative"
     >
-      <p className="eyebrow text-brand-700">Small cleanout option</p>
-      <h3 className="mt-1 font-display text-lg uppercase tracking-tight text-ink">
-        Only have a few bulky items? Skip the dumpster
-      </h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">
-        For single-item pickups, furniture, or garage cleanouts that don’t fill a roll-off bin,
-        full-service junk removal can cost less than renting a container.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2.5">
-        {junkPartners.map((partner, idx) => (
-          <a
-            key={`${partner.id}-${idx}`}
-            href={buildPartnerGoPath(partner.id, {
-              src: `${context}_junk`,
-              cat: partner.id === 'angi' ? 'waste' : undefined,
-              city,
-              state,
-              size,
-              slug,
-              from: pathname,
-            })}
-            target="_blank"
-            rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick(partner.id, {
+      <div data-nosnippet="">
+        <p className="eyebrow text-brand-700">Small cleanout option</p>
+        <h3 className="mt-1 font-display text-lg uppercase tracking-tight text-ink">
+          Only have a few bulky items? Skip the dumpster
+        </h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">
+          For single-item pickups, furniture, or garage cleanouts that don’t fill a roll-off bin,
+          full-service junk removal can cost less than renting a container.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {junkPartners.map((partner, idx) => (
+            <a
+              key={`${partner.id}-${idx}`}
+              href={buildPartnerGoPath(partner.id, {
                 src: `${context}_junk`,
                 cat: partner.id === 'angi' ? 'waste' : undefined,
                 city,
                 state,
                 size,
                 slug,
-              })
-            }
-            className={idx === 0 ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
-          >
-            {partner.ctaLabel} →
-          </a>
-        ))}
+                from: pathname,
+              })}
+              target="_blank"
+              rel="sponsored noopener"
+              onClick={() =>
+                trackAffiliateClick(partner.id, {
+                  src: `${context}_junk`,
+                  cat: partner.id === 'angi' ? 'waste' : undefined,
+                  city,
+                  state,
+                  size,
+                  slug,
+                })
+              }
+              className={idx === 0 ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+            >
+              {partner.ctaLabel} →
+            </a>
+          ))}
+        </div>
+        <p className="mt-3 text-[11px] text-muted">
+          Affiliate partner link ·{' '}
+          <Link to="/disclosure" className="underline hover:text-brand-600">
+            Disclosure
+          </Link>
+        </p>
       </div>
-      <p className="mt-3 text-[11px] text-muted">
-        Affiliate partner link ·{' '}
-        <Link to="/disclosure" className="underline hover:text-brand-600">
-          Disclosure
-        </Link>
-      </p>
     </aside>
   );
 }
@@ -822,7 +827,10 @@ export function MobileMonetizationBar({
     : null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden">
+    <div
+      data-nosnippet=""
+      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden"
+    >
       <div className="flex gap-2">
         {call && (
           <a

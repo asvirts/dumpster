@@ -75,6 +75,7 @@ export function EsQuoteBox({ areaLabel, ...ctx }: EsQuoteContext & { areaLabel?:
       id="cotizaciones"
       className="card scroll-mt-24 overflow-hidden p-0"
       aria-label={heading}
+      data-nosnippet=""
       data-monetization-box=""
       data-monetization-context={ctx.src}
     >
@@ -124,24 +125,26 @@ export function EsJunkCallout(ctx: EsQuoteContext) {
 
   return (
     <aside className="border-2 border-charcoal-900 bg-brand-50 p-5 shadow-[4px_4px_0_0_#121417]">
-      <h2 className="font-display text-lg uppercase tracking-tight text-ink">
-        ¿Solo tiene unos cuantos muebles?
-      </h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">
-        Para uno o dos muebles o poca basura, puede salir más barato que vengan a recogerla y se la
-        lleven. En inglés se llama <em lang="en">junk removal</em>.
-      </p>
-      <div className="mt-4">
-        <EsPartnerLink
-          partner={partner}
-          ctx={{ ...ctx, src: `${ctx.src}_junk` }}
-          label="Comparar precios de recogida"
-          className="btn-primary text-xs"
-        />
+      <div data-nosnippet="">
+        <h2 className="font-display text-lg uppercase tracking-tight text-ink">
+          ¿Solo tiene unos cuantos muebles?
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-charcoal-700">
+          Para uno o dos muebles o poca basura, puede salir más barato que vengan a recogerla y se la
+          lleven. En inglés se llama <em lang="en">junk removal</em>.
+        </p>
+        <div className="mt-4">
+          <EsPartnerLink
+            partner={partner}
+            ctx={{ ...ctx, src: `${ctx.src}_junk` }}
+            label="Comparar precios de recogida"
+            className="btn-primary text-xs"
+          />
+        </div>
+        <p className="mt-3 text-[11px] text-muted">
+          <AffiliateNote />
+        </p>
       </div>
-      <p className="mt-3 text-[11px] text-muted">
-        <AffiliateNote />
-      </p>
     </aside>
   );
 }
@@ -152,7 +155,10 @@ export function EsMobileBar(ctx: EsQuoteContext) {
   if (!partner) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden">
+    <div
+      data-nosnippet=""
+      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-charcoal-900 bg-charcoal-900 p-3 sm:hidden"
+    >
       <EsPartnerLink
         partner={partner}
         ctx={{ ...ctx, src: `${ctx.src}_mobile_bar` }}

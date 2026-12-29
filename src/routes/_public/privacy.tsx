@@ -1,19 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { BRAND } from '../../lib/constants';
-import { pageTitle } from '../../lib/seo';
+import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Privacy Policy');
-const DESCRIPTION = `Privacy Policy for ${BRAND.name}, covering analytics, affiliate referral cookies, guide ads, and outbound links.`;
+const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering cookieless analytics, affiliate referral cookies, guide ads, and outbound partner links.`;
 
 export const Route = createFileRoute('/_public/privacy')({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: 'description', content: DESCRIPTION },
-      { property: 'og:title', content: TITLE },
-      { property: 'og:description', content: DESCRIPTION },
-    ],
-  }),
+  head: () =>
+    pageSeoHead({
+      path: '/privacy',
+      title: TITLE,
+      description: DESCRIPTION,
+    }),
   component: PrivacyPage,
 });
 

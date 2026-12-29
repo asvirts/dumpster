@@ -90,6 +90,7 @@ export function AmazonCleanoutGearBox({
     <section
       className="card p-6"
       aria-labelledby={headingId}
+      data-nosnippet=""
       data-monetization-amazon-gear=""
       data-monetization-context={context}
     >
