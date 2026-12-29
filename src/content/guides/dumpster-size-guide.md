@@ -1,7 +1,7 @@
 ---
 title: Dumpster Size Guide (10–40 Yard Dimensions & Projects)
 description: Choose the right roll-off dumpster size (10, 12, 15, 20, 30 or 40 yd) with exact dimensions, pickup-truck equivalents, weight caps & project pairings.
-updated: 2026-12-25
+updated: 2026-12-29
 category: basics
 ---
 
@@ -19,6 +19,8 @@ Renting one size too small forces an expensive second haul, while renting a larg
 | [20 yard](/sizes/20-yard) | 22 × 8 × 4.5 ft | ~6 loads | 2–4 tons | Roof tear-off (up to 30 sq), whole-home cleanout |
 | [30 yard](/sizes/30-yard) | 22 × 8 × 6 ft | ~9 loads | 3–5 tons | Whole-house remodel, estate cleanout, siding/windows |
 | [40 yard](/sizes/40-yard) | 22 × 8 × 8 ft | ~12 loads | 4–6+ tons | Commercial construction, major demo, warehouse cleanout |
+
+Running a business that needs weekly trash pickup instead? Front-load bins start with the [2-yard dumpster](/sizes/2-yard) (6 × 3 × 3 ft, about 10–12 trash bags) and go up to [8 yards](/sizes/8-yard).
 
 Need exact clearance specs and FAQs for a single box? Browse our [interactive dumpster sizes comparison](/sizes) for dedicated pages on every container size.
 

@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import type { AppDb } from './db';
 import * as schema from './schema';
-import { D1_IN_CHUNK_SIZE, chunkArray, getStateDirectory, searchOperators } from './search';
+import { D1_IN_CHUNK_SIZE, chunkArray, getListedStates, getStateDirectory, searchOperators } from './search';
 
 const D1_MAX_BOUND_PARAMS = 100;
 
@@ -298,6 +298,39 @@ describe('searchOperators under D1 100 bound-parameter limit', () => {
     const emptyCities = res!.cities.filter((c) => c.operatorCount === 0);
     expect(activeCities.map((c) => c.slug)).toEqual(['austin']);
     expect(emptyCities.map((c) => c.slug)).toEqual(['waco']);
+
+    sqlite.close();
+  });
+
+  test('haulers that serve only ZIP codes are listed under their home state', async () => {
+    const { sqlite, db } = createTestDb();
+    sqlite.exec(`
+      INSERT INTO cities (id, name, state, slug, state_slug, lat, lng) VALUES
+        ('chi', 'Chicago', 'IL', 'chicago', 'il', 41.9, -87.6),
+        ('ric', 'Richmond', 'VA', 'richmond', 'va', 37.5, -77.4);
+      INSERT INTO operators (id, name, slug, hq_state, verification_status, is_published, is_broker) VALUES
+        ('city', 'City Co', 'city-co', 'IL', 'verified', 1, 0),
+        ('zip-il', 'Zip IL', 'zip-il', 'IL', 'verified', 1, 0),
+        ('zip-va', 'Zip VA', 'zip-va', 'VA', 'verified', 1, 0),
+        ('no-page', 'No State Page', 'no-page', 'WY', 'verified', 1, 0),
+        ('hidden', 'Hidden', 'hidden', 'IL', 'verified', 0, 0),
+        ('pending', 'Pending', 'pending', 'IL', 'pending', 1, 0),
+        ('broker', 'Broker', 'broker', 'IL', 'verified', 1, 1);
+      INSERT INTO operator_service_areas (id, operator_id, city_id, zip) VALUES
+        ('a1', 'city', 'chi', NULL), ('a2', 'city', NULL, '60134'),
+        ('a3', 'zip-il', NULL, '60134'), ('a4', 'zip-va', NULL, '20175');
+    `);
+
+    const il = await getStateDirectory(db, 'il');
+    expect(il!.operators.map((o) => o.slug)).toEqual(['city-co', 'zip-il']);
+    const va = await getStateDirectory(db, 'va');
+    expect(va!.operators.map((o) => o.slug)).toEqual(['zip-va']);
+
+    const states = await getListedStates(db);
+    expect(states.map((s) => [s.stateSlug, s.cityCount, s.operatorCount])).toEqual([
+      ['il', 1, 2],
+      ['va', 0, 1],
+    ]);
 
     sqlite.close();
   });

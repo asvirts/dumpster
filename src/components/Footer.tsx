@@ -123,6 +123,15 @@ export function Footer() {
             ))}
             <li>
               <Link
+                to="/sizes/$slug"
+                params={{ slug: '2-yard' }}
+                className="text-charcoal-300 no-underline hover:text-brand-400"
+              >
+                2 yard dumpster rental
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/sizes"
                 hash="commercial-sizes"
                 className="text-charcoal-300 no-underline hover:text-brand-400"

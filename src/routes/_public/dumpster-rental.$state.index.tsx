@@ -122,7 +122,7 @@ function StateDirectoryPage() {
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {operators.length === 0
               ? `Expanding direct local operator coverage across ${state.name}`
-              : `${operators.length} verified operator${operators.length === 1 ? '' : 's'} across ${listed.length} active cit${listed.length === 1 ? 'y' : 'ies'}`}
+              : `${operators.length} verified operator${operators.length === 1 ? '' : 's'}${listed.length > 0 ? ` across ${listed.length} active cit${listed.length === 1 ? 'y' : 'ies'}` : ` in ${state.name}`}`}
           </p>
         </div>
       </div>
@@ -156,7 +156,7 @@ function StateDirectoryPage() {
               ))}
             </ul>
           </section>
-        ) : (
+        ) : operators.length > 0 ? null : (
           <section className="card border-2 border-dashed border-charcoal-300 p-6">
             <p className="eyebrow text-brand-600">Directory coverage</p>
             <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
