@@ -231,7 +231,7 @@ function OperatorPage() {
               <a
                 href={contact.website.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow noopener noreferrer"
                 className={contact.phone ? 'btn-outline-light' : 'btn-primary'}
               >
                 Visit Website ({contact.website.label}) ↗
@@ -367,7 +367,7 @@ function OperatorPage() {
                     <a
                       href={contact.website.href}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="nofollow noopener noreferrer"
                       className="break-all text-brand-600 underline decoration-2 underline-offset-2 hover:text-brand-700"
                     >
                       {contact.website.label} ↗
@@ -537,7 +537,7 @@ function OperatorPage() {
                   <a
                     href={contact.website.href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="nofollow noopener noreferrer"
                     className={
                       contact.phone
                         ? 'btn-secondary w-full justify-center text-xs'
@@ -605,7 +605,7 @@ function OperatorPage() {
               <a
                 href={contact.website.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow noopener noreferrer"
                 className={
                   contact.phone
                     ? 'btn-secondary flex-1 bg-white text-center text-xs'

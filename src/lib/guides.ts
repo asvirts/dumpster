@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 const guideFrontmatterSchema = z.object({
   title: z.string(),
+  /** Shorter <title> for guides whose on-page title is too long for search results. */
+  seoTitle: z.string().optional(),
   description: z.string(),
   category: z.string().default('general'),
   draft: z.boolean().default(false),
@@ -24,6 +26,7 @@ export interface GuideFaq {
 export interface Guide {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   category: string;
   draft: boolean;
@@ -129,6 +132,7 @@ export function parseGuideMarkdown(slug: string, raw: string): Guide {
   return {
     slug,
     title: parsed.title,
+    seoTitle: parsed.seoTitle,
     description: parsed.description,
     category: parsed.category,
     draft: parsed.draft,

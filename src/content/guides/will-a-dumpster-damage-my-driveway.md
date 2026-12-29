@@ -1,5 +1,6 @@
 ---
 title: Will a Dumpster Damage My Driveway? Surface Protection Guide (2027)
+seoTitle: "Will a Dumpster Damage My Driveway? Protection Guide (2027)"
 description: Will a roll-off dumpster crack concrete, asphalt, or pavers? Exact plywood specs, axle weight math, and 5 steps to prevent driveway scratches and cracks.
 updated: 2026-12-27
 category: basics

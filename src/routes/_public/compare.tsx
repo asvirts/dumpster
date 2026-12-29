@@ -69,7 +69,7 @@ function ComparePage() {
               <a
                 href={contact.website.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow noopener noreferrer"
                 className="text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
               >
                 {contact.website.label} ↗

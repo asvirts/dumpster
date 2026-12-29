@@ -14,7 +14,7 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
     expect(src).toContain('getOperatorContact');
     expect(src).toContain('contact.phone.href');
     expect(src).toContain('contact.website.href');
-    expect(src).toContain('rel="noopener noreferrer"');
+    expect(src).toContain('rel="nofollow noopener noreferrer"');
     expect(src).not.toContain('buildPartnerGoPath');
     expect(src).not.toContain('/go/angi');
     expect(src).not.toContain('trackAffiliateClick');
@@ -26,7 +26,7 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
     expect(src).toContain('getVisibleOperatorSpecRows');
     expect(src).toContain('contact.phone.href');
     expect(src).toContain('contact.website.href');
-    expect(src).toContain('rel="noopener noreferrer"');
+    expect(src).toContain('rel="nofollow noopener noreferrer"');
     expect(src).not.toContain("? `~${op.includedTonnage} tons` : '—'");
     expect(src).not.toContain("? `~${formatCurrency(op.overageRate)}/ton` : '—'");
     expect(src).not.toContain('<HeroQuoteCta');
@@ -49,7 +49,7 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
     expect(src).toContain('Direct contact');
     expect(src).toContain('contact.phone.href');
     expect(src).toContain('contact.website.href');
-    expect(src).toContain('rel="noopener noreferrer"');
+    expect(src).toContain('rel="nofollow noopener noreferrer"');
     expect(src).not.toContain('buildPartnerGoPath');
     expect(src).not.toContain('city_table');
     expect(src).not.toContain('InlineQuoteStrip');
@@ -69,7 +69,7 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
     expect(src).not.toContain('buildPartnerGoPath');
     expect(src).toContain('contact.phone.href');
     expect(src).toContain('contact.website.href');
-    expect(src).toContain('rel="noopener noreferrer"');
+    expect(src).toContain('rel="nofollow noopener noreferrer"');
 
     const operatorsSectionIdx = src.indexOf('id="state-operators"');
     const partnerBoxIdx = src.indexOf('<PartnerQuoteBox');

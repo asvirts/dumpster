@@ -278,7 +278,7 @@ function ServiceDetailPage() {
                         <a
                           href={contact.website.href}
                           target="_blank"
-                          rel="noopener noreferrer"
+                          rel="nofollow noopener noreferrer"
                           className="btn-secondary py-1.5 text-xs"
                         >
                           Website ↗<span className="sr-only"> — {op.name}</span>

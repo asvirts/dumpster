@@ -77,6 +77,15 @@ export function pageTitle(parts: string | string[]): string {
   return [...list, BRAND.name].join(' | ');
 }
 
+/** Guide titles keep the site name only when the whole title stays short enough for search results. */
+const GUIDE_TITLE_MAX = 65;
+
+export function guidePageTitle(guide: { title: string; seoTitle?: string }): string {
+  const base = guide.seoTitle ?? guide.title;
+  const branded = pageTitle(base);
+  return branded.length <= GUIDE_TITLE_MAX ? branded : base;
+}
+
 /**
  * Meta description capped at `max` characters, cut at a word boundary with an ellipsis rather
  * than mid-word. Whitespace is collapsed.

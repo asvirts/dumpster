@@ -1,5 +1,6 @@
 ---
 title: Waste Management vs. Local Dumpster Rental: Prices & Broker Markups
+seoTitle: "Waste Management vs. Local Dumpster Rental: Prices & Markups"
 description: Compare Waste Management, Republic Services, national brokers (Budget Dumpster), and local haulers: 2027 prices, hidden fees, delivery speed, and savings.
 updated: 2026-12-29
 category: comparisons

@@ -1,19 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { BRAND } from '../../lib/constants';
-import { pageTitle } from '../../lib/seo';
+import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Terms of Use');
 const DESCRIPTION = `Terms of Use for ${BRAND.name}, covering directory accuracy, pricing estimates, and third-party partner links.`;
 
 export const Route = createFileRoute('/_public/terms')({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: 'description', content: DESCRIPTION },
-      { property: 'og:title', content: TITLE },
-      { property: 'og:description', content: DESCRIPTION },
-    ],
-  }),
+  head: () =>
+    pageSeoHead({
+      path: '/terms',
+      title: TITLE,
+      description: DESCRIPTION,
+    }),
   component: TermsPage,
 });
 
