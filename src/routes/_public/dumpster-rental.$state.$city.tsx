@@ -411,7 +411,7 @@ function CityPage() {
                                 <a
                                   href={contact.website.href}
                                   target="_blank"
-                                  rel="noopener noreferrer"
+                                  rel="nofollow noopener noreferrer"
                                   className="whitespace-nowrap font-semibold text-charcoal-700 no-underline hover:text-brand-600 hover:underline"
                                 >
                                   Website ↗

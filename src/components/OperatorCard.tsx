@@ -123,7 +123,7 @@ export function OperatorCard({
           <a
             href={contact.website.href}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="nofollow noopener noreferrer"
             className="btn-secondary text-xs"
           >
             Website ↗<span className="sr-only"> — {op.name} ({contact.website.label})</span>

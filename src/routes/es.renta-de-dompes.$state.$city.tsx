@@ -81,7 +81,7 @@ function EsOperatorCard({ op }: { op: OperatorResult }) {
           <a
             href={contact.website.href}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="nofollow noopener noreferrer"
             className="btn-secondary text-xs"
           >
             Sitio web ↗<span className="sr-only"> de {op.name}</span>
