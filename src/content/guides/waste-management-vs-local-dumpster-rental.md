@@ -1,7 +1,7 @@
 ---
 title: Waste Management vs. Local Dumpster Rental: Prices & Broker Markups
 description: Compare Waste Management, Republic Services, national brokers (Budget Dumpster), and local haulers: 2027 prices, hidden fees, delivery speed, and savings.
-updated: 2026-12-25
+updated: 2026-12-29
 category: comparisons
 ---
 
@@ -57,6 +57,6 @@ In most US metros, booking directly with an independent local operator saves $75
 Yes. National ordering platforms like Budget Dumpster coordinate orders nationwide by subcontracting deliveries to local waste haulers in each city. They can be convenient for multi-state commercial accounts, though direct local operators usually offer faster dispatch and lower single-rental pricing.
 
 ### When should I use Waste Management or Republic Services instead of a local operator?
-Large national haulers are often the best fit for ongoing weekly commercial front-load trash service ([2- to 8-yard dumpsters](/sizes)), multi-site corporate construction accounts, or rural counties where independent roll-off operators do not have yard coverage.
+Large national haulers are often the best fit for ongoing weekly commercial front-load trash service ([2-yard](/sizes/2-yard) to [8-yard dumpsters](/sizes/8-yard)), multi-site corporate construction accounts, or rural counties where independent roll-off operators do not have yard coverage.
 
 **Related guides:** [Dumpster rental cost factors & hidden fees](/guides/dumpster-rental-cost-factors) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Same-day dumpster rental](/services/same-day-dumpster-rental) · [Residential vs. commercial rentals](/guides/residential-vs-commercial)

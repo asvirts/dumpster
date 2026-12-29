@@ -1,7 +1,7 @@
 ---
 title: How Much Do Dumpster Rentals Cost in 2027?
 description: Dumpster rental prices run $250–$850 for a 7-day rental in 2027. Compare affordable local pricing by size (10–40 yd), weight limits, fees & cheap alternatives.
-updated: 2026-12-25
+updated: 2026-12-29
 category: basics
 image: /guides/how-much-do-dumpster-rentals-cost.jpg
 imageAlt: Green roll-off dumpster parked beside a brown building
@@ -23,6 +23,8 @@ National figures are useful for budgeting, but local tipping fees and weight lim
 | [20-yard](/sizes/20-yard) | $350–$575 | 2–4 tons | Roof tear-offs, whole-home cleanouts, multi-room remodels (most popular) |
 | [30-yard](/sizes/30-yard) | $450–$725 | 3–5 tons | Major renovations, estate cleanouts, siding/window replacement |
 | [40-yard](/sizes/40-yard) | $550–$875+ | 4–6+ tons | Commercial jobs, major demolition, high-volume lightweight debris |
+
+Those are one-time roll-off prices. Businesses with weekly pickup pay by the month instead: a [2-yard dumpster](/sizes/2-yard) typically costs $80–$175 per month, and an [8-yard](/sizes/8-yard) runs $175–$350.
 
 Prices run higher in dense coastal and Northeast metros (such as [New York City](/dumpster-rental/ny/new-york), [Boston](/dumpster-rental/ma/boston), and [San Francisco](/dumpster-rental/ca/san-francisco)) and lower in Midwest and Southern markets like [Chicago](/dumpster-rental/il/chicago), [Tampa](/dumpster-rental/fl/tampa), [Denver](/dumpster-rental/co/denver), and [Houston](/dumpster-rental/tx/houston). A 20-yard roll-off that costs $380 in one metro can easily top $650–$800 in another.
 

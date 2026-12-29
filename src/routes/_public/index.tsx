@@ -19,7 +19,7 @@ import {
   webSiteJsonLd,
 } from '../../lib/seo';
 import { getAllServiceSpecs } from '../../lib/services';
-import { getRollOffSizeSpecs } from '../../lib/sizes';
+import { getCommercialSizeSpecs, getRollOffSizeSpecs } from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getHomeData } from '../../server/public';
 import { Route as RootRoute } from '../__root';
@@ -200,6 +200,19 @@ function HomePage() {
               </li>
             ))}
           </ul>
+          <p className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm text-charcoal-300">
+            <span>Weekly pickup for a business:</span>
+            {getCommercialSizeSpecs().map((s) => (
+              <Link
+                key={s.slug}
+                to="/sizes/$slug"
+                params={{ slug: s.slug }}
+                className="font-semibold text-brand-400 hover:text-brand-500"
+              >
+                {s.yards} yard dumpster
+              </Link>
+            ))}
+          </p>
         </div>
       </section>
 

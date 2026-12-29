@@ -5,6 +5,7 @@ import { getAllEsGuides } from '../lib/es-guides';
 import { getAllGuides } from '../lib/guides';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
 import { getAllServiceSpecs } from '../lib/services';
+import { getZipOnlyOperators } from '../lib/search';
 import { siteUrl } from '../lib/site';
 import { getAllSizeSpecs } from '../lib/sizes';
 import {
@@ -106,6 +107,12 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
       const list = stateLastmods.get(c.stateSlug) ?? [];
       list.push(cityPageLastmod(c.updatedAt, [c.listingLastmod]));
       stateLastmods.set(c.stateSlug, list);
+    }
+    for (const op of await getZipOnlyOperators(db)) {
+      const stateSlug = op.hqState!.toLowerCase();
+      const list = stateLastmods.get(stateSlug) ?? [];
+      list.push(maxLastmod(op.lastVerifiedAt ?? op.updatedAt));
+      stateLastmods.set(stateSlug, list);
     }
     for (const [stateSlug, lastmods] of stateLastmods) {
       entries.push({

@@ -1,7 +1,7 @@
 ---
 title: Residential vs. Commercial Dumpster Rentals Compared
 description: Compare residential vs. commercial roll-off dumpster rentals: container sizes, driveway protection, weight limits, permits, billing, and swap schedules.
-updated: 2026-12-25
+updated: 2026-12-29
 category: basics
 ---
 
@@ -55,7 +55,7 @@ Yes. Homeowners doing whole-house gut renovations, estate cleanouts, or major ad
 One-off commercial and residential drops usually cost the same for identical sizes and tonnage. Contractors save money on multi-haul projects through volume swap discounts, account billing, and clean-load recycling rates for sorted concrete, wood, or metal.
 
 ### What is the difference between a permanent commercial dumpster and a roll-off?
-Permanent commercial dumpsters (front-load 2- to 8-yard bins with plastic lids) sit behind restaurants, offices, and apartments for recurring weekly trash collection. Temporary roll-off dumpsters (10 to 40 yards, open top) are delivered on flatbed trucks for short-term construction, cleanout, and remodel projects.
+Permanent commercial dumpsters (front-load [2-yard](/sizes/2-yard) to [8-yard](/sizes/8-yard) bins with plastic lids) sit behind restaurants, offices, and apartments for recurring weekly trash collection. Temporary roll-off dumpsters (10 to 40 yards, open top) are delivered on flatbed trucks for short-term construction, cleanout, and remodel projects.
 
 ### How do I protect my driveway when renting a residential dumpster?
 Ask for a driveway-safe local operator and request 2×6 wooden boards or thick plywood sheets beneath the container's rear wheels and front rails. Avoid placing heavy loads on freshly poured concrete, steep slopes, or soft asphalt during peak afternoon summer heat.

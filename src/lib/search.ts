@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, notExists, sql } from 'drizzle-orm';
 import type { AppDb } from './db';
 import {
   cities,
@@ -456,6 +456,55 @@ export type ListedStateSummary = {
 };
 
 /**
+ * Verified, non-broker published operators that serve only ZIP codes, not a city we have a page
+ * for. No city page lists them, so state pages do, under their HQ state.
+ */
+export async function getZipOnlyOperators(db: AppDb, stateSlug?: string) {
+  return db
+    .select({
+      id: operators.id,
+      name: operators.name,
+      slug: operators.slug,
+      phone: operators.phone,
+      website: operators.website,
+      hqCity: operators.hqCity,
+      hqState: operators.hqState,
+      pricingMin: operators.pricingMin,
+      pricingMax: operators.pricingMax,
+      lastVerifiedAt: operators.lastVerifiedAt,
+      updatedAt: operators.updatedAt,
+    })
+    .from(operators)
+    .where(
+      and(
+        eq(operators.isPublished, true),
+        eq(operators.isDemo, false),
+        eq(operators.isBroker, false),
+        eq(operators.verificationStatus, 'verified'),
+        // The state page exists only when the state has a city row.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(cities)
+            .where(sql`${cities.stateSlug} = lower(${operators.hqState})`),
+        ),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(operatorServiceAreas)
+            .where(
+              and(
+                eq(operatorServiceAreas.operatorId, operators.id),
+                sql`${operatorServiceAreas.cityId} is not null`,
+              ),
+            ),
+        ),
+        stateSlug ? sql`lower(${operators.hqState}) = ${stateSlug}` : undefined,
+      ),
+    );
+}
+
+/**
  * Every state with at least one verified, non-broker published operator, along with city and
  * operator counts. Powers homepage/footer internal linking to state directory pages.
  */
@@ -481,7 +530,14 @@ export async function getListedStates(db: AppDb): Promise<ListedStateSummary[]> 
     .groupBy(cities.state, cities.stateSlug)
     .orderBy(asc(cities.state));
 
-  return rows;
+  const byState = new Map(rows.map((r) => [r.stateSlug, r]));
+  for (const op of await getZipOnlyOperators(db)) {
+    const state = op.hqState!.toUpperCase();
+    const stateSlug = state.toLowerCase();
+    const row = byState.get(stateSlug) ?? { state, stateSlug, cityCount: 0, operatorCount: 0 };
+    byState.set(stateSlug, { ...row, operatorCount: Number(row.operatorCount) + 1 });
+  }
+  return [...byState.values()].sort((a, b) => a.state.localeCompare(b.state));
 }
 
 function groupBy<T, K extends string, V>(
@@ -501,7 +557,8 @@ function groupBy<T, K extends string, V>(
 
 /**
  * State landing data: every city in the state with its verified-operator count, plus the
- * verified, non-broker operators serving any of them (same public bar as city pages).
+ * verified, non-broker operators serving any of them (same public bar as city pages) or
+ * based in the state and serving only ZIP codes outside those cities.
  * Null when the state has no cities.
  */
 export async function getStateDirectory(db: AppDb, stateSlug: string) {
@@ -558,6 +615,13 @@ export async function getStateDirectory(db: AppDb, stateSlug: string) {
     const name = cityName.get(r.cityId as string);
     if (name && !existing.cityNames.includes(name)) existing.cityNames.push(name);
     operatorsById.set(r.id, existing);
+  }
+
+  for (const { lastVerifiedAt: _verified, updatedAt: _updated, ...op } of await getZipOnlyOperators(
+    db,
+    stateSlug,
+  )) {
+    operatorsById.set(op.id, { ...op, cityId: null, cityNames: [] });
   }
 
   return {
