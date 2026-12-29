@@ -41,7 +41,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     eyebrow: 'Job-site C&D roll-offs',
     seoTitle: 'Construction Dumpster Rental: 20–40 Yd Rates & Specs',
     seoDescription:
-      'Rent a 20-, 30-, or 40-yard construction dumpster ($350–$875+) direct from verified local haulers. Compare C&D weight caps, haul-and-swap rates & quotes.',
+      'Rent a 20-, 30-, or 40-yard construction dumpster ($350–$875+) direct from local haulers. Compare C&D weight caps, haul-and-swap rates & quotes.',
     tagline: 'Heavy-duty 20–40 yard roll-off containers for remodels, new builds & job sites',
     directAnswer:
       'A construction dumpster rental typically uses a 20-, 30-, or 40-yard open-top roll-off container and costs $350–$875+ for a 7-to-14-day rental with 2–6 tons included. Contractors and builders rely on local operators for fast haul-and-swap scheduling, C&D debris acceptance, and predictable per-ton overage pricing.',
@@ -98,7 +98,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     eyebrow: 'Driveway-safe home roll-offs',
     seoTitle: 'Residential Dumpster Rental: Driveway Sizes & Prices',
     seoDescription:
-      'Compare driveway-safe 10–20 yd residential dumpster rentals ($250–$575) from verified local operators. Low walls, board protection & transparent flat rates.',
+      'Compare driveway-safe 10–20 yd residential dumpster rentals ($250–$575) from local operators. Low walls, board protection & transparent flat rates.',
     tagline: 'Compact, driveway-friendly 10–20 yard containers for home cleanouts & remodels',
     directAnswer:
       'A residential dumpster rental typically uses a compact 10-, 12-, 15-, or 20-yard roll-off or rubber-wheel trailer and costs $250–$575 for a 7-day flat-rate rental. Designed to fit standard home driveways without city street permits, residential boxes have low side walls and swinging rear doors for easy hand loading.',
@@ -212,7 +212,7 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     eyebrow: 'Urgent & emergency roll-off dispatch',
     seoTitle: 'Same-Day Dumpster Rental: Fast Local Delivery & Quotes',
     seoDescription:
-      'Need a dumpster today? Compare verified local operators offering same-day and next-day roll-off delivery across US metros. Call for fast dispatch.',
+      'Need a dumpster today? Compare local operators offering same-day and next-day roll-off delivery across US metros. Call for fast dispatch.',
     tagline: 'Urgent same-day and next-day roll-off drop-off direct from local dispatch yards',
     directAnswer:
       'Same-day dumpster rental is available in most major US metros when you call an independent local operator early in the morning (typically before 10:00–11:00 AM local time). Pricing usually matches standard flat rates ($275–$650) or adds a modest $25–$75 rush fee, with 10-, 15-, and 20-yard containers having the highest same-day availability.',

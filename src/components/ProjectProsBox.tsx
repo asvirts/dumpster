@@ -31,7 +31,7 @@ export function ProjectProsBox({
   categories,
   eyebrow = 'Need a contractor for the job too?',
   heading,
-  subtext = 'Compare free, no-obligation quotes from prescreened local pros for the project behind your cleanout or remodel.',
+  subtext = 'Compare free, no-obligation quotes from local pros for the project behind your cleanout or remodel.',
   city,
   state,
   citySlug,

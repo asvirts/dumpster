@@ -199,8 +199,8 @@ export function cityPageDescription(opts: {
 
   const core =
     count >= MIN_COUNT_IN_TITLE
-      ? `Compare ${count} verified ${cityName}, ${state} dumpster haulers${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct phone & website listings.`
-      : `Compare verified local dumpster rentals in ${cityName}, ${state}${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct hauler specs & quotes.`;
+      ? `Compare ${count} local ${cityName}, ${state} dumpster haulers${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct phone & website listings.`
+      : `Compare local dumpster rentals in ${cityName}, ${state}${priceClause}. 10–40 yd roll-offs, ${featureClause}. Direct hauler specs & quotes.`;
   return metaDescription(core);
 }
 
@@ -242,7 +242,7 @@ export function operatorPageTitle(opts: {
 }
 
 /**
- * Conversion-focused SERP meta description for operator profiles: leads with verified status,
+ * Conversion-focused SERP meta description for operator profiles: leads with local hauler
  * location, pricing (published or area average), sizes, and direct-contact + comparison CTA.
  */
 export function operatorPageDescription(opts: {
@@ -287,7 +287,7 @@ export function operatorPageDescription(opts: {
       : 'Direct phone, website, accepted materials & container sizes.';
 
   return metaDescription(
-    `${opts.name}: verified dumpster rental${loc}${priceClause}. ${capitalize(perks.join(', '))}. ${cta}`,
+    `${opts.name}: local dumpster rental${loc}${priceClause}. ${capitalize(perks.join(', '))}. ${cta}`,
   );
 }
 
@@ -403,6 +403,11 @@ export function organizationJsonLd(siteUrl: string) {
     url: siteUrl,
     logo: `${siteUrl}/logo-mark.png`,
     description: BRAND.description,
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'Virts.dev',
+      url: 'https://virts.dev/',
+    },
   };
 }
 

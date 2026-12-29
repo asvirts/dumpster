@@ -319,7 +319,7 @@ export const SIZE_SPECS: readonly DumpsterSizeSpec[] = [
     nearbyYards: [10, 15],
     seoTitle: '12 Yard Dumpster Rental: Dimensions, Cost ($275–$475)',
     seoDescription:
-      'Compare 12-yard dumpster rental sizes (12–14×8×4 ft, ~3.5–4 truck loads) & $275–$475 pricing. Driveway-friendly roll-offs direct from verified local haulers.',
+      'Compare 12-yard dumpster rental sizes (12–14×8×4 ft, ~3.5–4 truck loads) & $275–$475 pricing. Driveway-friendly roll-offs direct from local haulers.',
     tagline: 'Driveway-friendly middle ground with 20% more volume than a 10-yard box',
     directAnswer:
       'A 12-yard dumpster typically measures 12–14 ft long by 8 ft wide by 4 ft tall, holds about 3.5–4 pickup truck loads (60–70 trash bags), and costs $275–$475 for a 7-day rental with 1.5–3 tons included. It keeps a compact residential driveway footprint while offering extra headroom for remodels and bulky junk.',

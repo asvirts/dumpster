@@ -68,10 +68,10 @@ function SizeDetailPage() {
   const operatorCoverageText = isCommercial
     ? 'Compare commercial waste & temporary roll-off quotes by city or ZIP'
     : exactOperatorCount > 0
-      ? `${exactOperatorCount} verified local hauler${exactOperatorCount === 1 ? '' : 's'} nationwide list ${spec.yards}-yard containers`
+      ? `${exactOperatorCount} local hauler${exactOperatorCount === 1 ? '' : 's'} nationwide list ${spec.yards}-yard containers`
       : nearbyOperatorCount > 0
-        ? `${nearbyOperatorCount} verified local haulers nationwide offer ${spec.yards}-yard or nearby ${spec.nearbyYards?.join('/')} yd containers`
-        : 'Compare verified local haulers by city or ZIP';
+        ? `${nearbyOperatorCount} local haulers nationwide offer ${spec.yards}-yard or nearby ${spec.nearbyYards?.join('/')} yd containers`
+        : 'Compare local haulers by city or ZIP';
 
   return (
     <>
@@ -315,7 +315,7 @@ function SizeDetailPage() {
               Rent a {spec.yards}-yard dumpster by city
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Choose your metro to compare verified local haulers, direct phone numbers &amp;
+              Choose your metro to compare local haulers, direct phone numbers &amp;
               websites, and city-specific permit rules.
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">

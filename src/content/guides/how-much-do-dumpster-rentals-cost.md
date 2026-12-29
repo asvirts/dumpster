@@ -55,7 +55,7 @@ Always ask two questions before booking: *"How many tons and days are included i
 
 ## Practical Tips to Get a Better Price
 
-1. **Book direct with a verified local hauler.** Compare published local price ranges by city (such as [Philadelphia](/dumpster-rental/pa/philadelphia), [Seattle](/dumpster-rental/wa/seattle), or [Minneapolis](/dumpster-rental/mn/minneapolis)) instead of calling national broker call centers.
+1. **Book direct with a local hauler.** Compare published local price ranges by city (such as [Philadelphia](/dumpster-rental/pa/philadelphia), [Seattle](/dumpster-rental/wa/seattle), or [Minneapolis](/dumpster-rental/mn/minneapolis)) instead of calling national broker call centers.
 2. **Size up once instead of hauling twice.** Upgrading from a [15-yard](/sizes/15-yard) to a [20-yard dumpster](/sizes/20-yard) typically adds $35–$75, while a second haul doubles your cost.
 3. **Keep heavy inert materials separate.** Pure concrete, brick, or dirt loads almost always cost less in a dedicated [10-yard heavy-debris box](/sizes/10-yard).
 4. **Tarp open containers before rain.** Wet drywall, carpet, and insulation absorb hundreds of pounds of water weight.
@@ -70,12 +70,12 @@ A 20-yard dumpster typically costs $350–$575 for a standard 7-day rental with 
 Dumpster bags (like [WM Bagster](/guides/bagster-vs-dumpster-rental)) or single-item [junk removal pickups](/guides/dumpster-rental-vs-junk-removal) can be cheaper for tiny 1–3 cubic yard loads under 1,000 lbs. Once a project reaches roughly 3 pickup truck loads or more, a 10- or 12-yard local roll-off is almost always the cheapest option per cubic yard.
 
 ### How do I find the cheapest dumpster rental prices near me?
-Compare all-in flat-rate quotes directly from 2–3 verified local operators instead of national brokers or big waste corporations (see [Waste Management vs. local dumpster rental](/guides/waste-management-vs-local-dumpster-rental)). Always confirm included tonnage, rental days, and fuel fees. The lowest advertised "starting at" price often costs more once overages hit.
+Compare all-in flat-rate quotes directly from 2–3 local operators instead of national brokers or big waste corporations (see [Waste Management vs. local dumpster rental](/guides/waste-management-vs-local-dumpster-rental)). Always confirm included tonnage, rental days, and fuel fees. The lowest advertised "starting at" price often costs more once overages hit.
 
 ### Can I put concrete or roofing shingles in a regular dumpster?
 Often yes, but both materials are extremely dense. Most haulers require a smaller 10-yard container or dedicated clean-load pricing for pure concrete, brick, or dirt so the truck stays within highway weight limits and you avoid heavy overage charges.
 
 ### Why do local haulers cost less than national dumpster brokers?
-National brokers do not own trucks. They take your order, add a $75–$200+ referral markup, and subcontract a local operator. Booking directly with a verified local hauler eliminates broker fees and lets you confirm delivery windows and weight rules straight with dispatch.
+National brokers do not own trucks. They take your order, add a $75–$200+ referral markup, and subcontract a local operator. Booking directly with a local hauler eliminates broker fees and lets you confirm delivery windows and weight rules straight with dispatch.
 
 **Related guides:** [Compare all sizes](/sizes) · [Dumpster vs. junk removal](/guides/dumpster-rental-vs-junk-removal) · [Bagster vs. dumpster](/guides/bagster-vs-dumpster-rental) · [Waste Management vs. local haulers](/guides/waste-management-vs-local-dumpster-rental) · [Cost factors](/guides/dumpster-rental-cost-factors) · [What can go in a dumpster](/guides/what-can-go-in-a-dumpster)

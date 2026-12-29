@@ -229,7 +229,7 @@ function GuideDetailPage() {
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {guide.slug.includes('roof') || guide.slug.includes('shingle') || guide.slug.includes('siding') ? (
                 <>
-                  Replacing gutters alongside a roof or exterior tear-off? Compare vetted local
+                  Replacing gutters alongside a roof or exterior tear-off? Compare local
                   installers at{' '}
                   <a href="https://gutterdone.app/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
                     Gutter Done

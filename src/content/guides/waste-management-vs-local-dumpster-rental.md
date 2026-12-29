@@ -8,13 +8,13 @@ category: comparisons
 
 Renting a roll-off dumpster from **Waste Management (WM)** or **Republic Services** typically costs **$450–$850+** for a residential 20-yard box once fuel, environmental, and administrative surcharges are added, often **$75–$200+ more** than booking the exact same container size from an **independent local operator** ($350–$575 typical flat rate).
 
-Knowing how **national waste corporations**, **national dumpster brokers**, and **verified local operators** price the same container helps you avoid broker markups and surprise fees.
+Knowing how **national waste corporations**, **national dumpster brokers**, and **independent local operators** price the same container helps you avoid broker markups and surprise fees.
 
 ## National Haulers vs. Brokers vs. Local Operators (2027)
 
 | Option | Examples | Typical 20-Yd Cost | Pricing Structure | Delivery Lead Time |
 |---|---|---|---|---|
-| **Verified Local Operators** | Regional family/independent fleets | **$350–$575** | All-in flat rate (days + tons stated upfront) | Same-day to 2 days |
+| **Independent Local Operators** | Regional family/independent fleets | **$350–$575** | All-in flat rate (days + tons stated upfront) | Same-day to 2 days |
 | **National Waste Corporations** | Waste Management (WM), Republic Services | $450–$850+ | Base haul + fuel/environmental/admin fees + per-ton | 2–5 business days |
 | **National Dumpster Brokers** | Budget Dumpster, Dumpsters.com, national call centers | $425–$750+ | Local operator rate + **$75–$200+ broker markup** | 1–4 business days (subcontracted) |
 

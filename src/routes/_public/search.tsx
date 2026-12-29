@@ -57,7 +57,7 @@ export const Route = createFileRoute('/_public/search')({
   head: ({ loaderData }) => {
     const city = loaderData?.city;
     const title = pageTitle(city ? `${city.name} Dumpster Rental` : 'Search');
-    const description = `Compare verified dumpster rental operators${city ? ` in ${city.name}, ${city.state}` : ''}.`;
+    const description = `Compare local dumpster rental operators${city ? ` in ${city.name}, ${city.state}` : ''}.`;
     return pageSeoHead({
       path: '/search',
       title,

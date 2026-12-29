@@ -30,6 +30,6 @@ export const faqs = [
   {
     question: 'Can I get same-day dumpster rental delivery?',
     answer:
-      'Yes. Many verified independent operators offer same-day or next-morning driveway delivery when you call early (typically before 10:00 AM local time). Browse our same-day dumpster rental hub or use the Same-Day filter on search to find fast local dispatch.',
+      'Yes. Many independent local operators offer same-day or next-morning driveway delivery when you call early (typically before 10:00 AM local time). Browse our same-day dumpster rental hub or use the Same-Day filter on search to find fast local dispatch.',
   },
 ];
