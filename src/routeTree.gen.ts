@@ -26,7 +26,9 @@ import { Route as AdminCitiesRouteImport } from './routes/admin/cities'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
 import { Route as AdminIndexnowRouteImport } from './routes/admin/indexnow'
 import { Route as AdminMonetizationRouteImport } from './routes/admin/monetization'
+import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiTrackCallRouteImport } from './routes/api/track-call'
+import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
 import { Route as EsIndexRouteImport } from './routes/es.index'
 import { Route as EsSlugRouteImport } from './routes/es.$slug'
 import { Route as GoPartnerRouteImport } from './routes/go.$partner'
@@ -37,9 +39,12 @@ import { Route as PublicServicesIndexRouteImport } from './routes/_public/servic
 import { Route as PublicServicesSlugRouteImport } from './routes/_public/services.$slug'
 import { Route as PublicSizesIndexRouteImport } from './routes/_public/sizes.index'
 import { Route as PublicSizesSlugRouteImport } from './routes/_public/sizes.$slug'
+import { Route as PublicUnlockTokenRouteImport } from './routes/_public/unlock.$token'
 import { Route as AdminOperatorsIndexRouteImport } from './routes/admin/operators.index'
 import { Route as AdminOperatorsIdRouteImport } from './routes/admin/operators.$id'
 import { Route as AdminOperatorsNewRouteImport } from './routes/admin/operators.new'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
+import { Route as ApiUnlockCheckoutRouteImport } from './routes/api/unlock/checkout'
 import { Route as PublicDumpsterRentalStateIndexRouteImport } from './routes/_public/dumpster-rental.$state.index'
 import { Route as PublicDumpsterRentalStateCityRouteImport } from './routes/_public/dumpster-rental.$state.$city'
 import { Route as EsRentaDeDompesStateCityRouteImport } from './routes/es.renta-de-dompes.$state.$city'
@@ -128,9 +133,19 @@ const AdminMonetizationRoute = AdminMonetizationRouteImport.update({
   path: '/monetization',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiLeadsRoute = ApiLeadsRouteImport.update({
+  id: '/api/leads',
+  path: '/api/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrackCallRoute = ApiTrackCallRouteImport.update({
   id: '/api/track-call',
   path: '/api/track-call',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUnsubscribeRoute = ApiUnsubscribeRouteImport.update({
+  id: '/api/unsubscribe',
+  path: '/api/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EsIndexRoute = EsIndexRouteImport.update({
@@ -183,6 +198,11 @@ const PublicSizesSlugRoute = PublicSizesSlugRouteImport.update({
   path: '/sizes/$slug',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicUnlockTokenRoute = PublicUnlockTokenRouteImport.update({
+  id: '/unlock/$token',
+  path: '/unlock/$token',
+  getParentRoute: () => PublicRoute,
+} as any)
 const AdminOperatorsIndexRoute = AdminOperatorsIndexRouteImport.update({
   id: '/operators/',
   path: '/operators/',
@@ -197,6 +217,16 @@ const AdminOperatorsNewRoute = AdminOperatorsNewRouteImport.update({
   id: '/operators/new',
   path: '/operators/new',
   getParentRoute: () => AdminRoute,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUnlockCheckoutRoute = ApiUnlockCheckoutRouteImport.update({
+  id: '/api/unlock/checkout',
+  path: '/api/unlock/checkout',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PublicDumpsterRentalStateIndexRoute =
   PublicDumpsterRentalStateIndexRouteImport.update({
@@ -233,7 +263,9 @@ export interface FileRoutesByFullPath {
   '/admin/import': typeof AdminImportRoute
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/admin/': typeof AdminIndexRoute
@@ -242,8 +274,11 @@ export interface FileRoutesByFullPath {
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
   '/sizes/$slug': typeof PublicSizesSlugRoute
+  '/unlock/$token': typeof PublicUnlockTokenRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
   '/guides/': typeof PublicGuidesIndexRoute
   '/services/': typeof PublicServicesIndexRoute
   '/sizes/': typeof PublicSizesIndexRoute
@@ -265,7 +300,9 @@ export interface FileRoutesByTo {
   '/admin/import': typeof AdminImportRoute
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/': typeof PublicIndexRoute
@@ -275,8 +312,11 @@ export interface FileRoutesByTo {
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
   '/sizes/$slug': typeof PublicSizesSlugRoute
+  '/unlock/$token': typeof PublicUnlockTokenRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
   '/guides': typeof PublicGuidesIndexRoute
   '/services': typeof PublicServicesIndexRoute
   '/sizes': typeof PublicSizesIndexRoute
@@ -302,7 +342,9 @@ export interface FileRoutesById {
   '/admin/import': typeof AdminImportRoute
   '/admin/indexnow': typeof AdminIndexnowRoute
   '/admin/monetization': typeof AdminMonetizationRoute
+  '/api/leads': typeof ApiLeadsRoute
   '/api/track-call': typeof ApiTrackCallRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/es/$slug': typeof EsSlugRoute
   '/go/$partner': typeof GoPartnerRoute
   '/_public/': typeof PublicIndexRoute
@@ -312,8 +354,11 @@ export interface FileRoutesById {
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
   '/_public/services/$slug': typeof PublicServicesSlugRoute
   '/_public/sizes/$slug': typeof PublicSizesSlugRoute
+  '/_public/unlock/$token': typeof PublicUnlockTokenRoute
   '/admin/operators/$id': typeof AdminOperatorsIdRoute
   '/admin/operators/new': typeof AdminOperatorsNewRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
   '/_public/services/': typeof PublicServicesIndexRoute
   '/_public/sizes/': typeof PublicSizesIndexRoute
@@ -340,7 +385,9 @@ export interface FileRouteTypes {
     | '/admin/import'
     | '/admin/indexnow'
     | '/admin/monetization'
+    | '/api/leads'
     | '/api/track-call'
+    | '/api/unsubscribe'
     | '/es/$slug'
     | '/go/$partner'
     | '/admin/'
@@ -349,8 +396,11 @@ export interface FileRouteTypes {
     | '/operator/$slug'
     | '/services/$slug'
     | '/sizes/$slug'
+    | '/unlock/$token'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/stripe/webhook'
+    | '/api/unlock/checkout'
     | '/guides/'
     | '/services/'
     | '/sizes/'
@@ -372,7 +422,9 @@ export interface FileRouteTypes {
     | '/admin/import'
     | '/admin/indexnow'
     | '/admin/monetization'
+    | '/api/leads'
     | '/api/track-call'
+    | '/api/unsubscribe'
     | '/es/$slug'
     | '/go/$partner'
     | '/'
@@ -382,8 +434,11 @@ export interface FileRouteTypes {
     | '/operator/$slug'
     | '/services/$slug'
     | '/sizes/$slug'
+    | '/unlock/$token'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/stripe/webhook'
+    | '/api/unlock/checkout'
     | '/guides'
     | '/services'
     | '/sizes'
@@ -408,7 +463,9 @@ export interface FileRouteTypes {
     | '/admin/import'
     | '/admin/indexnow'
     | '/admin/monetization'
+    | '/api/leads'
     | '/api/track-call'
+    | '/api/unsubscribe'
     | '/es/$slug'
     | '/go/$partner'
     | '/_public/'
@@ -418,8 +475,11 @@ export interface FileRouteTypes {
     | '/_public/operator/$slug'
     | '/_public/services/$slug'
     | '/_public/sizes/$slug'
+    | '/_public/unlock/$token'
     | '/admin/operators/$id'
     | '/admin/operators/new'
+    | '/api/stripe/webhook'
+    | '/api/unlock/checkout'
     | '/_public/guides/'
     | '/_public/services/'
     | '/_public/sizes/'
@@ -435,8 +495,12 @@ export interface RootRouteChildren {
   EsRoute: typeof EsRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiLeadsRoute: typeof ApiLeadsRoute
   ApiTrackCallRoute: typeof ApiTrackCallRoute
+  ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
   GoPartnerRoute: typeof GoPartnerRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
+  ApiUnlockCheckoutRoute: typeof ApiUnlockCheckoutRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -560,11 +624,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMonetizationRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/leads': {
+      id: '/api/leads'
+      path: '/api/leads'
+      fullPath: '/api/leads'
+      preLoaderRoute: typeof ApiLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/track-call': {
       id: '/api/track-call'
       path: '/api/track-call'
       fullPath: '/api/track-call'
       preLoaderRoute: typeof ApiTrackCallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/unsubscribe': {
+      id: '/api/unsubscribe'
+      path: '/api/unsubscribe'
+      fullPath: '/api/unsubscribe'
+      preLoaderRoute: typeof ApiUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/es/': {
@@ -637,6 +715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicSizesSlugRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/unlock/$token': {
+      id: '/_public/unlock/$token'
+      path: '/unlock/$token'
+      fullPath: '/unlock/$token'
+      preLoaderRoute: typeof PublicUnlockTokenRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/admin/operators/': {
       id: '/admin/operators/'
       path: '/operators'
@@ -657,6 +742,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/operators/new'
       preLoaderRoute: typeof AdminOperatorsNewRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/unlock/checkout': {
+      id: '/api/unlock/checkout'
+      path: '/api/unlock/checkout'
+      fullPath: '/api/unlock/checkout'
+      preLoaderRoute: typeof ApiUnlockCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_public/dumpster-rental/$state/': {
       id: '/_public/dumpster-rental/$state/'
@@ -694,6 +793,7 @@ interface PublicRouteChildren {
   PublicOperatorSlugRoute: typeof PublicOperatorSlugRoute
   PublicServicesSlugRoute: typeof PublicServicesSlugRoute
   PublicSizesSlugRoute: typeof PublicSizesSlugRoute
+  PublicUnlockTokenRoute: typeof PublicUnlockTokenRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicServicesIndexRoute: typeof PublicServicesIndexRoute
   PublicSizesIndexRoute: typeof PublicSizesIndexRoute
@@ -713,6 +813,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicOperatorSlugRoute: PublicOperatorSlugRoute,
   PublicServicesSlugRoute: PublicServicesSlugRoute,
   PublicSizesSlugRoute: PublicSizesSlugRoute,
+  PublicUnlockTokenRoute: PublicUnlockTokenRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicServicesIndexRoute: PublicServicesIndexRoute,
   PublicSizesIndexRoute: PublicSizesIndexRoute,
@@ -767,8 +868,12 @@ const rootRouteChildren: RootRouteChildren = {
   EsRoute: EsRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiLeadsRoute: ApiLeadsRoute,
   ApiTrackCallRoute: ApiTrackCallRoute,
+  ApiUnsubscribeRoute: ApiUnsubscribeRoute,
   GoPartnerRoute: GoPartnerRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
+  ApiUnlockCheckoutRoute: ApiUnlockCheckoutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

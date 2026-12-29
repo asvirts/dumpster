@@ -487,8 +487,14 @@ function extractUtmProps(search: string): Record<string, string> {
   return out;
 }
 
+/** Pages whose URL is a credential, so no analytics script may see it. */
+export function isSecretLinkPath(pathname: string): boolean {
+  return pathname.startsWith('/unlock/');
+}
+
 function isExcludedPath(pathname: string): boolean {
-  return pathname.startsWith('/admin');
+  // Unlock links are secret: whoever has the URL can see the lead.
+  return pathname.startsWith('/admin') || isSecretLinkPath(pathname);
 }
 
 function buildPayload(

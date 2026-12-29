@@ -817,10 +817,13 @@ export interface MobileMonetizationBarProps {
   stateSlug?: string;
   size?: string;
   slug?: string;
+  /** The page has our own quote form: point the button there instead of at a partner. */
+  hasQuoteForm?: boolean;
 }
 
 export function MobileMonetizationBar({
   context,
+  hasQuoteForm,
   city,
   state,
   citySlug,
@@ -834,7 +837,7 @@ export function MobileMonetizationBar({
   const call = monetization.call;
   const primaryPartner = monetization.dumpsterPartners[0] ?? null;
 
-  if (!call && !primaryPartner) return null;
+  if (!call && !primaryPartner && !hasQuoteForm) return null;
 
   const onlineHref = primaryPartner
     ? buildPartnerGoPath(primaryPartner.id, {
@@ -872,10 +875,24 @@ export function MobileMonetizationBar({
             className="btn-primary flex-1 justify-center text-center text-xs"
           >
             <PhoneIcon />
-            <span>{primaryPartner ? 'Call for Quote' : `Call ${call.displayPhone}`}</span>
+            <span>
+              {primaryPartner || hasQuoteForm ? 'Call for Quote' : `Call ${call.displayPhone}`}
+            </span>
           </a>
         )}
-        {primaryPartner && onlineHref && (
+        {hasQuoteForm && (
+          <a
+            href="#get-quote"
+            className={
+              call
+                ? 'btn-secondary flex-1 bg-white text-center text-xs'
+                : 'btn-primary flex-1 text-center text-xs'
+            }
+          >
+            Get a Quote
+          </a>
+        )}
+        {!hasQuoteForm && primaryPartner && onlineHref && (
           <a
             href={onlineHref}
             target="_blank"

@@ -64,6 +64,13 @@ function DisclosurePage() {
           images — always check current pricing and availability directly on Amazon before ordering.
         </p>
 
+        <h2>Quote Requests</h2>
+        <p>
+          When you send a quote request through the form on {BRAND.name}, the local dumpster company
+          that takes it may pay us a one-time fee for your contact details. You pay us nothing. See
+          our <Link to="/privacy">Privacy Policy</Link> for what we share and when.
+        </p>
+
         <h2>Pay-Per-Call Connections</h2>
         <p>
           Where phone quote buttons or call-for-quote numbers appear on {BRAND.name}, calls may be

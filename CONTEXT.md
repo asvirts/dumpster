@@ -16,6 +16,16 @@ _Avoid_: customer, user, shopper
 An external marketplace or pay-per-call network integrated for quote monetization (e.g., Thumbtack, Angi, Bark, LoadUp, 1-800-GOT-JUNK?, Service Direct, eLocal).
 _Avoid_: advertiser (except in formal legal/FTC disclosure copy)
 
+**Lead**:
+One quote request sent through the on-site form.
+_Avoid_: inquiry, ticket, job
+
+**Offer**:
+A lead shown to one operator with the contact details hidden, through a private unlock link.
+
+**Unlock**:
+An operator paying once to get a lead's contact details, exclusively.
+
 **Go redirect (`/go/$partner`)**:
 The server-side outbound affiliate redirect that appends sub-ID attribution and logs clicks to `events`.
 
