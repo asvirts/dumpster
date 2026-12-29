@@ -5,6 +5,20 @@ const SESSION_IDLE_MS = 30 * 60 * 1000;
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 const UUID_V7_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export const ATTR_COOKIE_NAME = 'fad_attr';
+const ATTR_STORAGE_KEY = 'fad_attr';
+const ATTR_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+const PAID_MEDIUM_RE = /^(cpc|ppc|paid|paidsearch|sem)$/i;
+
+export type PaidAttribution = {
+  msclkid?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+};
+
 export type AffiliateNetwork = 'amazon' | 'cj' | 'direct' | 'other';
 
 const BOT_UA_RE =
@@ -24,8 +38,11 @@ interface StoredSession {
 }
 
 let runtimeConfig: { token: string; host: string } | null = null;
+let runtimeUetId: string | null = null;
+let uetLoaded = false;
 let memoryDistinctId: string | null = null;
 let memorySession: StoredSession | null = null;
+let memoryAttribution: PaidAttribution | null = null;
 let flushActivePageLeave: (() => void) | null = null;
 let cleanupActivePageLeave: (() => void) | null = null;
 
@@ -83,8 +100,11 @@ export function resetAnalyticsState(): void {
   }
   flushActivePageLeave = null;
   runtimeConfig = null;
+  runtimeUetId = null;
+  uetLoaded = false;
   memoryDistinctId = null;
   memorySession = null;
+  memoryAttribution = null;
 }
 
 export function configurePostHog(config?: PostHogConfig): void {
@@ -92,6 +112,11 @@ export function configurePostHog(config?: PostHogConfig): void {
   if (!token) return;
   const host = (cleanString(config?.host) ?? DEFAULT_POSTHOG_HOST).replace(/\/+$/, '');
   runtimeConfig = { token, host };
+}
+
+export function configureMicrosoftUet(uetId?: string | null): void {
+  const cleaned = cleanString(uetId);
+  runtimeUetId = cleaned && /^[A-Za-z0-9_-]{4,64}$/.test(cleaned) ? cleaned : null;
 }
 
 function getPostHogConfig(): { token: string; host: string } | null {
@@ -237,11 +262,226 @@ function getDeviceType(): 'Mobile' | 'Tablet' | 'Desktop' {
   return 'Desktop';
 }
 
+function cleanAttributionValue(value: unknown, maxLen = 128): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, maxLen);
+}
+
+function sanitizeAttribution(raw: Record<string, unknown>): PaidAttribution {
+  const out: PaidAttribution = {};
+  const msclkid = cleanAttributionValue(raw.msclkid, 128);
+  const utm_source = cleanAttributionValue(raw.utm_source, 80);
+  const utm_medium = cleanAttributionValue(raw.utm_medium, 80);
+  const utm_campaign = cleanAttributionValue(raw.utm_campaign, 120);
+  const utm_term = cleanAttributionValue(raw.utm_term, 120);
+  const utm_content = cleanAttributionValue(raw.utm_content, 120);
+  if (msclkid) out.msclkid = msclkid;
+  if (utm_source) out.utm_source = utm_source;
+  if (utm_medium) out.utm_medium = utm_medium;
+  if (utm_campaign) out.utm_campaign = utm_campaign;
+  if (utm_term) out.utm_term = utm_term;
+  if (utm_content) out.utm_content = utm_content;
+  return out;
+}
+
+/**
+ * Parse a `fad_attr` attribution payload from either raw JSON or a full `Cookie` header string.
+ */
+export function parseAttributionCookie(raw: string | null | undefined): PaidAttribution {
+  if (!raw || typeof raw !== 'string') return {};
+  let candidate = raw.trim();
+  if (!candidate) return {};
+
+  if (!candidate.startsWith('{') && !candidate.startsWith('%7B') && !candidate.startsWith('%7b')) {
+    const parts = candidate.split(';');
+    let matched: string | null = null;
+    for (const part of parts) {
+      const eq = part.indexOf('=');
+      if (eq === -1) continue;
+      const name = part.slice(0, eq).trim();
+      if (name === ATTR_COOKIE_NAME) {
+        matched = part.slice(eq + 1).trim();
+        break;
+      }
+    }
+    if (!matched) return {};
+    candidate = matched;
+  }
+
+  try {
+    const decoded = candidate.startsWith('{') ? candidate : decodeURIComponent(candidate);
+    const parsed = JSON.parse(decoded) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return sanitizeAttribution(parsed as Record<string, unknown>);
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Derive a paid campaign slug from persisted attribution when the visit came from paid search.
+ * Returns `undefined` for organic / direct traffic.
+ */
+export function paidCampaignFromAttribution(
+  attr: PaidAttribution | null | undefined,
+): string | undefined {
+  if (!attr) return undefined;
+  const hasPaidClick = Boolean(attr.msclkid);
+  const hasPaidMedium = Boolean(attr.utm_medium && PAID_MEDIUM_RE.test(attr.utm_medium));
+  if (!hasPaidClick && !hasPaidMedium) return undefined;
+  if (attr.utm_campaign) return attr.utm_campaign;
+  return hasPaidClick ? 'msads' : 'paid';
+}
+
+export function readAttribution(): PaidAttribution {
+  const fromSession = parseAttributionCookie(readSessionStorage(ATTR_STORAGE_KEY));
+  if (Object.keys(fromSession).length > 0) {
+    memoryAttribution = fromSession;
+    return fromSession;
+  }
+  if (typeof document !== 'undefined' && typeof document.cookie === 'string' && document.cookie) {
+    const fromCookie = parseAttributionCookie(document.cookie);
+    if (Object.keys(fromCookie).length > 0) {
+      memoryAttribution = fromCookie;
+      return fromCookie;
+    }
+  }
+  return memoryAttribution ?? {};
+}
+
+/**
+ * Capture `msclkid` and `utm_*` from the current URL query string, merge with
+ * any existing attribution, and persist to `sessionStorage` + the `fad_attr`
+ * first-party cookie (30-day TTL) so `/go/$partner` and `/api/track-call` can read it.
+ */
+export function captureAttribution(search?: string): PaidAttribution {
+  const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  const existing = readAttribution();
+  if (!query) return existing;
+
+  const params = new URLSearchParams(query);
+  const incoming: Record<string, unknown> = {};
+  for (const key of [
+    'msclkid',
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_term',
+    'utm_content',
+  ]) {
+    const value = params.get(key);
+    if (value) incoming[key] = value;
+  }
+
+  const cleanIncoming = sanitizeAttribution(incoming);
+  if (Object.keys(cleanIncoming).length === 0) return existing;
+
+  const merged: PaidAttribution = { ...existing, ...cleanIncoming };
+  memoryAttribution = merged;
+  const serialized = JSON.stringify(merged);
+  writeSessionStorage(ATTR_STORAGE_KEY, serialized);
+
+  if (typeof document !== 'undefined') {
+    try {
+      const secure =
+        typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${ATTR_COOKIE_NAME}=${encodeURIComponent(serialized)}; Path=/; Max-Age=${ATTR_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+    } catch {
+      /* ignore cookie write failures in restricted environments */
+    }
+  }
+
+  return merged;
+}
+
+function canFireUet(): boolean {
+  if (!runtimeUetId) return false;
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    isLocalHostname() ||
+    isDoNotTrackEnabled() ||
+    isLikelyBot() ||
+    isPrerendering()
+  ) {
+    return false;
+  }
+  if (isExcludedPath(window.location.pathname)) return false;
+  return true;
+}
+
+type UetWindow = Window & {
+  uetq?: unknown[];
+  UET?: new (opts: Record<string, unknown>) => { push: (arg: string) => void };
+};
+
+/**
+ * Lazily inject Microsoft Advertising UET (`bat.js`) once when `MICROSOFT_UET_ID`
+ * is configured in Worker env. No-op on localhost, bots, DNT, or `/admin`.
+ */
+export function loadMicrosoftUet(): boolean {
+  if (!canFireUet() || !runtimeUetId) return false;
+  if (uetLoaded) return true;
+  if (typeof document.createElement !== 'function' || !document.head) return false;
+
+  const w = window as unknown as UetWindow;
+  w.uetq = w.uetq || [];
+  const tagId = runtimeUetId;
+
+  const script = document.createElement('script');
+  script.src = 'https://bat.bing.com/bat.js';
+  script.async = true;
+  script.dataset.uetId = tagId;
+  script.onload = () => {
+    try {
+      if (typeof w.UET === 'function') {
+        const uet = new w.UET({
+          ti: tagId,
+          q: w.uetq,
+          enableAutoSpaTracking: true,
+        });
+        uet.push('pageLoad');
+      }
+    } catch {
+      /* non-fatal UET init error */
+    }
+  };
+  document.head.appendChild(script);
+  uetLoaded = true;
+  return true;
+}
+
+/** Push a Microsoft UET custom conversion event (`call_click`, `affiliate_click`, etc.). */
+export function trackUetEvent(
+  action: string,
+  params: Record<string, string | number | undefined> = {},
+): boolean {
+  if (!canFireUet()) return false;
+  const w = window as unknown as UetWindow;
+  w.uetq = w.uetq || [];
+  const cleanParams: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '') cleanParams[k] = v;
+  }
+  w.uetq.push('event', action, cleanParams);
+  return true;
+}
+
 function extractUtmProps(search: string): Record<string, string> {
+  const persisted = readAttribution();
   const params = new URLSearchParams(search);
   const out: Record<string, string> = {};
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
-    const value = params.get(key);
+  for (const key of [
+    'msclkid',
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_term',
+    'utm_content',
+  ] as const) {
+    const value = params.get(key) || persisted[key];
     if (value) out[key] = value;
   }
   return out;
@@ -458,6 +698,10 @@ export function installAffiliateClickTracker(): () => void {
           city: url.searchParams.get('city') || undefined,
           state: url.searchParams.get('state') || undefined,
           source_path: window.location.pathname,
+        });
+        trackUetEvent('affiliate_click', {
+          event_category: 'affiliate',
+          event_label: partner,
         });
         return;
       }

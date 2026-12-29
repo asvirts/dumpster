@@ -28,6 +28,10 @@ const goDeps: GuardedGoDeps = {
         size: ctx.size ?? null,
         slug: ctx.slug ?? null,
         subId: redirect.subId || null,
+        sourceBucket: ctx.paidCampaign ? 'paid' : 'organic',
+        paidCampaign: ctx.paidCampaign ?? null,
+        msclkid: ctx.msclkid ?? null,
+        utmCampaign: ctx.utmCampaign ?? null,
       }),
     });
   },

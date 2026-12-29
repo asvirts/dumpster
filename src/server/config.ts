@@ -19,6 +19,7 @@ export const getAppConfig = createServerFn({ method: 'GET' }).handler(async () =
   const posthogHost =
     readStringEnv('VITE_PUBLIC_POSTHOG_HOST') ??
     (import.meta.env?.VITE_PUBLIC_POSTHOG_HOST?.trim() || 'https://us.i.posthog.com');
+  const uetId = readStringEnv('MICROSOFT_UET_ID');
 
   return {
     siteUrl: siteUrl(),
@@ -27,5 +28,6 @@ export const getAppConfig = createServerFn({ method: 'GET' }).handler(async () =
       token: posthogToken,
       host: posthogHost,
     },
+    uetId,
   };
 });

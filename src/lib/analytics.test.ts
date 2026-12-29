@@ -1,13 +1,20 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  ATTR_COOKIE_NAME,
+  captureAttribution,
+  configureMicrosoftUet,
   configurePostHog,
   generateUuidV7,
   getSessionId,
   isLocalHostname,
   isValidUuidV7,
+  paidCampaignFromAttribution,
+  parseAttributionCookie,
+  readAttribution,
   resetAnalyticsState,
   trackEvent,
   trackPageView,
+  trackUetEvent,
 } from './analytics';
 
 interface MockEnv {
@@ -31,6 +38,7 @@ function installBrowserMock(initialHref = 'https://findadumpster.app/tx/dallas/'
 
   let currentUrl = new URL(initialHref);
   let visibilityState = 'visible';
+  let cookieJar = '';
 
   const makeStorage = (map: Map<string, string>) => ({
     getItem: (k: string) => map.get(k) ?? null,
@@ -47,6 +55,7 @@ function installBrowserMock(initialHref = 'https://findadumpster.app/tx/dallas/'
       return {
         href: currentUrl.href,
         origin: currentUrl.origin,
+        protocol: currentUrl.protocol,
         host: currentUrl.host,
         hostname: currentUrl.hostname,
         pathname: currentUrl.pathname,
@@ -69,6 +78,12 @@ function installBrowserMock(initialHref = 'https://findadumpster.app/tx/dallas/'
   const mockDocument = {
     get visibilityState() {
       return visibilityState;
+    },
+    get cookie() {
+      return cookieJar;
+    },
+    set cookie(val: string) {
+      cookieJar = val.split(';')[0] ?? '';
     },
     referrer: 'https://www.google.com/',
     documentElement: { getAttribute: () => null },
@@ -196,5 +211,53 @@ describe('findadumpster-lite PostHog tracker', () => {
     expect(leave2.timestamp).toBe('2026-12-27T12:00:16.250Z');
     expect(leave2Props.$pathname).toBe('/guides/dumpster-sizes/');
     expect(leave2Props.$prev_pageview_duration).toBe(4);
+  });
+
+  test('persists msclkid/utm params into fad_attr cookie and classifies paid vs organic visits', () => {
+    env = installBrowserMock(
+      'https://findadumpster.net/sizes/20-yard?msclkid=clk_dump_42&utm_source=bing&utm_medium=cpc&utm_campaign=dumpster-20yd',
+    );
+    const captured = captureAttribution();
+    expect(captured).toEqual({
+      msclkid: 'clk_dump_42',
+      utm_source: 'bing',
+      utm_medium: 'cpc',
+      utm_campaign: 'dumpster-20yd',
+    });
+    expect(document.cookie).toContain(`${ATTR_COOKIE_NAME}=`);
+    expect(readAttribution()).toEqual(captured);
+
+    const fromHeader = parseAttributionCookie(`other=1; ${document.cookie}; theme=dark`);
+    expect(fromHeader).toEqual(captured);
+    expect(paidCampaignFromAttribution(fromHeader)).toBe('dumpster-20yd');
+
+    // Organic visits stay unprefixed
+    expect(
+      paidCampaignFromAttribution(
+        parseAttributionCookie(JSON.stringify({ utm_source: 'google', utm_medium: 'organic' })),
+      ),
+    ).toBeUndefined();
+    expect(
+      paidCampaignFromAttribution(parseAttributionCookie(JSON.stringify({ msclkid: 'clk_only' }))),
+    ).toBe('msads');
+  });
+
+  test('gates Microsoft UET events on configured tag ID and non-admin production routes', () => {
+    env = installBrowserMock('https://findadumpster.net/sizes/20-yard');
+    expect(trackUetEvent('call_click', { event_category: 'pay_per_call' })).toBe(false);
+
+    configureMicrosoftUet('12345678');
+    expect(
+      trackUetEvent('call_click', { event_category: 'pay_per_call', event_label: '20-yard' }),
+    ).toBe(true);
+    const uetq = (window as unknown as { uetq?: unknown[] }).uetq;
+    expect(uetq).toEqual([
+      'event',
+      'call_click',
+      { event_category: 'pay_per_call', event_label: '20-yard' },
+    ]);
+
+    env.setUrl('https://findadumpster.net/admin/monetization');
+    expect(trackUetEvent('call_click', { event_category: 'pay_per_call' })).toBe(false);
   });
 });

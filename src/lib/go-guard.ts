@@ -5,6 +5,7 @@ import {
   type AffiliatePartnerId,
   type PartnerRedirectResult,
 } from './affiliates';
+import { paidCampaignFromAttribution, parseAttributionCookie } from './analytics';
 import { BRAND } from './constants';
 
 export const GO_BASE_HEADERS = {
@@ -201,12 +202,17 @@ export function evaluateGoRequest(request: Request): GoGuardDecision {
   return { action: 'allow', redirectStatus: 303, reason: 'same_origin_post' };
 }
 
-export function extractGoClickContext(requestUrl: string): AffiliateClickContext {
+export function extractGoClickContext(
+  requestUrl: string,
+  cookieHeader?: string | null,
+): AffiliateClickContext {
   const sp = new URL(requestUrl).searchParams;
   const clean = (key: string, max = 120) => {
     const v = sp.get(key)?.trim();
     return v ? v.slice(0, max) : undefined;
   };
+  const attr = parseAttributionCookie(cookieHeader);
+  const paidCampaign = paidCampaignFromAttribution(attr);
 
   return {
     src: clean('src', 64),
@@ -219,6 +225,9 @@ export function extractGoClickContext(requestUrl: string): AffiliateClickContext
     size: clean('size', 20),
     slug: clean('slug', 120),
     from: clean('from', 240),
+    ...(paidCampaign ? { paidCampaign } : {}),
+    ...(attr.msclkid ? { msclkid: attr.msclkid } : {}),
+    ...(attr.utm_campaign ? { utmCampaign: attr.utm_campaign } : {}),
   };
 }
 
@@ -475,7 +484,7 @@ export async function handleGuardedGoRequest(
     return buildForbiddenResponse();
   }
 
-  const ctx = extractGoClickContext(request.url);
+  const ctx = extractGoClickContext(request.url, request.headers.get('cookie'));
 
   if (decision.action === 'confirm') {
     return buildGoConfirmationResponse(buildPartnerGoPath(rawPartner, ctx), ctx.from);

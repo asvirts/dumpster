@@ -13,8 +13,16 @@ export const Route = createFileRoute('/admin/monetization')({
 });
 
 function AdminMonetizationPage() {
-  const { envStatus, summary, byPartner, byCategory, byPlacement, topCities, recent } =
-    Route.useLoaderData();
+  const {
+    envStatus,
+    summary,
+    bySourceBucket,
+    byPartner,
+    byCategory,
+    byPlacement,
+    topCities,
+    recent,
+  } = Route.useLoaderData();
 
   const angiActive = envStatus.partners.some((p) => p.id === 'angi' && p.configured);
 
@@ -32,7 +40,7 @@ function AdminMonetizationPage() {
 
       <section>
         <h2 className="text-base font-bold text-ink">Outbound partner clicks &amp; call taps</h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <div className="card p-4">
             <p className="text-xs text-muted">Clicks (24h)</p>
             <p className="mt-1 text-2xl font-bold text-sky-700">{summary.clicks24h}</p>
@@ -46,6 +54,10 @@ function AdminMonetizationPage() {
             <p className="mt-1 text-2xl font-bold text-sky-700">{summary.clicks30d}</p>
           </div>
           <div className="card p-4">
+            <p className="text-xs text-muted">Paid clicks (30d)</p>
+            <p className="mt-1 text-2xl font-bold text-indigo-700">{summary.paidClicks30d}</p>
+          </div>
+          <div className="card p-4">
             <p className="text-xs text-muted">Call taps (24h)</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{summary.calls24h}</p>
           </div>
@@ -56,6 +68,10 @@ function AdminMonetizationPage() {
           <div className="card p-4">
             <p className="text-xs text-muted">Call taps (30d)</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{summary.calls30d}</p>
+          </div>
+          <div className="card p-4">
+            <p className="text-xs text-muted">Paid calls (30d)</p>
+            <p className="mt-1 text-2xl font-bold text-amber-700">{summary.paidCalls30d}</p>
           </div>
         </div>
       </section>
@@ -99,6 +115,26 @@ function AdminMonetizationPage() {
                     ].join(' ')}
                   >
                     {envStatus.callConfigured ? 'Configured' : 'Inactive'}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-semibold text-ink">
+                  Microsoft Ads UET {envStatus.uetId ? `(${envStatus.uetId})` : ''}
+                </td>
+                <td className="px-4 py-3">Paid search conversion tag</td>
+                <td className="px-4 py-3">Microsoft Advertising</td>
+                <td className="px-4 py-3 font-mono text-xs">MICROSOFT_UET_ID</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={[
+                      'badge',
+                      envStatus.uetConfigured
+                        ? 'badge-verified'
+                        : 'bg-charcoal-100 text-charcoal-600',
+                    ].join(' ')}
+                  >
+                    {envStatus.uetConfigured ? 'Configured' : 'Inactive'}
                   </span>
                 </td>
               </tr>
@@ -155,7 +191,21 @@ function AdminMonetizationPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-5">
+        <section className="rounded-xl border border-border bg-white p-4">
+          <h3 className="text-sm font-bold text-ink">Paid vs. Organic (recent 500)</h3>
+          <ul className="mt-3 divide-y divide-border text-sm">
+            {bySourceBucket.map((row) => (
+              <li key={row.bucket} className="flex items-center justify-between gap-2 py-2">
+                <span className="truncate font-medium capitalize text-ink">{row.bucket}</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
+                  {row.clicks} clicks · {row.calls} calls
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="rounded-xl border border-border bg-white p-4">
           <h3 className="text-sm font-bold text-ink">By partner (recent 500)</h3>
           {byPartner.length === 0 ? (
@@ -302,11 +352,12 @@ function AdminMonetizationPage() {
       <section>
         <h2 className="text-base font-bold text-ink">Recent outbound events</h2>
         <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
-          <table className="w-full min-w-[720px] text-left text-xs">
+          <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="border-b border-border bg-surface uppercase text-muted">
               <tr>
                 <th className="px-4 py-3">Time (UTC)</th>
                 <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Channel</th>
                 <th className="px-4 py-3">Partner / Category</th>
                 <th className="px-4 py-3">Placement</th>
                 <th className="px-4 py-3">Location / Size</th>
@@ -318,6 +369,17 @@ function AdminMonetizationPage() {
                 <tr key={r.id}>
                   <td className="px-4 py-2.5 font-mono text-muted">{r.createdAt}</td>
                   <td className="px-4 py-2.5 font-mono">{r.type}</td>
+                  <td className="px-4 py-2.5">
+                    {r.sourceBucket === 'paid' ? (
+                      <span className="rounded bg-indigo-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-800">
+                        paid{r.paidCampaign ? `:${r.paidCampaign}` : ''}
+                      </span>
+                    ) : (
+                      <span className="rounded bg-charcoal-100 px-1.5 py-0.5 font-mono text-[10px] text-charcoal-600">
+                        organic
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-2.5">
                     <span className="font-semibold text-ink">{r.partner}</span>
                     {r.category && (

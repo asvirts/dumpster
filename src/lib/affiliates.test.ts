@@ -884,5 +884,34 @@ describe('amazon associates cleanout gear', () => {
 
     expect(wranglerSrc).toContain('"AFFILIATE_AMAZON_TAG": "andrewvirts-20"');
   });
+
+  test('prefixes partner sub-IDs with paid_<campaign>_ for paid search visits and leaves organic untouched', () => {
+    expect(
+      buildSubId({
+        src: 'city',
+        state: 'TX',
+        city: 'Houston',
+        size: '20',
+        paidCampaign: 'dumpster-20yd',
+      }),
+    ).toBe('paid_dumpster-20yd_city_tx_houston_20yd');
+
+    expect(
+      buildSubId({
+        src: 'city',
+        state: 'TX',
+        city: 'Houston',
+        size: '20',
+      }),
+    ).toBe('city_tx_houston_20yd');
+
+    const redirect = buildPartnerTargetUrl(
+      'angi',
+      { AFFILIATE_ANGI_URL: 'https://www.jdoqocy.com/click-101952308-17142837' },
+      { src: 'size_hero', size: '20', paidCampaign: 'msads-20yd' },
+    );
+    expect(redirect.subId).toBe('paid_msads-20yd_size_hero_20yd');
+    expect(redirect.url).toContain('sid=paid_msads-20yd_size_hero_20yd');
+  });
 });
 

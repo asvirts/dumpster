@@ -78,7 +78,7 @@ function RootComponent() {
   const config = Route.useLoaderData();
   return (
     <RootDocument>
-      <AnalyticsTracker config={config?.posthog} />
+      <AnalyticsTracker config={config?.posthog} uetId={config?.uetId} />
       <Outlet />
     </RootDocument>
   );

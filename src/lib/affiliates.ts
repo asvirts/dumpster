@@ -509,6 +509,9 @@ export type AffiliateClickContext = {
   size?: string;
   slug?: string;
   from?: string;
+  paidCampaign?: string;
+  msclkid?: string;
+  utmCampaign?: string;
 };
 
 export type PublicPartnerInfo = {
@@ -577,11 +580,14 @@ export function buildSubId(ctx: {
   city?: string;
   size?: string;
   slug?: string;
+  paidCampaign?: string;
 }): string {
   const catSegment =
     ctx.cat && ctx.cat.trim().toLowerCase() !== 'waste' ? cleanSubIdSegment(ctx.cat) : '';
+  const paidSegment = cleanSubIdSegment(ctx.paidCampaign);
 
   const parts = [
+    ...(paidSegment ? ['paid', paidSegment] : []),
     cleanSubIdSegment(ctx.src),
     catSegment,
     cleanSubIdSegment(ctx.state),
@@ -671,6 +677,7 @@ export function buildPartnerTargetUrl(
     city: ctx.city,
     size: ctx.size,
     slug: ctx.slug,
+    paidCampaign: ctx.paidCampaign,
   });
   const raw = envMap[partner.envKey]?.trim();
 

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
+import {
+  paidCampaignFromAttribution,
+  readAttribution,
+  trackUetEvent,
+} from '../lib/analytics';
 import { PARTNER_QUOTE_PROJECT_PILLS } from '../lib/angi-links';
 import { Route as RootRoute } from '../routes/__root';
 
@@ -43,6 +48,10 @@ export function trackCallClick(ctx: {
   size?: string;
   slug?: string;
 } = {}) {
+  const attr = readAttribution();
+  const paidCampaign = paidCampaignFromAttribution(attr);
+  const sourceBucket = paidCampaign ? 'paid' : 'organic';
+
   gtagEvent('call_cta_click', {
     partner: ctx.partner ?? 'pay_per_call',
     src: ctx.src,
@@ -50,6 +59,13 @@ export function trackCallClick(ctx: {
     state: ctx.state,
     size: ctx.size,
     slug: ctx.slug,
+    source_bucket: sourceBucket,
+    paid_campaign: paidCampaign,
+  });
+
+  trackUetEvent('call_click', {
+    event_category: 'pay_per_call',
+    event_label: ctx.city || ctx.src || 'call',
   });
 
   if (typeof window === 'undefined') return;
@@ -61,6 +77,13 @@ export function trackCallClick(ctx: {
     state: ctx.state,
     size: ctx.size,
     slug: ctx.slug,
+    sourceBucket,
+    paidCampaign,
+    msclkid: attr.msclkid,
+    utmSource: attr.utm_source,
+    utmMedium: attr.utm_medium,
+    utmCampaign: attr.utm_campaign,
+    utmTerm: attr.utm_term,
   });
 
   try {

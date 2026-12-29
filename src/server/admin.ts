@@ -103,6 +103,9 @@ type ParsedEventMeta = {
   size?: string | null;
   slug?: string | null;
   configured?: boolean;
+  sourceBucket?: 'paid' | 'organic' | null;
+  paidCampaign?: string | null;
+  msclkid?: string | null;
 };
 
 function safeParseEventMeta(raw: string | null): ParsedEventMeta {
@@ -134,29 +137,63 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
       return row?.c ?? 0;
     };
 
-    const [clicks24h, clicks7d, clicks30d, calls24h, calls7d, calls30d, recentRows] =
-      await Promise.all([
-        countByWindow('affiliate_click', '-1 day'),
-        countByWindow('affiliate_click', '-7 days'),
-        countByWindow('affiliate_click', '-30 days'),
-        countByWindow('call_click', '-1 day'),
-        countByWindow('call_click', '-7 days'),
-        countByWindow('call_click', '-30 days'),
-        db
-          .select()
-          .from(events)
-          .where(inArray(events.type, ['affiliate_click', 'call_click']))
-          .orderBy(desc(events.createdAt))
-          .limit(500),
-      ]);
+    const countPaidWindow = async (type: 'affiliate_click' | 'call_click', modifier: string) => {
+      const [row] = await db
+        .select({ c: sql<number>`count(*)` })
+        .from(events)
+        .where(
+          and(
+            eq(events.type, type),
+            sql`${events.createdAt} >= datetime('now', ${modifier})`,
+            sql`json_extract(${events.queryJson}, '$.sourceBucket') = 'paid'`,
+          ),
+        );
+      return row?.c ?? 0;
+    };
+
+    const [
+      clicks24h,
+      clicks7d,
+      clicks30d,
+      calls24h,
+      calls7d,
+      calls30d,
+      paidClicks30d,
+      paidCalls30d,
+      recentRows,
+    ] = await Promise.all([
+      countByWindow('affiliate_click', '-1 day'),
+      countByWindow('affiliate_click', '-7 days'),
+      countByWindow('affiliate_click', '-30 days'),
+      countByWindow('call_click', '-1 day'),
+      countByWindow('call_click', '-7 days'),
+      countByWindow('call_click', '-30 days'),
+      countPaidWindow('affiliate_click', '-30 days'),
+      countPaidWindow('call_click', '-30 days'),
+      db
+        .select()
+        .from(events)
+        .where(inArray(events.type, ['affiliate_click', 'call_click']))
+        .orderBy(desc(events.createdAt))
+        .limit(500),
+    ]);
 
     const partnerMap = new Map<string, { partner: string; clicks: number; calls: number }>();
     const categoryMap = new Map<string, { category: string; clicks: number; calls: number }>();
     const placementMap = new Map<string, { src: string; clicks: number; calls: number }>();
     const cityMap = new Map<string, { label: string; clicks: number; calls: number }>();
+    const sourceBucketMap = new Map<
+      'paid' | 'organic',
+      { bucket: 'paid' | 'organic'; clicks: number; calls: number }
+    >([
+      ['paid', { bucket: 'paid', clicks: 0, calls: 0 }],
+      ['organic', { bucket: 'organic', clicks: 0, calls: 0 }],
+    ]);
 
     const recent = recentRows.slice(0, 30).map((row) => {
       const meta = safeParseEventMeta(row.queryJson);
+      const sourceBucket: 'paid' | 'organic' =
+        meta.sourceBucket === 'paid' || Boolean(meta.paidCampaign) ? 'paid' : 'organic';
       return {
         id: row.id,
         type: row.type,
@@ -170,6 +207,8 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
         size: meta.size ?? null,
         slug: meta.slug ?? null,
         configured: meta.configured ?? null,
+        sourceBucket,
+        paidCampaign: meta.paidCampaign ?? null,
         createdAt: row.createdAt,
       };
     });
@@ -177,6 +216,12 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
     for (const row of recentRows) {
       const meta = safeParseEventMeta(row.queryJson);
       const isCall = row.type === 'call_click';
+
+      const bucket: 'paid' | 'organic' =
+        meta.sourceBucket === 'paid' || Boolean(meta.paidCampaign) ? 'paid' : 'organic';
+      const bEntry = sourceBucketMap.get(bucket)!;
+      if (isCall) bEntry.calls++;
+      else bEntry.clicks++;
 
       const partnerKey = meta.partner || (isCall ? 'pay_per_call' : 'unknown');
       const pEntry = partnerMap.get(partnerKey) ?? { partner: partnerKey, clicks: 0, calls: 0 };
@@ -221,7 +266,10 @@ export const getAdminMonetization = createServerFn({ method: 'GET' })
         calls24h,
         calls7d,
         calls30d,
+        paidClicks30d,
+        paidCalls30d,
       },
+      bySourceBucket: [...sourceBucketMap.values()],
       byPartner: [...partnerMap.values()].sort(byTotalDesc),
       byCategory: [...categoryMap.values()].sort(byTotalDesc),
       byPlacement: [...placementMap.values()].sort(byTotalDesc),

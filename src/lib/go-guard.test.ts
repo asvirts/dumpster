@@ -614,4 +614,41 @@ describe('handleGuardedGoRequest', () => {
     expect(html).not.toContain('tkqlhce.com');
     expect(spy.getLogCalls()).toBe(1);
   });
+
+  test('prefixes subId with paid_<campaign>_ when fad_attr paid search cookie is present on POST', async () => {
+    const spy = makeSpyDeps();
+    const attr = encodeURIComponent(
+      JSON.stringify({
+        msclkid: 'clk_paid_99',
+        utm_source: 'bing',
+        utm_medium: 'cpc',
+        utm_campaign: 'dumpster-20yd',
+      }),
+    );
+
+    const res = await handleGuardedGoRequest(
+      makeRequest(
+        'https://findadumpster.net/go/angi?src=size_hero&size=20&from=%2Fsizes%2F20-yard',
+        {
+          method: 'POST',
+          headers: {
+            'User-Agent': DESKTOP_CHROME_UA,
+            Accept: HTML_ACCEPT,
+            'Sec-Fetch-Dest': 'document',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-Site': 'same-origin',
+            Origin: 'https://findadumpster.net',
+            Referer: 'https://findadumpster.net/sizes/20-yard',
+            Cookie: `fad_attr=${attr}`,
+          },
+        },
+      ),
+      'angi',
+      spy.deps,
+    );
+
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toContain('sid=paid_dumpster-20yd_size_hero_20yd');
+    expect(spy.getLogCalls()).toBe(1);
+  });
 });

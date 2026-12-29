@@ -71,6 +71,7 @@ Configure or override these in **Cloudflare Dashboard → Workers & Pages → Se
 | `PAY_PER_CALL_LABEL` | Optional button label | Phone quote | — | — | Defaults to `Call for Instant Quotes` |
 | `PAY_PER_CALL_HOURS` | Optional subtitle | Phone quote | — | — | Defaults to `Local dumpster availability & fast pricing` |
 | `PAY_PER_CALL_PARTNER` | Optional tracking tag | Phone quote | — | — | Defaults to `pay_per_call` |
+| `MICROSOFT_UET_ID` | Microsoft Ads UET | Paid search conversion tracking | Microsoft Ads | — | Optional UET tag ID (loads `bat.js`, fires `call_click` and `affiliate_click`) |
 
 ---
 
@@ -83,7 +84,7 @@ Any `AFFILIATE_*_URL` may be either:
 
 All placeholders are URL-encoded automatically by `buildPartnerTargetUrl()`.
 
-If `{subid}` is not used in the template and the URL does not already define the partner's `subIdParam` (`subId1`, `sid`, or `clickref`), `/go/$partner` appends `<subIdParam>=<placement>[_<category>]_<state>_<city-or-slug>_<size>yd` (truncated to 64 safe characters) so you can trace conversions by page type, project category, size, and metro inside CJ / Impact / Awin. For CJ deep links containing `?url=...`, `sid` is automatically inserted **before** `url=` so CJ captures the sub-ID reliably.
+If `{subid}` is not used in the template and the URL does not already define the partner's `subIdParam` (`subId1`, `sid`, or `clickref`), `/go/$partner` appends `<subIdParam>=[paid_<campaign>_]<placement>[_<category>]_<state>_<city-or-slug>_<size>yd` (truncated to 64 safe characters) so you can trace conversions by channel (paid vs. organic), page type, project category, size, and metro inside CJ / Impact / Awin. For CJ deep links containing `?url=...`, `sid` is automatically inserted **before** `url=` so CJ captures the sub-ID reliably.
 
 ---
 
@@ -97,16 +98,17 @@ If `{subid}` is not used in the template and the URL does not already define the
 
 ## Click & Call Tracking
 
+- **Paid search attribution (`fad_attr` cookie + Microsoft UET):** `AnalyticsTracker` captures `msclkid` and `utm_*` parameters on arrival into `sessionStorage` and a 30-day first-party `fad_attr` cookie. When `MICROSOFT_UET_ID` is configured, `bat.js` loads lazily (skipping localhost, bots, DNT, and `/admin`) and fires `call_click` and `affiliate_click` events.
 - **Outbound clicks & bot defense (`/go/$partner` + `src/lib/go-guard.ts`):** Every internal partner quote link uses `rel="sponsored noopener"` (omitting `noreferrer` so browsers send a same-origin `Referer` header to Cloudflare WAF and `go-guard`, while `/go/$partner` responses keep `Referrer-Policy: no-referrer-when-downgrade`). The route enforces defense-in-depth before logging `affiliate_click` to D1 or redirecting:
   - `HEAD` → `405 Method Not Allowed` (`Allow: GET, POST`) without logging or redirecting.
   - Prefetch / prerender / preview headers (`Purpose`, `Sec-Purpose`, `X-Moz`) → `204 No Content` without logging or redirecting.
   - Empty `User-Agent`, known crawler/bot/HTTP-client/headless UAs, non-`document` `Sec-Fetch-Dest`, non-`navigate` `Sec-Fetch-Mode`, or non-HTML `Accept` → `403 Forbidden` without logging or redirecting.
   - Any other `GET`, whatever headers it carries → returns a brand-neutral `200` `noindex, nofollow`, `no-store` confirmation page with a `<form method="POST" action="/go/...">` button (no CJ destination URLs exposed, no D1 log). Scrapers forge `Sec-Fetch-*` and `Referer`, so a `GET` never redirects.
   - A visitor's ordinary click on a `/go/...` link is sent as a same-origin `POST` by `src/lib/go-click.ts` (installed in `AnalyticsTracker`). Middle and modified clicks stay `GET` and show the confirmation page.
-  - Same-origin `POST` (`Sec-Fetch-Site: same-origin`, same-origin `Origin`, or same-origin `Referer`, with non-bot UA) → logs `affiliate_click` to D1 (partner, category, CJ `linkId`, placement `src`, city, state, size, slug, subId) and returns `303 See Other` with `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store, no-cache, must-revalidate`, and `Referrer-Policy: no-referrer-when-downgrade`.
+  - Same-origin `POST` (`Sec-Fetch-Site: same-origin`, same-origin `Origin`, or same-origin `Referer`, with non-bot UA) → reads `fad_attr`, prefixes `subId` with `paid_<campaign>_` for paid visits, logs `affiliate_click` to D1 (partner, category, CJ `linkId`, placement `src`, city, state, size, slug, subId, `sourceBucket`, `paidCampaign`, `msclkid`, `utmCampaign`) and returns `303 See Other` with `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store, no-cache, must-revalidate`, and `Referrer-Policy: no-referrer-when-downgrade`.
   - Client-side GA4 also fires `affiliate_click` with `category`.
-- **Call taps:** Clicking a `tel:` CTA fires GA4 `call_cta_click` and sends a non-blocking `navigator.sendBeacon` to `POST /api/track-call`, storing a `call_click` event in D1 `events`.
-- **Reporting:** Inspect 24h / 7d / 30d totals, breakdowns by partner / Angi category / placement / city, active CJ link catalog, and recent events at `/admin/monetization`.
+- **Call taps:** Clicking a `tel:` CTA fires GA4 `call_cta_click`, Microsoft UET `call_click` (when `MICROSOFT_UET_ID` is set), and sends a non-blocking `navigator.sendBeacon` to `POST /api/track-call`, storing a `call_click` event in D1 `events` with `sourceBucket` (`paid` / `organic`), `paidCampaign`, `msclkid`, and `utm_*`.
+- **Reporting:** Inspect 24h / 7d / 30d totals, Paid vs. Organic splits, breakdowns by partner / Angi category / placement / city, active CJ link catalog, and recent events at `/admin/monetization`.
 
 ---
 
