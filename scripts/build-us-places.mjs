@@ -3,7 +3,7 @@
  *
  *   curl -fsSL -o /tmp/US.zip https://download.geonames.org/export/zip/US.zip
  *   unzip -o /tmp/US.zip -d /tmp/us-zips
- *   node scripts/build-us-places.mjs /tmp/us-zips/US.txt
+ *   bun scripts/build-us-places.mjs /tmp/us-zips/US.txt
  *
  * Source: https://download.geonames.org/export/zip/ (CC BY 4.0)
  */
@@ -36,13 +36,22 @@ for (const line of readFileSync(input, 'utf8').split(/\r?\n/)) {
   places.set(key, byState);
 }
 
-const placesOut = {};
-for (const [key, byState] of [...places].sort(([a], [b]) => (a < b ? -1 : 1))) {
-  placesOut[key] = [...byState]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([state, p]) => [state, p.name, round(p.lat / p.n), round(p.lng / p.n)]);
-}
+// Each file is one JSON string of tab-separated lines, searched as text. Parsing objects this
+// size takes tens of milliseconds of CPU on a Worker's first search; a string takes almost none.
+const zipLines = Object.entries(zips).map(([zip, row]) => [zip, ...row].join('\t'));
+const placeLines = [...places]
+  .sort(([a], [b]) => (a < b ? -1 : 1))
+  .map(([key, byState]) =>
+    [
+      key,
+      ...[...byState]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([state, p]) => [state, p.name, round(p.lat / p.n), round(p.lng / p.n)].join('|')),
+    ].join('\t'),
+  );
 
-writeFileSync('src/data/us-zips.json', `${JSON.stringify(zips)}\n`);
-writeFileSync('src/data/us-places.json', `${JSON.stringify(placesOut)}\n`);
-console.log(`${Object.keys(zips).length} ZIP codes, ${Object.keys(placesOut).length} place names`);
+const write = (file, lines) =>
+  writeFileSync(file, `${JSON.stringify(`\n${lines.join('\n')}\n`)}\n`);
+write('src/data/us-zips.json', zipLines);
+write('src/data/us-places.json', placeLines);
+console.log(`${zipLines.length} ZIP codes, ${placeLines.length} place names`);

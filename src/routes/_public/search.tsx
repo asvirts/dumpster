@@ -71,7 +71,7 @@ export const Route = createFileRoute('/_public/search')({
 });
 
 function SearchPage() {
-  const { operators: results, city, location } = Route.useLoaderData();
+  const { operators: results, city, location, nameMatched } = Route.useLoaderData();
   const search = Route.useSearch();
   const [compareIds, setCompareIds] = useState<string[]>([]);
 
@@ -91,7 +91,7 @@ function SearchPage() {
   const cityState = city?.state ?? place?.state;
   const hasFilters = Boolean(size || material || driveway || sameDay);
   // Text we couldn't place, and which isn't a hauler's name either.
-  const unknownPlace = Boolean(q) && !location && results.length === 0;
+  const unknownPlace = Boolean(q) && !location && !nameMatched;
   const projectPros = material
     ? getProjectCategoriesForMaterials([material], 3)
     : getDefaultProjectCategories(3);

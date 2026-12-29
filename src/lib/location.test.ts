@@ -17,6 +17,7 @@ describe('resolveLocation', () => {
     expect(await label('holland michigan')).toBe('Holland, MI');
     expect(await label('Lake Ozark , MO.')).toBe('Lake Ozark, MO');
     expect(await label('st.louis mo.')).toBe('Saint Louis, MO');
+    expect(await label('Washington, D.C.')).toBe('Washington, DC');
     expect(await label('Trumansburg, New York')).toBe('Trumansburg, NY');
   });
 
@@ -25,6 +26,9 @@ describe('resolveLocation', () => {
       'Blue Springs, MO 64014',
     );
     expect(await label('100 Example Ave Walpole MA')).toBe('Walpole, MA');
+    expect(await label('40220 Example Ave Walpole MA')).toBe('Walpole, MA');
+    expect(await label('40220 Louisville KY')).toBe('Louisville, KY 40220');
+    expect(await label('40220 dumpster')).toBe('Louisville, KY 40220');
   });
 
   test('matches a state on its own', async () => {
@@ -39,6 +43,17 @@ describe('resolveLocation', () => {
       'OK',
       'PA',
     ]);
+  });
+
+  test('reads a period without a space as a word break', async () => {
+    expect(await resolveLocation('St.Louis')).toEqual(await resolveLocation('St. Louis'));
+  });
+
+  test('stays fast on very long text', async () => {
+    await resolveLocation('Canton, GA');
+    const start = performance.now();
+    expect(await resolveLocation(`${'x '.repeat(20000)}TX`)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   test('returns null for text that is not a place', async () => {

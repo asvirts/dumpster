@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, inArray, notExists, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, isNotNull, notExists, or, sql, type SQL } from 'drizzle-orm';
 import type { AppDb } from './db';
 import {
   cities,
@@ -8,7 +8,7 @@ import {
   operators,
 } from './schema';
 import { distanceMiles } from './geo';
-import { resolveLocation } from './location';
+import { resolveLocation, zipCoords } from './location';
 import { NEARBY_MILES } from './nearby';
 import { placeKey } from './place-key';
 import type { Place, ResolvedLocation } from './place-label';
@@ -82,15 +82,17 @@ export type SearchLocation = {
 /** Matches what a visitor typed to a place, and to one of our cities where possible. */
 export async function findLocation(db: AppDb, q: string): Promise<SearchLocation> {
   const allCities = await db.select().from(cities);
-  const cityFor = (name: string, state?: string) =>
-    allCities.find(
-      (c) => placeKey(c.name) === placeKey(name) && (!state || c.state === state),
-    ) ?? null;
+  const cityFor = (name: string, state: string) =>
+    allCities.find((c) => placeKey(c.name) === placeKey(name) && c.state === state) ?? null;
 
-  // Our own cities win a bare name: "Portland" or "New York" need no state.
-  const byName = cityFor(q);
-  if (byName) {
-    return { city: byName, resolved: { kind: 'place', place: cityPlace(byName) } };
+  // Our own cities win a bare name, so "Houston" or "New York" needs no state. Two of ours
+  // with the same name (Portland, Charleston) is a real question.
+  const byName = allCities.filter((c) => placeKey(c.name) === placeKey(q));
+  if (byName.length === 1) {
+    return { city: byName[0], resolved: { kind: 'place', place: cityPlace(byName[0]) } };
+  }
+  if (byName.length > 1) {
+    return { city: null, resolved: { kind: 'ambiguous', options: byName.map(cityPlace) } };
   }
 
   const resolved = await resolveLocation(q);
@@ -109,18 +111,24 @@ function cityPlace(city: City): Place {
   return { name: city.name, state: city.state, lat: city.lat, lng: city.lng };
 }
 
-/** Our cities and haulers within `NEARBY_MILES` of a point. */
+/** Our cities, haulers and service ZIPs within `NEARBY_MILES` of a point. */
 async function findNearby(db: AppDb, place: Place) {
   const isNear = (lat: number | null, lng: number | null) =>
     lat != null && lng != null && distanceMiles(place.lat, place.lng, lat, lng) <= NEARBY_MILES;
-  const [cityRows, operatorRows] = await Promise.all([
+  const [cityRows, operatorRows, zipRows] = await Promise.all([
     db.select({ id: cities.id, lat: cities.lat, lng: cities.lng }).from(cities),
     db
       .select({ id: operators.id, lat: operators.hqLat, lng: operators.hqLng })
       .from(operators)
       .where(and(eq(operators.isPublished, true), eq(operators.isDemo, false))),
+    db
+      .selectDistinct({ zip: operatorServiceAreas.zip })
+      .from(operatorServiceAreas)
+      .where(isNotNull(operatorServiceAreas.zip)),
   ]);
+  const zips = await zipCoords(zipRows.flatMap((r) => r.zip ?? []));
   return {
+    zips: zips.filter((z) => isNear(z.lat, z.lng)).flatMap((z) => z.zip ?? []),
     cityIds: cityRows.filter((c) => isNear(c.lat, c.lng)).map((c) => c.id),
     operatorIds: operatorRows.filter((o) => isNear(o.lat, o.lng)).map((o) => o.id),
   };
@@ -135,9 +143,12 @@ export async function searchOperators(
   city: City | null;
   /** What the search text matched; null when there was none or it matched nothing. */
   location: ResolvedLocation | null;
+  /** The text is a hauler's name, even if the filters leave no results. */
+  nameMatched: boolean;
 }> {
   let city: City | null = null;
   let location: ResolvedLocation | null = null;
+  let nameCondition: SQL | undefined;
 
   if (filters.citySlug && filters.state) {
     city =
@@ -189,13 +200,16 @@ export async function searchOperators(
         servesArea(
           sql`${operatorServiceAreas.cityId} in (select value from json_each(${JSON.stringify(near.cityIds)}))`,
         ),
+        servesArea(
+          sql`${operatorServiceAreas.zip} in (select value from json_each(${JSON.stringify(near.zips)}))`,
+        ),
         place.zip ? servesArea(eq(operatorServiceAreas.zip, place.zip)) : undefined,
       )!,
     );
   } else if (location?.kind === 'state') {
     conditions.push(
       or(
-        eq(operators.hqState, location.state),
+        sql`upper(${operators.hqState}) = ${location.state}`,
         servesArea(
           sql`${operatorServiceAreas.cityId} in (select ${cities.id} from ${cities} where ${cities.state} = ${location.state})`,
         ),
@@ -207,9 +221,9 @@ export async function searchOperators(
     // Not a place we know: it may be a hauler's name. Never fall back to the whole country.
     // instr, not LIKE: D1 rejects LIKE patterns over 50 bytes, which broke long searches.
     const name = filters.q.trim().toLowerCase();
-    conditions.push(
-      name.length >= 3 ? sql`instr(lower(${operators.name}), ${name}) > 0` : sql`0`,
-    );
+    nameCondition =
+      name.length >= 3 ? sql`instr(lower(${operators.name}), ${name}) > 0` : sql`0`;
+    conditions.push(nameCondition);
   } else if (filters.zip) {
     conditions.push(
       exists(
@@ -276,7 +290,16 @@ export async function searchOperators(
     .limit(effectiveLimit);
 
   if (rows.length === 0) {
-    return { operators: [], totalCount: 0, city, location };
+    const named = nameCondition
+      ? await db
+          .select({ id: operators.id })
+          .from(operators)
+          .where(
+            and(eq(operators.isPublished, true), eq(operators.isDemo, false), nameCondition),
+          )
+          .limit(1)
+      : [];
+    return { operators: [], totalCount: 0, city, location, nameMatched: named.length > 0 };
   }
 
   const idChunks = chunkArray(
@@ -376,7 +399,7 @@ export async function searchOperators(
     }
   }
 
-  return { operators: results, totalCount, city, location };
+  return { operators: results, totalCount, city, location, nameMatched: Boolean(nameCondition) };
 }
 
 export async function getOperatorBySlug(db: AppDb, slug: string) {
