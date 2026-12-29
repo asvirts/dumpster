@@ -20,14 +20,15 @@ export const Route = createFileRoute('/_public/unlock/$token')({
   // The link is the operator's key to the lead: keep it out of caches, search and referrers.
   headers: () => ({
     'Cache-Control': 'private, no-store',
-    'Referrer-Policy': 'same-origin',
+    // Not `no-referrer`: that sends `Origin: null` with the pay form, which checkout refuses.
+    'Referrer-Policy': 'strict-origin',
     'X-Robots-Tag': 'noindex, nofollow',
   }),
   head: () => ({
     meta: [
       { title: `Dumpster request · ${BRAND.name}` },
       { name: 'robots', content: 'noindex, nofollow' },
-      { name: 'referrer', content: 'same-origin' },
+      { name: 'referrer', content: 'strict-origin' },
     ],
   }),
   component: UnlockPage,
@@ -120,7 +121,7 @@ function UnlockPage() {
 
       {p.state === 'taken' && (
         <Panel title="Another hauler got this one">
-          <p>You weren’t charged. We’ll email you when the next request comes in near you.</p>
+          <p>If you paid, you’ll get a full refund. We’ll email you when the next request comes in near you.</p>
         </Panel>
       )}
 

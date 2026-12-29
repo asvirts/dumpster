@@ -248,3 +248,35 @@ test('the form shows only where someone can buy the lead', async () => {
   expect(await operatorCanBuyLeads(db, env, 'a')).toBe(true);
   expect(await operatorCanBuyLeads(db, env, 'mute')).toBe(false);
 });
+
+test('two submissions at the same moment make one lead', async () => {
+  const results = await Promise.all([submit(), submit()]);
+  expect(results.map((r) => r.status).sort()).toEqual(['created', 'duplicate']);
+  expect(sqlite.query('SELECT COUNT(*) AS n FROM leads').get()).toEqual({ n: 1 });
+});
+
+test('an interrupted round does not email a second set of haulers', async () => {
+  await submit();
+  const before = offers().length;
+  sqlite.exec(`UPDATE leads SET offer_rounds = 0, last_offered_at = NULL, status = 'new', created_at = datetime('now', '-1 hour')`);
+  sqlite.exec(`INSERT INTO operators (id, name, slug, email, is_published, verification_status, hq_lat, hq_lng) VALUES
+    ('x1', 'X1', 'x1', 'x1@haul.test', 1, 'verified', 35.47, -97.52), ('x2', 'X2', 'x2', 'x2@haul.test', 1, 'verified', 35.47, -97.52),
+    ('x3', 'X3', 'x3', 'x3@haul.test', 1, 'verified', 35.47, -97.52), ('x4', 'X4', 'x4', 'x4@haul.test', 1, 'verified', 35.47, -97.52);
+    INSERT INTO operator_service_areas (id, operator_id, city_id) VALUES
+      ('11', 'x1', 'okc'), ('12', 'x2', 'okc'), ('13', 'x3', 'okc'), ('14', 'x4', 'okc')`);
+  await runLeadJob(db, env);
+  expect(before).toBeGreaterThan(0);
+  expect(offers().length).toBe(3);
+  expect(lead().status).toBe('offered');
+});
+
+test('leads that are waiting do not hold up one that is due', async () => {
+  await submit();
+  const cols = 'seeker_name, seeker_email, seeker_phone, address_or_zip, mode, source_city_id, consent_at';
+  for (let i = 0; i < 30; i++) {
+    sqlite.exec(`INSERT INTO leads (id, status, offer_rounds, last_offered_at, created_at, ${cols})
+      SELECT 'w${i}', 'offered', 1, '${new Date().toISOString()}', datetime('now', '-3 hours'), ${cols} FROM leads WHERE id NOT LIKE 'w%'`);
+  }
+  sqlite.exec(`DELETE FROM lead_offers; UPDATE leads SET offer_rounds = 0, last_offered_at = NULL, status = 'new', created_at = datetime('now', '-1 hour') WHERE id NOT LIKE 'w%'`);
+  expect((await runLeadJob(db, env)).offered).toBeGreaterThan(0);
+});

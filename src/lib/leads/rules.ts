@@ -68,7 +68,7 @@ export function holdReasons(lead: { name: string; email: string; notes?: string 
   const reasons: string[] = [];
   if (JUNK_EMAIL_DOMAINS.has(lead.email.split('@')[1] ?? '')) reasons.push('throwaway email address');
   if (/https?:\/\/|www\./i.test(lead.name)) reasons.push('link in the name');
-  if (((lead.notes ?? '').match(/https?:\/\/|www\./gi)?.length ?? 0) >= 2) {
+  if (((lead.notes ?? '').match(/(?:https?:\/\/|www\.)\S*/gi)?.length ?? 0) >= 2) {
     reasons.push('several links in the notes');
   }
   return reasons;

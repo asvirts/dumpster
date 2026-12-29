@@ -54,33 +54,41 @@ export async function sendEmail(env: LeadEnv, email: Email): Promise<boolean> {
     console.warn('[leads] RESEND_API_KEY not set; email skipped:', email.kind);
     return false;
   }
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: FROM,
-        to: [email.to],
-        reply_to: REPLY_TO,
-        // A newline in a header value would be rejected; names come from a public form.
-        subject: email.subject.replace(/\s+/g, ' ').slice(0, 200),
-        html: email.html,
-        ...(email.headers ? { headers: email.headers } : {}),
-        tags: [
-          { name: 'site', value: 'dumpster' },
-          { name: 'kind', value: email.kind },
-          { name: 'lead_id', value: tagValue(email.leadId) },
-          ...(email.operatorId ? [{ name: 'operator_id', value: tagValue(email.operatorId) }] : []),
-        ],
-      }),
-    });
-    if (res.ok) return true;
-    console.error('[leads] Resend refused', email.kind, res.status, (await res.text()).slice(0, 300));
-  } catch (err) {
-    console.error('[leads] Resend unreachable', email.kind, err);
+  // One more try after a short wait: most of these are sent once, with no later job to repeat them.
+  const key = crypto.randomUUID();
+  for (const waitMs of [0, 1000]) {
+    if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': key,
+        },
+        body: JSON.stringify({
+          from: FROM,
+          to: [email.to],
+          reply_to: REPLY_TO,
+          // A newline in a header value would be rejected; names come from a public form.
+          subject: email.subject.replace(/\s+/g, ' ').slice(0, 200),
+          html: email.html,
+          ...(email.headers ? { headers: email.headers } : {}),
+          tags: [
+            { name: 'site', value: 'dumpster' },
+            { name: 'kind', value: email.kind },
+            { name: 'lead_id', value: tagValue(email.leadId) },
+            ...(email.operatorId ? [{ name: 'operator_id', value: tagValue(email.operatorId) }] : []),
+          ],
+        }),
+      });
+      if (res.ok) return true;
+      const retry = res.status === 429 || res.status >= 500;
+      console.error('[leads] Resend refused', email.kind, res.status, (await res.text()).slice(0, 300));
+      if (!retry) return false;
+    } catch (err) {
+      console.error('[leads] Resend unreachable', email.kind, err);
+    }
   }
   return false;
 }
@@ -146,7 +154,7 @@ export function offerEmail(
       ${list(o.details)}
       <p>The first hauler to unlock this request gets the customer’s name, phone and email, and
       nobody else does. It’s a one-time ${price}: no account, no subscription. If another
-      hauler unlocks it first, you’re not charged.</p>
+      hauler unlocks it first, any payment is refunded in full.</p>
       <p><a href="${url}" style="display:inline-block;padding:12px 20px;background:#c23c00;color:#fff;font-weight:bold;text-decoration:none">See the request (${price} to unlock)</a></p>
       <hr style="border:none;border-top:1px solid #ddd;margin:24px 0" />
       <p style="color:#666;font-size:12px">

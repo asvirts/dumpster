@@ -15,7 +15,8 @@ export const getUnlockPage = createServerFn({ method: 'GET' })
     if (!view) return null;
 
     // Finish the unlock on return from Stripe, so a late or missing webhook can't hold it up.
-    if (data.sessionId && view.offer.status === 'sent') {
+    // Also for offers that lost: that payment still has to be refunded.
+    if (data.sessionId) {
       const stripe = getStripe();
       try {
         const session = await stripe?.checkout.sessions.retrieve(data.sessionId);

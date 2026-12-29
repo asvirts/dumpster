@@ -79,6 +79,9 @@ describe('lead input', () => {
   test('holds throwaway emails', () => {
     expect(holdReasons({ name: 'A B', email: 'a@mailinator.com' })).toHaveLength(1);
     expect(holdReasons({ name: 'A B', email: 'a@gmail.com' })).toHaveLength(0);
+    const notes = (text: string) => holdReasons({ name: 'A B', email: 'a@gmail.com', notes: text });
+    expect(notes('See https://www.site.org/job')).toHaveLength(0);
+    expect(notes('https://a.org and www.b.org')).toHaveLength(1);
   });
 });
 

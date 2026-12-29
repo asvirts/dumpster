@@ -23,8 +23,8 @@ The hourly cron in `wrangler.jsonc` runs steps 3 and 4. Price, rounds and limits
 - Requests with a throwaway email or several links are saved with a `Held:` admin note and not offered.
 - Limits: 5 requests per IP per hour, one per email and city per day, 3 offers per inbox per day, one offer per inbox per lead.
 - Offer emails never contain the visitor's name, phone, email or notes.
-- Offer emails carry a postal address and one-click unsubscribe. Without `BUSINESS_POSTAL_ADDRESS` the form is hidden and nothing is sent.
-- `/unlock/*` URLs are credentials: no analytics loads there, and pages are `no-store` and `noindex`.
+- Offer emails carry a postal address and one-click unsubscribe. Without `BUSINESS_POSTAL_ADDRESS` the form is hidden and no offers go out (a form already open can still save a request and send its confirmation).
+- `/unlock/*` URLs are credentials: no analytics loads there, and pages are `no-store`, `noindex` and never sent as a referrer.
 - The Stripe account is shared with other sites. The webhook ignores sessions whose `metadata.kind` is not `dumpster_lead_unlock`.
 - If the form's consent text changes, change `/privacy` with it.
 
@@ -36,7 +36,7 @@ The hourly cron in `wrangler.jsonc` runs steps 3 and 4. Price, rounds and limits
 
 | Name | Kind | Purpose |
 |---|---|---|
-| `BUSINESS_POSTAL_ADDRESS` | var | Footer of offer emails; also the on/off switch |
+| `BUSINESS_POSTAL_ADDRESS` | var | Footer of offer emails; also turns the form and new offers on or off |
 | `RESEND_API_KEY` | secret | Sends all emails, from `leads@findadumpster.net` |
 | `ADMIN_NOTIFY_EMAIL` | secret | New-lead and sold alerts |
 | `STRIPE_SECRET_KEY` | secret | Checkout and refunds |

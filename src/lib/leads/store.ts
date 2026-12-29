@@ -82,6 +82,9 @@ const OFFERABLE_SQL = `o.is_published = 1 AND o.is_demo = 0 AND o.is_broker = 0
 const SERVES_CITY_SQL = `EXISTS (SELECT 1 FROM operator_service_areas a
   WHERE a.operator_id = o.id AND a.city_id = ?)`;
 
+const SAME_REQUEST_SQL = `SELECT 1 FROM leads WHERE seeker_email = ? AND source_city_id = ?
+  AND consent_at IS NOT NULL AND created_at >= datetime('now', ?)`;
+
 const newId = (prefix: string) => `${prefix}_${crypto.randomUUID()}`;
 const cityLabel = (lead: LeadRow) => `${lead.city_name}, ${lead.city_state}`;
 const where = (lead: LeadRow) => `${cityLabel(lead)} ${lead.address_or_zip}`;
@@ -145,14 +148,14 @@ export async function submitLead(
   if (!city) return { status: 'unknown-city' };
 
   const ipHash = ip ? await hashIp(ip) : null;
+  const duplicateWindow = `-${leadConfig.duplicateWindowHours} hours`;
   const recent = await db
     .prepare(
       `SELECT
          (SELECT COUNT(*) FROM leads WHERE seeker_ip_hash = ? AND created_at >= datetime('now', '-1 hour')) AS by_ip,
-         (SELECT COUNT(*) FROM leads WHERE seeker_email = ? AND source_city_id = ? AND consent_at IS NOT NULL
-            AND created_at >= datetime('now', ?)) AS same`,
+         EXISTS (${SAME_REQUEST_SQL}) AS same`,
     )
-    .bind(ipHash, input.email, input.cityId, `-${leadConfig.duplicateWindowHours} hours`)
+    .bind(ipHash, input.email, input.cityId, duplicateWindow)
     .first<{ by_ip: number; same: number }>();
   if ((recent?.same ?? 0) > 0) return { status: 'duplicate' };
   if ((recent?.by_ip ?? 0) >= leadConfig.rateLimitPerHour) return { status: 'rate-limited' };
@@ -165,12 +168,14 @@ export async function submitLead(
     : null;
   const held = holdReasons(input);
   const id = newId('lead');
-  await db
+  // Checked again inside the INSERT: two quick clicks must not create two leads to sell.
+  const saved = await db
     .prepare(
       `INSERT INTO leads (id, requested_operator_id, seeker_name, seeker_email, seeker_phone, project_size,
          material, address_or_zip, timeline, notes, mode, source_path, source_city_id, seeker_ip_hash,
          group_id, price_cents, admin_notes, consent_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE NOT EXISTS (${SAME_REQUEST_SQL})`,
     )
     .bind(
       id,
@@ -191,8 +196,12 @@ export async function submitLead(
       leadConfig.priceCents,
       held.length ? `${HOLD_PREFIX} ${held.join('; ')}` : null,
       new Date().toISOString(),
+      input.email,
+      input.cityId,
+      duplicateWindow,
     )
     .run();
+  if ((saved.meta.changes ?? 0) === 0) return { status: 'duplicate' };
 
   // The request is saved: from here on a failure must not tell the visitor to send it again.
   let offered = 0;
@@ -248,13 +257,17 @@ type CandidateRow = {
   lng: number | null;
 };
 
-/** Email one round of operators. `failed` means operators were found but no email went out. */
+/**
+ * Email one round of operators. `sent` includes offers this round already made before an
+ * interrupted run. `failed` means operators were found but no email went out.
+ */
 async function offerRound(
   db: D1Database,
   env: LeadEnv,
   lead: LeadRow,
   round: number,
 ): Promise<{ sent: number; failed: boolean }> {
+  const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
   const [candidates, previous, today] = await Promise.all([
     db
       .prepare(
@@ -269,15 +282,16 @@ async function offerRound(
       .bind(lead.id)
       .all<CandidateRow>(),
     db
-      .prepare('SELECT operator_id, recipient FROM lead_offers WHERE lead_id = ?')
+      .prepare('SELECT operator_id, recipient, round FROM lead_offers WHERE lead_id = ?')
       .bind(lead.id)
-      .all<{ operator_id: string; recipient: string }>(),
+      .all<{ operator_id: string; recipient: string; round: number }>(),
     db
       .prepare('SELECT recipient, COUNT(*) AS n FROM lead_offers WHERE sent_at >= ? GROUP BY recipient')
-      .bind(new Date(Date.now() - 86_400_000).toISOString())
+      .bind(dayAgo)
       .all<{ recipient: string; n: number }>(),
   ]);
 
+  const alreadySent = previous.results.filter((r) => r.round === round).length;
   const picks = pickOperators(
     candidates.results.map(
       (c): OfferCandidate => ({
@@ -300,18 +314,31 @@ async function offerRound(
       offeredInboxes: new Set(previous.results.map((r) => r.recipient)),
       offersToday: new Map(today.results.map((r) => [r.recipient, r.n])),
     },
-  );
+  ).slice(0, Math.max(0, leadConfig.operatorsPerRound - alreadySent));
 
   const now = new Date().toISOString();
-  let sent = 0;
+  let sent = alreadySent;
   for (const operator of picks) {
     const token = newOfferToken();
     const inserted = await db
       .prepare(
         `INSERT OR IGNORE INTO lead_offers (id, lead_id, operator_id, token, recipient, price_cents, round, sent_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?
+         WHERE (SELECT COUNT(*) FROM lead_offers WHERE recipient = ? AND sent_at >= ?) < ?`,
       )
-      .bind(newId('offer'), lead.id, operator.id, token, operator.recipient, leadConfig.priceCents, round, now)
+      .bind(
+        newId('offer'),
+        lead.id,
+        operator.id,
+        token,
+        operator.recipient,
+        leadConfig.priceCents,
+        round,
+        now,
+        operator.recipient,
+        dayAgo,
+        leadConfig.maxOffersPerInboxPerDay,
+      )
       .run();
     if ((inserted.meta.changes ?? 0) === 0) continue;
 
@@ -649,12 +676,18 @@ export async function runLeadJob(db: D1Database, env: LeadEnv, now = new Date())
       `${LEAD_SQL} WHERE l.status IN ('new', 'offered') AND l.consent_at IS NOT NULL
          AND COALESCE(l.admin_notes, '') NOT LIKE '${HOLD_PREFIX}%'
          AND l.created_at >= ? AND l.created_at <= ?
+         AND (l.offer_rounds = 0 OR l.last_offered_at IS NULL
+           OR l.last_offered_at <= CASE WHEN l.offer_rounds < ? THEN ? ELSE ? END)
        ORDER BY l.created_at LIMIT 25`,
     )
     .bind(
       sqlTime(now.getTime() - leadConfig.maxLeadAgeDays * 86_400_000),
       // The form's own request may still be offering a brand-new lead.
       sqlTime(now.getTime() - 5 * 60_000),
+      // Only leads that are due (see nextStep), so waiting ones can't fill the batch.
+      leadConfig.maxRounds,
+      new Date(now.getTime() - leadConfig.hoursBetweenRounds * 3_600_000).toISOString(),
+      new Date(now.getTime() - leadConfig.hoursBeforeGivingUp * 3_600_000).toISOString(),
     )
     .all<LeadRow>();
 
