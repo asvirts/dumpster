@@ -14,7 +14,9 @@ import {
   getDefaultProjectCategories,
   getProjectCategoriesForMaterials,
 } from '../../lib/angi-links';
+import { locationLabel, placeLabel } from '../../lib/place-label';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
+import { NEARBY_MILES } from '../../lib/nearby';
 import { getSearchData } from '../../server/public';
 
 type SearchParams = {
@@ -69,7 +71,7 @@ export const Route = createFileRoute('/_public/search')({
 });
 
 function SearchPage() {
-  const { operators: results, city } = Route.useLoaderData();
+  const { operators: results, city, location, nameMatched } = Route.useLoaderData();
   const search = Route.useSearch();
   const [compareIds, setCompareIds] = useState<string[]>([]);
 
@@ -82,7 +84,14 @@ function SearchPage() {
   const brokers = search.brokers ?? '0';
   const sort = search.sort ?? 'quality';
 
-  const zip = /^\d{5}$/.test(q.trim()) ? q.trim() : undefined;
+  const place = location?.kind === 'place' ? location.place : null;
+  const areaLabel = locationLabel(location);
+  const zip = place?.zip;
+  const cityName = city?.name ?? place?.name;
+  const cityState = city?.state ?? place?.state;
+  const hasFilters = Boolean(size || material || driveway || sameDay);
+  // Text we couldn't place, and which isn't a hauler's name either.
+  const unknownPlace = Boolean(q) && !location && !nameMatched;
   const projectPros = material
     ? getProjectCategoriesForMaterials([material], 3)
     : getDefaultProjectCategories(3);
@@ -97,8 +106,8 @@ function SearchPage() {
       lng: o.hqLng as number,
     }));
 
-  const heading = city
-    ? `Dumpster rentals in ${city.name}, ${city.state}`
+  const heading = areaLabel
+    ? `Dumpster rentals ${place ? 'near' : 'in'} ${areaLabel}`
     : q
       ? `Results for “${q}”`
       : 'Search dumpster rentals';
@@ -121,7 +130,7 @@ function SearchPage() {
           </h1>
           <p className="mt-3 font-mono text-xs uppercase tracking-widest text-charcoal-300">
             <span className="font-bold text-brand-400">{results.length}</span> operator
-            {results.length === 1 ? '' : 's'} found
+            {results.length === 1 ? '' : 's'} {place ? `within ${NEARBY_MILES} miles` : 'found'}
             {city && (
               <>
                 {' '}
@@ -161,32 +170,66 @@ function SearchPage() {
           </aside>
 
           <div className="space-y-4">
-            {results.length === 0 ? (
+            {location?.kind === 'ambiguous' ? (
+              <div className="card p-8">
+                <p className="font-display text-xl uppercase tracking-tight text-ink">
+                  Which “{q}” do you mean?
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {location.options.map((option) => (
+                    <li key={option.state}>
+                      <Link
+                        to="/search"
+                        search={{ ...search, q: placeLabel(option) }}
+                        rel="nofollow"
+                        className="btn-secondary text-xs"
+                      >
+                        {placeLabel(option)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm text-muted">
+                  Not listed? Add your state or search by ZIP code.
+                </p>
+              </div>
+            ) : unknownPlace ? (
+              <div className="card p-8 text-center">
+                <p className="font-display text-xl uppercase tracking-tight text-ink">
+                  We couldn’t find “{q}”
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Try a 5-digit ZIP code, or a city and state such as Houston, TX.
+                </p>
+              </div>
+            ) : results.length === 0 ? (
               <>
                 <PartnerQuoteBox
                   context="search"
                   variant="empty-area"
-                  city={city?.name}
-                  state={city?.state}
+                  city={cityName}
+                  state={cityState}
                   citySlug={city?.slug}
                   stateSlug={city?.stateSlug}
                   zip={zip}
                   size={size}
-                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
+                  locationLabel={areaLabel ?? undefined}
                 />
                 <JunkRemovalCallout
                   context="search"
-                  city={city?.name}
-                  state={city?.state}
+                  city={cityName}
+                  state={cityState}
                   size={size}
                 />
                 <div className="card p-8 text-center">
                   <p className="font-display text-xl uppercase tracking-tight text-ink">
-                    No directory listings match those filters
+                    {areaLabel && !hasFilters
+                      ? `No haulers listed near ${areaLabel} yet`
+                      : 'No directory listings match those filters'}
                   </p>
                   <p className="mt-2 text-sm text-muted">
-                    Use the partner quote box above to check local availability in your ZIP code, or
-                    clear filters to browse all listed operators.
+                    Use the partner quote box above to check local availability in your ZIP code
+                    {hasFilters ? ', or clear some filters.' : '.'}
                   </p>
                 </div>
               </>
@@ -207,19 +250,19 @@ function SearchPage() {
                 <PartnerQuoteBox
                   context="search"
                   variant="default"
-                  city={city?.name}
-                  state={city?.state}
+                  city={cityName}
+                  state={cityState}
                   citySlug={city?.slug}
                   stateSlug={city?.stateSlug}
                   zip={zip}
                   size={size}
-                  locationLabel={city ? `${city.name}, ${city.state}` : zip || undefined}
+                  locationLabel={areaLabel ?? undefined}
                 />
                 {(size === '10' || size === '12' || material === 'household') && (
                   <JunkRemovalCallout
                     context="search"
-                    city={city?.name}
-                    state={city?.state}
+                    city={cityName}
+                    state={cityState}
                     size={size}
                   />
                 )}
@@ -229,8 +272,8 @@ function SearchPage() {
             <ProjectProsBox
               context="search"
               categories={projectPros}
-              city={city?.name}
-              state={city?.state}
+              city={cityName}
+              state={cityState}
               citySlug={city?.slug}
               stateSlug={city?.stateSlug}
               zip={zip}
@@ -269,9 +312,9 @@ function SearchPage() {
             <div className="sticky top-20">
               <MapView
                 markers={markers}
-                centerLat={city?.lat}
-                centerLng={city?.lng}
-                zoom={city ? 10 : 4}
+                centerLat={place?.lat ?? city?.lat}
+                centerLng={place?.lng ?? city?.lng}
+                zoom={place || city ? 9 : 4}
               />
             </div>
           </div>
@@ -280,9 +323,9 @@ function SearchPage() {
         <div className="mt-8 lg:hidden">
           <MapView
             markers={markers}
-            centerLat={city?.lat}
-            centerLng={city?.lng}
-            zoom={city ? 10 : 4}
+            centerLat={place?.lat ?? city?.lat}
+            centerLng={place?.lng ?? city?.lng}
+            zoom={place || city ? 9 : 4}
           />
         </div>
       </div>
@@ -290,8 +333,8 @@ function SearchPage() {
       {compareIds.length === 0 && (
         <MobileMonetizationBar
           context="search"
-          city={city?.name}
-          state={city?.state}
+          city={cityName}
+          state={cityState}
           citySlug={city?.slug}
           stateSlug={city?.stateSlug}
           size={size}

@@ -335,3 +335,74 @@ describe('searchOperators under D1 100 bound-parameter limit', () => {
     sqlite.close();
   });
 });
+
+describe('searching by location', () => {
+  function seedPlaces(sqlite: Database) {
+    const city = sqlite.prepare(
+      `INSERT INTO cities (id, name, state, slug, state_slug, lat, lng) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    city.run('city-phl', 'Philadelphia', 'PA', 'philadelphia', 'pa', 39.953, -75.165);
+    city.run('city-pit', 'Pittsburgh', 'PA', 'pittsburgh', 'pa', 40.441, -79.996);
+    city.run('city-pme', 'Portland', 'ME', 'portland', 'me', 43.66, -70.256);
+    city.run('city-por', 'Portland', 'OR', 'portland', 'or', 45.515, -122.678);
+    city.run('city-sea', 'Seattle', 'WA', 'seattle', 'wa', 47.606, -122.332);
+    const op = sqlite.prepare(
+      `INSERT INTO operators (id, name, slug, hq_state, hq_lat, hq_lng, verification_status, is_published)
+       VALUES (?, ?, ?, ?, ?, ?, 'verified', 1)`,
+    );
+    op.run('op-phl', 'Philly Bins', 'philly-bins', 'PA', 39.953, -75.165);
+    op.run('op-sea', 'Sound Haulers', 'sound-haulers', 'WA', 47.606, -122.332);
+    // Lowercase state on purpose: the admin form accepts it.
+    op.run('op-zip', 'Zip Only Hauling', 'zip-only-hauling', 'va', null, null);
+    const area = sqlite.prepare(
+      `INSERT INTO operator_service_areas (id, operator_id, city_id, zip) VALUES (?, ?, ?, ?)`,
+    );
+    area.run('a1', 'op-phl', 'city-phl', null);
+    area.run('a2', 'op-sea', 'city-sea', null);
+    area.run('a3', 'op-zip', null, '20175');
+  }
+
+  const cases: Array<[q: string, ids: string[], city: string | null]> = [
+    ['19103', ['op-phl'], 'Philadelphia'],
+    ['Philadelphia', ['op-phl'], 'Philadelphia'],
+    // A suburb we have no page for still finds haulers nearby.
+    ['Wynnewood, PA', ['op-phl'], null],
+    ['20175', ['op-zip'], null],
+    // A hauler with only service ZIPs is found from its town too.
+    ['Leesburg, VA', ['op-zip'], null],
+    ['va', ['op-zip'], null],
+    // Two of our cities share the name, so the page asks which.
+    ['Portland', [], null],
+    ['Portland, OR', [], 'Portland'],
+    ['pa', ['op-phl'], null],
+    ['philly bins', ['op-phl'], null],
+    // Nothing near, or not a place: no haulers, never the whole country.
+    ['15084', [], null],
+    ['Pittsburgh, PA', [], 'Pittsburgh'],
+    ['or', [], null],
+    ['{search_term_string}', [], null],
+    // Longer than the 50 bytes D1 allows in a LIKE pattern.
+    ['12345 Example Avenue Apartment 12, Wynnewood, Pennsylvania 19096', ['op-phl'], null],
+  ];
+
+  for (const [q, ids, city] of cases) {
+    test(q, async () => {
+      const { sqlite, db } = createTestDb();
+      seedPlaces(sqlite);
+      const res = await searchOperators(db, { q });
+      expect(res.operators.map((o) => o.id)).toEqual(ids);
+      expect(res.city?.name ?? null).toBe(city);
+      sqlite.close();
+    });
+  }
+
+  test('tells a filtered-out hauler name from unknown text', async () => {
+    const { sqlite, db } = createTestDb();
+    seedPlaces(sqlite);
+    const filtered = await searchOperators(db, { q: 'philly bins', size: 40 });
+    expect([filtered.operators.length, filtered.nameMatched]).toEqual([0, true]);
+    const unknown = await searchOperators(db, { q: 'asdfgh' });
+    expect([unknown.operators.length, unknown.nameMatched]).toEqual([0, false]);
+    sqlite.close();
+  });
+});

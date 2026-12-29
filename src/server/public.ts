@@ -199,7 +199,7 @@ export const getSearchData = createServerFn({ method: 'GET' })
     const brokers = data.brokers ?? '0';
     const sort = data.sort ?? 'quality';
 
-    const { operators: results, city } = await searchOperators(db, {
+    const { operators: results, city, location, nameMatched } = await searchOperators(db, {
       q: q || undefined,
       size: size ? Number(size) : undefined,
       material: material || undefined,
@@ -215,13 +215,19 @@ export const getSearchData = createServerFn({ method: 'GET' })
         id: nanoid(),
         type: 'search',
         path: '/search',
-        queryJson: JSON.stringify({ q, size, material, count: results.length }),
+        queryJson: JSON.stringify({
+          q,
+          size,
+          material,
+          count: results.length,
+          matched: q ? (location?.kind ?? (nameMatched ? 'name' : 'none')) : undefined,
+        }),
       });
     } catch {
       /* ignore */
     }
 
-    return { operators: results, city };
+    return { operators: results, city, location, nameMatched };
   });
 
 export const getCityData = createServerFn({ method: 'GET' })
