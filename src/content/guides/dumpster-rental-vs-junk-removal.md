@@ -54,7 +54,7 @@ If your cleanout sits right in the 1–3 cubic yard middle ground (too much for 
 ## Frequently Asked Questions
 
 ### What is the cheapest way to get rid of a lot of junk?
-For 3 or more pickup truck loads of household junk or remodel debris, booking a 10- to 20-yard roll-off dumpster directly with a verified local operator is almost always the cheapest per-cubic-yard option ($250–$575 all-in). For 1–3 bulky items, upfront per-item junk pickup or municipal bulk-trash collection is cheaper.
+For 3 or more pickup truck loads of household junk or remodel debris, booking a 10- to 20-yard roll-off dumpster directly with a local operator is almost always the cheapest per-cubic-yard option ($250–$575 all-in). For 1–3 bulky items, upfront per-item junk pickup or municipal bulk-trash collection is cheaper.
 
 ### How much does 1-800-GOT-JUNK? cost compared to renting a dumpster?
 1-800-GOT-JUNK? typically starts around $150–$250 for minimum loads and runs $600–$850+ for a full truck (~12–15 cubic yards). By comparison, a 15- or 20-yard roll-off dumpster holds more debris and typically costs $325–$575 for a full week, provided you load it yourself.

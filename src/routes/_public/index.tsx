@@ -66,7 +66,7 @@ function HomePage() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="eyebrow text-brand-400">Compare local dumpster rentals &amp; pricing</p>
             <h1 className="mt-4 font-display text-4xl uppercase leading-[1.05] tracking-tight sm:text-6xl">
-              Find verified <span className="text-brand-500">dumpster rentals</span> near you
+              Find local <span className="text-brand-500">dumpster rentals</span> near you
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-charcoal-200">
               {BRAND.tagline}. Compare sizes, materials, driveway-safe options, and local permit
@@ -96,9 +96,9 @@ function HomePage() {
             </p>
           </div>
           <div className="py-3 sm:py-0">
-            <p className="font-display text-3xl text-white">100%</p>
+            <p className="font-display text-3xl text-white">Direct</p>
             <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-900">
-              Verified listings by default
+              Local haulers prioritized
             </p>
           </div>
           <div className="py-3 sm:py-0">
@@ -142,7 +142,7 @@ function HomePage() {
             <p className="font-display text-5xl text-brand-500">03</p>
             <h3 className="mt-4 text-lg font-bold text-ink">Call directly or compare quotes</h3>
             <p className="mt-2 text-sm text-muted">
-              Call or visit local haulers directly from their verified profile, or request
+              Call or visit local haulers directly from their listing profile, or request
               competing bids through our partner network.
             </p>
           </div>
@@ -261,7 +261,7 @@ function HomePage() {
           context="home"
           categories={getDefaultProjectCategories(6)}
           heading="Planning a bigger project? Compare local pros"
-          subtext="Renting a dumpster for a roof tear-off, remodel, siding job, deck replacement, driveway pour, or move? Compare free quotes from prescreened local contractors too."
+          subtext="Renting a dumpster for a roof tear-off, remodel, siding job, deck replacement, driveway pour, or move? Compare free quotes from local contractors too."
         />
       </section>
 

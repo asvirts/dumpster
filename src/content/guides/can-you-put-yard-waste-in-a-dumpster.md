@@ -19,7 +19,7 @@ Choosing the right container size for yard debris depends on whether you are hau
 | **Tree stumps & dense hardwood logs** | Very heavy (often surcharged) | Ask first; some landfills reject large stumps | [10-yard](/sizes/10-yard) or dedicated stump hauler |
 | **Clean fill dirt, gravel, & landscaping rock** | Extremely heavy (~2,200–2,800 lbs / cu yd) | **Yes** (strict clean-fill box only) | [10-yard heavy-debris](/services/concrete-dumpster-rental) |
 
-*Ready to book? Browse verified operators that accept green waste on our [yard waste dumpster rental page](/services/yard-waste-dumpster-rental).*
+*Ready to book? Browse local operators that accept green waste on our [yard waste dumpster rental page](/services/yard-waste-dumpster-rental).*
 
 ## Why Clean Yard Waste Often Costs Less Than Mixed Trash
 

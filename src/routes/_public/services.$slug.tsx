@@ -65,8 +65,8 @@ function ServiceDetailPage() {
 
   const coverageText =
     matchingOperatorCount > 0
-      ? `${matchingOperatorCount} verified local operator${matchingOperatorCount === 1 ? '' : 's'} nationwide match ${spec.shortLabel.toLowerCase()} specs`
-      : 'Compare verified local operators by city or ZIP';
+      ? `${matchingOperatorCount} local operator${matchingOperatorCount === 1 ? '' : 's'} nationwide match ${spec.shortLabel.toLowerCase()} specs`
+      : 'Compare local operators by city or ZIP';
 
   return (
     <>
@@ -213,7 +213,7 @@ function ServiceDetailPage() {
               <div>
                 <p className="eyebrow text-brand-600">Directory snapshot</p>
                 <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink">
-                  Verified local operators for {spec.shortLabel.toLowerCase()}
+                  Local operators for {spec.shortLabel.toLowerCase()}
                 </h2>
               </div>
               <Link

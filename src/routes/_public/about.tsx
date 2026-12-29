@@ -13,7 +13,7 @@ import { safeJsonLdStringify } from '../../lib/urls';
 import { Route as RootRoute } from '../__root';
 
 const TITLE = pageTitle('About Us & Editorial Methodology');
-const DESCRIPTION = `Learn how ${BRAND.name} researches local dumpster rental pricing, municipal street permits, container specs, and verified operators across all 50 US states.`;
+const DESCRIPTION = `Learn how ${BRAND.name} researches local dumpster rental pricing, municipal street permits, container specs, and local operators across all 50 US states.`;
 
 export const Route = createFileRoute('/_public/about')({
   loader: () => ({

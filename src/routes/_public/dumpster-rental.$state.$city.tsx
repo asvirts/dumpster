@@ -89,7 +89,7 @@ function CityPage() {
   const drivewayCount = ops.filter((o) => Boolean(o.drivewaySuitable)).length;
 
   const observedPriceLead = priceRange
-    ? `Verified local haulers in ${city.name} publish rates starting from ${formatCurrency(priceRange.min)} to ${formatCurrency(priceRange.max)} depending on container size and included tonnage. `
+    ? `Listed local haulers in ${city.name} publish rates starting from ${formatCurrency(priceRange.min)} to ${formatCurrency(priceRange.max)} depending on container size and included tonnage. `
     : '';
 
   const faqs = [
@@ -110,7 +110,7 @@ function CityPage() {
       ? [
           {
             question: `What dumpster sizes and delivery options are available in ${city.name}?`,
-            answer: `Verified haulers in ${city.name} offer ${availableSizes.length > 0 ? `${availableSizes.join(', ')} yard` : '10–40 yard'} roll-off dumpsters${drivewayCount > 0 ? `, including ${drivewayCount} driveway-safe option${drivewayCount === 1 ? '' : 's'}` : ''}${sameDayCount > 0 ? ` and ${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'} with same-day delivery when available` : ''}. Call a listed hauler directly or visit their website to confirm live inventory for your ZIP code.`,
+            answer: `Listed haulers in ${city.name} offer ${availableSizes.length > 0 ? `${availableSizes.join(', ')} yard` : '10–40 yard'} roll-off dumpsters${drivewayCount > 0 ? `, including ${drivewayCount} driveway-safe option${drivewayCount === 1 ? '' : 's'}` : ''}${sameDayCount > 0 ? ` and ${sameDayCount} hauler${sameDayCount === 1 ? '' : 's'} with same-day delivery when available` : ''}. Call a listed hauler directly or visit their website to confirm live inventory for your ZIP code.`,
           },
         ]
       : []),
@@ -343,7 +343,7 @@ function CityPage() {
               >
                 <table className="w-full border-2 border-charcoal-900 text-left text-sm">
                   <caption className="sr-only">
-                    Verified local dumpster haulers in {city.name}, {city.state} with pricing,
+                    Local dumpster haulers in {city.name}, {city.state} with pricing,
                     sizes, delivery options, and direct phone and website contact links.
                   </caption>
                   <thead>

@@ -19,7 +19,7 @@ For current 2027 national dollar ranges across 10- to 40-yard boxes, start with 
 | Extra rental days | $5–$25 per day | Confirm whether base quote covers 7, 10, or 14 days |
 | Street right-of-way permit | $20–$150+ | Use a private driveway whenever possible |
 | Special-item surcharges | $15–$75 per item | Keep tires, mattresses, appliances & e-waste out |
-| National broker markup | +$75–$200+ per haul | Book direct with a verified local hauler |
+| National broker markup | +$75–$200+ per haul | Book direct with a local hauler |
 
 ## The 7 Factors That Shape Your Quote
 
@@ -42,7 +42,7 @@ Standard flat-rate quotes cover **7 to 14 days**. Keeping a container past the b
 Driveway drops rarely require a city permit. Street or alley drops in regulated metros like [Chicago](/dumpster-rental/il/chicago), [Washington, DC](/dumpster-rental/dc/washington), and [Philadelphia](/dumpster-rental/pa/philadelphia) require municipal permits and sometimes temporary no-parking signage (see our [permits overview](/guides/dumpster-permits-overview)). Tight urban access or failed-delivery trip fees ($75–$150) also add up if cars block the drop zone.
 
 ### 7. Direct local hauler vs. broker markup
-Many top search ads belong to national lead brokers who own zero trucks. They quote an opaque rate, tack on **$75–$200+ in margin**, and sub the job out to a local company. Booking directly with a verified local hauler lowers your cost and gives you direct dispatch accountability.
+Many top search ads belong to national lead brokers who own zero trucks. They quote an opaque rate, tack on **$75–$200+ in margin**, and sub the job out to a local company. Booking directly with a local hauler lowers your cost and gives you direct dispatch accountability.
 
 ## Red Flags to Watch Out For Before Booking
 

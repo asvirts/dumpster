@@ -651,6 +651,7 @@ describe('affiliates', () => {
     );
     expect(html).toContain('href="https://findadumpster.net/operator/acme-roll-off"');
     expect(html).toContain('>Listed on Find A Dumpster<');
+    expect(html).toContain('rel="noopener nofollow"');
     expect(html).toContain('Acme &quot;Roll-Off&quot; &amp; Co');
     expect(html).not.toContain('cheap dumpster');
   });

@@ -10,6 +10,7 @@ import {
   operatorPageDescription,
   operatorPageTitle,
   operatorPriceRange,
+  organizationJsonLd,
   guidePageTitle,
   pageSeoHead,
   statePageTitle,
@@ -149,7 +150,7 @@ describe('operatorPriceRange & city/state SERP metadata', () => {
       pricingNotes: 'Typical pricing varies widely by market.',
       hasSameDay: true,
     });
-    expect(withOps).toContain('Compare 8 verified Chicago, IL dumpster haulers ($325–$680)');
+    expect(withOps).toContain('Compare 8 local Chicago, IL dumpster haulers ($325–$680)');
     expect(withOps).toContain('same-day delivery');
     expect(withOps).toContain('Direct phone & website');
     expect(withOps).not.toMatch(/broker|book direct/i);
@@ -250,5 +251,16 @@ describe('guidePageTitle', () => {
     expect(guidePageTitle({ title: 'x'.repeat(70), seoTitle: 'Short' })).toBe(
       'Short | Find A Dumpster',
     );
+  });
+});
+
+describe('organizationJsonLd', () => {
+  test('links Virts.dev as parentOrganization', () => {
+    const org = organizationJsonLd('https://findadumpster.net');
+    expect(org.parentOrganization).toEqual({
+      '@type': 'Organization',
+      name: 'Virts.dev',
+      url: 'https://virts.dev/',
+    });
   });
 });

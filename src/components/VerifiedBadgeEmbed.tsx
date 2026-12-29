@@ -17,7 +17,7 @@ export function buildFindADumpsterBadgeHtml(operatorUrl: string, operatorName: s
   const safeUrl = escapeHtmlAttr(operatorUrl);
   const safeName = escapeHtmlAttr(operatorName);
 
-  return `<a href="${safeUrl}" target="_blank" rel="noopener" title="${safeName} — ${BRAND.name}" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid #121417;background:#121417;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;text-decoration:none;border-radius:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:#ffc800;" aria-hidden="true"></span><span>Listed on ${BRAND.name}</span></a>`;
+  return `<a href="${safeUrl}" target="_blank" rel="noopener nofollow" title="${safeName} — ${BRAND.name}" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid #121417;background:#121417;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;text-decoration:none;border-radius:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:#ffc800;" aria-hidden="true"></span><span>Listed on ${BRAND.name}</span></a>`;
 }
 
 function legacyCopy(text: string): boolean {
@@ -103,7 +103,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
   };
 
   return (
-    <section data-nosnippet="" aria-label={`Verified listing badge for ${operatorName}`}>
+    <section data-nosnippet="" aria-label={`Directory listing badge for ${operatorName}`}>
       <details className="group card overflow-hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-sm font-bold text-ink hover:bg-surface [&::-webkit-details-marker]:hidden">
           <span>
@@ -111,7 +111,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
               For {operatorName}
             </span>
             <span className="mt-0.5 block text-base font-bold text-ink">
-              Add a Verified on {BRAND.name} badge to your website
+              Add a &ldquo;Listed on {BRAND.name}&rdquo; badge to your website
             </span>
           </span>
           <svg
@@ -131,7 +131,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
         <div className="space-y-4 border-t-2 border-charcoal-100 bg-surface p-5">
           <p className="text-sm leading-relaxed text-charcoal-700">
             Are you with <strong>{operatorName}</strong>? Display this lightweight badge on your
-            website footer or About page so customers can verify your independent directory profile.
+            website footer or About page so customers can view your independent directory profile.
           </p>
 
           {/* Inline SVG badge preview */}
@@ -146,7 +146,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
                   height="46"
                   viewBox="0 0 242 46"
                   role="img"
-                  aria-label={`Verified on ${BRAND.name} badge`}
+                  aria-label={`Listed on ${BRAND.name} badge`}
                   className="h-auto max-w-full"
                 >
                   <rect
@@ -178,7 +178,7 @@ export function VerifiedBadgeEmbed({ operatorName, operatorUrl }: VerifiedBadgeE
                     fontWeight="700"
                     letterSpacing="1.1"
                   >
-                    VERIFIED DIRECTORY LISTING
+                    DIRECTORY LISTING
                   </text>
                   <text
                     x="42"

@@ -39,7 +39,7 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/')({
     const title = statePageTitle(state.name, state.abbr, operators.length);
     const description = metaDescription(
       operators.length > 0
-        ? `Compare ${operators.length} verified dumpster rental operator${operators.length === 1 ? '' : 's'} across ${state.name}${topCities ? `, including ${topCities}` : ''}. Direct contacts, pricing ranges & permit notes.`
+        ? `Compare ${operators.length} local dumpster rental operator${operators.length === 1 ? '' : 's'} across ${state.name}${topCities ? `, including ${topCities}` : ''}. Direct contacts, pricing ranges & permit notes.`
         : `Dumpster rental in ${state.name}: sizes, permit notes and pricing guidance while we expand local operator coverage.`,
     );
     return pageSeoHead({
@@ -122,7 +122,7 @@ function StateDirectoryPage() {
           <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal-400">
             {operators.length === 0
               ? `Expanding direct local operator coverage across ${state.name}`
-              : `${operators.length} verified operator${operators.length === 1 ? '' : 's'}${listed.length > 0 ? ` across ${listed.length} active cit${listed.length === 1 ? 'y' : 'ies'}` : ` in ${state.name}`}`}
+              : `${operators.length} local operator${operators.length === 1 ? '' : 's'}${listed.length > 0 ? ` across ${listed.length} active cit${listed.length === 1 ? 'y' : 'ies'}` : ` in ${state.name}`}`}
           </p>
         </div>
       </div>
@@ -145,7 +145,7 @@ function StateDirectoryPage() {
                     <span className="block border-l-4 border-brand-500 pl-3">
                       <span className="block font-bold">{c.name}</span>
                       <span className="mt-0.5 block font-mono text-xs uppercase tracking-widest text-muted">
-                        {c.operatorCount} verified operator{c.operatorCount === 1 ? '' : 's'}
+                        {c.operatorCount} listed operator{c.operatorCount === 1 ? '' : 's'}
                       </span>
                     </span>
                     <span className="mt-3 block font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
@@ -163,7 +163,7 @@ function StateDirectoryPage() {
               Expanding local operator profiles in {state.name}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              We haven’t published verified direct hauler listings in {state.name} yet. In the
+              We haven’t published local direct hauler listings in {state.name} yet. In the
               meantime, use our size calculator or compare quotes from local pros via our partner
               network below.
             </p>
@@ -180,7 +180,7 @@ function StateDirectoryPage() {
 
         {operators.length > 0 && (
           <section id="state-operators" className="scroll-mt-24">
-            <p className="eyebrow text-brand-600">Verified haulers</p>
+            <p className="eyebrow text-brand-600">Local haulers</p>
             <h2 className="mt-1 font-display text-2xl uppercase tracking-tight text-ink sm:text-3xl">
               Operators serving {state.name}
             </h2>

@@ -332,7 +332,7 @@ export function PartnerQuoteBox({
                   </a>
                   <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[11px] text-charcoal-600">
                     <li>✓ Free quotes, no obligation</li>
-                    <li>✓ Prescreened local pros</li>
+                    <li>✓ Local haulers &amp; pros</li>
                     <li>✓ ZIP-matched in under 60 sec</li>
                   </ul>
                 </>
@@ -609,7 +609,7 @@ export interface InlineQuoteStripProps {
 export function InlineQuoteStrip({
   context,
   heading = 'Compare free local dumpster quotes',
-  subtext = 'Check live availability and flat-rate pricing from prescreened local haulers.',
+  subtext = 'Check live availability and flat-rate pricing from local haulers.',
   ctaLabel,
   city,
   state,

@@ -30,7 +30,7 @@ export const Route = createFileRoute('/_public/compare')({
     pageSeoHead({
       path: '/compare',
       title: pageTitle('Compare operators'),
-      description: 'Compare verified local dumpster rental operators side by side.',
+      description: 'Compare local dumpster rental operators side by side.',
       noIndex: true,
     }),
   component: ComparePage,
