@@ -545,7 +545,7 @@ export type PublicMonetizationConfig = {
   gearCrossSellEnabled: boolean;
   /** True when Choice Home Warranty CJ is configured and homeowner warranty callouts should render. */
   warrantyCrossSellEnabled: boolean;
-  /** Configured Amazon Associates tracking tag (e.g. "andrewvirts-20"), or null when disabled. */
+  /** Configured Amazon Associates tracking tag (e.g. "findadumpster-20"), or null when disabled. */
   amazonTag: string | null;
   /** True when AFFILIATE_AMAZON_TAG is configured and direct Amazon cleanout gear boxes should render. */
   amazonGearEnabled: boolean;

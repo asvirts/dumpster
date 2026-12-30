@@ -17,7 +17,7 @@ declare global {
       AFFILIATE_GOTJUNK_URL?: string;
       AFFILIATE_GARVEE_URL?: string;
       AFFILIATE_CHOICE_HOME_WARRANTY_URL?: string;
-      /** Optional Amazon Associates tracking tag (e.g. andrewvirts-20); set empty string "" to disable */
+      /** Optional Amazon Associates tracking tag (e.g. findadumpster-20); set empty string "" to disable */
       AFFILIATE_AMAZON_TAG?: string;
       /** Pay-per-call tracking number & optional presentation/attribution metadata */
       PAY_PER_CALL_PHONE?: string;

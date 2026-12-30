@@ -37,7 +37,7 @@
   // - AFFILIATE_GOTJUNK_URL   (FlexOffers / Direct junk-removal link / template)
   // - AFFILIATE_GARVEE_URL    (CJ Affiliate GARVEE hauling gear link / template)
   // - AFFILIATE_CHOICE_HOME_WARRANTY_URL (CJ Affiliate Choice Home Warranty link / template)
-  // - AFFILIATE_AMAZON_TAG    (Amazon Associates tracking tag, e.g. andrewvirts-20; set "" to disable)
+  // - AFFILIATE_AMAZON_TAG    (Amazon Associates tracking tag, e.g. findadumpster-20; set "" to disable)
   // - PAY_PER_CALL_PHONE      (Pay-per-call tracking number, e.g. +18005551234)
   // - PAY_PER_CALL_LABEL      (Optional CTA label, e.g. "Call for Instant Quotes")
   // - PAY_PER_CALL_HOURS      (Optional service hours note, e.g. "Mon–Sat 7am–8pm")
@@ -55,7 +55,7 @@
     "AFFILIATE_ANGI_URL": "https://www.jdoqocy.com/click-101952308-17142837",
     "AFFILIATE_GARVEE_URL": "https://www.kqzyfj.com/click-101952308-17010228",
     "AFFILIATE_CHOICE_HOME_WARRANTY_URL": "https://www.tkqlhce.com/click-101952308-12343503-1783646658000",
-    "AFFILIATE_AMAZON_TAG": "andrewvirts-20",
+    "AFFILIATE_AMAZON_TAG": "findadumpster-20",
     "INDEXNOW_KEY": "f17702e8892d0bf4207595216a21f654"
   }
 }

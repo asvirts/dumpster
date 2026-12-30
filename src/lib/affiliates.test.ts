@@ -667,9 +667,9 @@ describe('amazon associates cleanout gear', () => {
   });
 
   test('resolves AFFILIATE_AMAZON_TAG cleanly and disables when explicitly empty or malformed', () => {
-    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'andrewvirts-20' })).toBe('andrewvirts-20');
-    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: '  andrewvirts-20  ' })).toBe(
-      'andrewvirts-20',
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'findadumpster-20' })).toBe('findadumpster-20');
+    expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: '  findadumpster-20  ' })).toBe(
+      'findadumpster-20',
     );
     expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'custom_tag-20' })).toBe('custom_tag-20');
 
@@ -680,8 +680,8 @@ describe('amazon associates cleanout gear', () => {
     expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'bad tag?x=1' })).toBeNull();
     expect(resolveAmazonTag({ AFFILIATE_AMAZON_TAG: 'javascript:alert(1)' })).toBeNull();
 
-    const enabled = resolvePublicMonetization({ AFFILIATE_AMAZON_TAG: 'andrewvirts-20' });
-    expect(enabled.amazonTag).toBe('andrewvirts-20');
+    const enabled = resolvePublicMonetization({ AFFILIATE_AMAZON_TAG: 'findadumpster-20' });
+    expect(enabled.amazonTag).toBe('findadumpster-20');
     expect(enabled.amazonGearEnabled).toBe(true);
     // Configuring only Amazon tag does not suppress dumpster quote fallback boxes
     expect(enabled.usingFallbackDefaults).toBe(true);
@@ -698,16 +698,16 @@ describe('amazon associates cleanout gear', () => {
   test('builds direct, uncloaked Amazon search URLs with exact tag and encoded query', () => {
     const urlStr = buildAmazonSearchUrl(
       '6 mil contractor   cleanup bags 42 55 gallon',
-      'andrewvirts-20',
+      'findadumpster-20',
     );
     const parsed = new URL(urlStr);
     expect(parsed.origin).toBe('https://www.amazon.com');
     expect(parsed.pathname).toBe('/s');
     expect(parsed.searchParams.get('k')).toBe('6 mil contractor cleanup bags 42 55 gallon');
-    expect(parsed.searchParams.get('tag')).toBe('andrewvirts-20');
+    expect(parsed.searchParams.get('tag')).toBe('findadumpster-20');
     expect(urlStr).not.toContain('/go/');
 
-    expect(() => buildAmazonSearchUrl('   ', 'andrewvirts-20')).toThrow();
+    expect(() => buildAmazonSearchUrl('   ', 'findadumpster-20')).toThrow();
     expect(() => buildAmazonSearchUrl('contractor bags', '')).toThrow();
     expect(() => buildAmazonSearchUrl('contractor bags', 'bad tag!')).toThrow();
   });
@@ -737,10 +737,10 @@ describe('amazon associates cleanout gear', () => {
       expect('image' in item).toBe(false);
       expect('rating' in item).toBe(false);
 
-      const url = new URL(buildAmazonSearchUrl(item.query, 'andrewvirts-20'));
+      const url = new URL(buildAmazonSearchUrl(item.query, 'findadumpster-20'));
       expect(url.origin).toBe('https://www.amazon.com');
       expect(url.pathname).toBe('/s');
-      expect(url.searchParams.get('tag')).toBe('andrewvirts-20');
+      expect(url.searchParams.get('tag')).toBe('findadumpster-20');
       expect(url.searchParams.get('k')).toBe(item.query);
     }
 
@@ -882,7 +882,7 @@ describe('amazon associates cleanout gear', () => {
     expect(gearBoxSrc).not.toContain('/go/');
     expect(gearBoxSrc).toContain('aria-label={`${item.ctaLabel} for ${item.name}`}');
 
-    expect(wranglerSrc).toContain('"AFFILIATE_AMAZON_TAG": "andrewvirts-20"');
+    expect(wranglerSrc).toContain('"AFFILIATE_AMAZON_TAG": "findadumpster-20"');
   });
 
   test('prefixes partner sub-IDs with paid_<campaign>_ for paid search visits and leaves organic untouched', () => {
