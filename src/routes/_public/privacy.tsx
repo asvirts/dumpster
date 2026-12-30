@@ -63,7 +63,9 @@ function PrivacyPage() {
           <li>
             <strong>Analytics:</strong> We use Google Analytics (GA4), Ahrefs Web Analytics, and
             cookieless PostHog analytics to understand aggregate traffic patterns, referring pages,
-            and site performance.
+            and site performance. PostHog also counts how far you scroll, which partner links appear
+            on your screen, which links you follow, how far you get in a quote form, and page errors.
+            It never receives what you type.
           </li>
         </ul>
 

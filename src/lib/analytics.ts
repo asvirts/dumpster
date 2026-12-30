@@ -493,7 +493,7 @@ export function isSecretLinkPath(pathname: string): boolean {
   return pathname.toLowerCase().startsWith('/unlock/');
 }
 
-function isExcludedPath(pathname: string): boolean {
+export function isExcludedPath(pathname: string): boolean {
   // Unlock links are secret: whoever has the URL can see the lead.
   return pathname.startsWith('/admin') || isSecretLinkPath(pathname);
 }
