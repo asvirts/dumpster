@@ -4,6 +4,7 @@ import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
 import {
   paidCampaignFromAttribution,
   readAttribution,
+  trackEvent,
   trackUetEvent,
 } from '../lib/analytics';
 import { PARTNER_QUOTE_PROJECT_PILLS } from '../lib/angi-links';
@@ -61,6 +62,15 @@ export function trackCallClick(ctx: {
     slug: ctx.slug,
     source_bucket: sourceBucket,
     paid_campaign: paidCampaign,
+  });
+
+  trackEvent('call_cta_click', {
+    partner: ctx.partner ?? 'pay_per_call',
+    placement: ctx.src,
+    city: ctx.city,
+    state: ctx.state,
+    source_bucket: sourceBucket,
+    source_path: ctx.path ?? window.location.pathname,
   });
 
   trackUetEvent('call_click', {

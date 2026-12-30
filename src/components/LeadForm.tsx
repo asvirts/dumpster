@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { trackEvent } from '../lib/analytics';
 import { DUMPSTER_SIZES, MATERIALS } from '../lib/constants';
 import { LEAD_CONSENT_TEXT, TIMELINES } from '../lib/leads/config';
 
 function track(name: string, params: Record<string, unknown>) {
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   if (typeof gtag === 'function') gtag('event', name, params);
+  trackEvent(name, { ...params, source_path: window.location.pathname });
 }
 
 export interface LeadFormProps {
@@ -48,12 +50,14 @@ export function LeadForm({ city, operator, defaultZip, defaultSize, defaultMater
       const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!res.ok || !body?.ok) {
         setError(body?.error ?? 'Something went wrong. Please try again.');
+        track('lead_form_error', { source, status: res.status });
         setState('idle');
         return;
       }
       setState('sent');
       track('lead_form_success', { source });
     } catch {
+      track('lead_form_error', { source, status: 'network' });
       setError('We couldn’t reach the server. Check your connection and try again.');
       setState('idle');
     }
