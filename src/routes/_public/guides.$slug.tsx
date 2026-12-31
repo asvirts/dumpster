@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { AdUnit } from '../../components/AdUnit';
 import { AmazonCleanoutGearBox } from '../../components/AmazonCleanoutGearBox';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
@@ -153,6 +154,8 @@ function GuideDetailPage() {
           className="prose-guide mt-10"
           dangerouslySetInnerHTML={{ __html: guide.html }}
         />
+
+        <AdUnit slotKey={`guide-${guide.slug}`} className="mt-10 max-w-3xl" />
 
         <div className="mt-12 max-w-3xl space-y-6">
           <PartnerQuoteBox context="guide" slug={guide.slug} />

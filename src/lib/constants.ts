@@ -26,6 +26,7 @@ export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
  * directory/city/operator/search pages focus conversions on partner quote CTAs and pay-per-call.
  */
 export const ADSENSE_CLIENT = 'ca-pub-3116077540216024';
+export const ADSENSE_DISPLAY_SLOT = '5818980452';
 
 export const SIZE_GUIDE: Record<number, string> = {
   10: 'Small cleanouts, garage junk, bathroom remodel',
