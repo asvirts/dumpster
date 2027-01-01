@@ -1,0 +1,51 @@
+name: Check listing websites
+
+# Monthly deterministic listing website liveness check (no AI, never mutates DB/files):
+#   - Queries live D1 (dumpsterlocal) when CLOUDFLARE_API_TOKEN is configured,
+#     falling back cleanly to seed/*.sql otherwise.
+#   - Flags only hard-dead signals (DNS ENOTFOUND/NXDOMAIN, HTTP 404/410, or
+#     parked/for-sale domain markers) into one rolling GitHub Issue and auto-closes
+#     it once resolved.
+on:
+  schedule:
+    - cron: '27 14 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: check-listings
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REVIEW_FILE: /tmp/listing-review.md
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check listing websites
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run listings:check
+      - name: Triage review items
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Listing website check needs a look
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -s "$REVIEW_FILE" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$REVIEW_FILE"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$REVIEW_FILE"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment 'All checked listing websites verified normally again.'
+          fi
