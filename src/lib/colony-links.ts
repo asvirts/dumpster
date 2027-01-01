@@ -1,13 +1,13 @@
 /**
- * SEO Colony Internal Link Router — Wave 1.
+ * SEO Colony Internal Link Router — Wave 2.
  *
  * Strategy: Ranking informational/utility guides ("colonies") earn clicks and
  * generate page-level authority. Rather than diluting that equity across 50+
- * random cities or only linking to /search, route 5 focused Wave 1 priority
+ * random cities or only linking to /search, route 5 focused Wave 2 priority
  * city money pages + 2–3 topic-matched size money pages from every guide.
  *
- * Monthly rotation: Once a Wave 1 city breaks Top 5 in GSC/Bing, swap it out
- * of WAVE_1_CITY_TARGETS for the next striking-distance city in D1.
+ * Monthly rotation: Once a priority city breaks Top 5 in GSC/Bing, swap it out
+ * of WAVE_2_CITY_TARGETS for the next striking-distance city in D1.
  */
 
 export interface ColonyLinkTarget {
@@ -27,13 +27,39 @@ export interface GuideColonyPlan {
   sizes: ColonyLinkTarget[];
 }
 
-export const COLONY_WAVE = 'wave-1-2027-q1';
+export const COLONY_WAVE = 'wave-2-2027-q1';
 
 /**
- * Verified priority cities present in seed/seed.sql (guaranteed live in D1).
- * Keep Wave 1 concentrated on 10 high-demand metros so internal authority stays focused.
+ * Verified Wave 2 priority cities present in seed/*.sql (guaranteed live in D1).
+ * Pairs GSC striking-distance metros (Philadelphia, Providence, Tampa, San Francisco,
+ * Washington DC) with top commercial roll-off metros so internal authority stays focused.
  */
-export const WAVE_1_CITY_TARGETS: readonly ColonyLinkTarget[] = [
+export const WAVE_2_CITY_TARGETS: readonly ColonyLinkTarget[] = [
+  {
+    href: '/dumpster-rental/pa/philadelphia',
+    anchor: 'Philadelphia, PA dumpster rental',
+    note: 'Philly rowhome, remodel & right-of-way permit roll-offs',
+  },
+  {
+    href: '/dumpster-rental/ri/providence',
+    anchor: 'Providence, RI dumpster rental',
+    note: 'Local Rhode Island haulers, driveway sizes & dump fees',
+  },
+  {
+    href: '/dumpster-rental/fl/tampa',
+    anchor: 'Tampa, FL dumpster rental',
+    note: 'Bay-area cleanout, roofing & storm debris containers',
+  },
+  {
+    href: '/dumpster-rental/ca/san-francisco',
+    anchor: 'San Francisco, CA dumpster rental',
+    note: 'Bay Area narrow-street bins, C&D rules & permit notes',
+  },
+  {
+    href: '/dumpster-rental/dc/washington',
+    anchor: 'Washington, DC dumpster rental',
+    note: 'DC metro haulers, DDOT street permits & flat-rate quotes',
+  },
   {
     href: '/dumpster-rental/tx/houston',
     anchor: 'Houston, TX dumpster rental',
@@ -45,46 +71,23 @@ export const WAVE_1_CITY_TARGETS: readonly ColonyLinkTarget[] = [
     note: 'Local DFW driveway & construction roll-offs',
   },
   {
-    href: '/dumpster-rental/tx/austin',
-    anchor: 'Austin, TX dumpster rental',
-    note: 'Central Texas haulers & permit notes',
-  },
-  {
-    href: '/dumpster-rental/fl/tampa',
-    anchor: 'Tampa, FL dumpster rental',
-    note: 'Bay-area cleanout & roofing containers',
-  },
-  {
-    href: '/dumpster-rental/fl/miami',
-    anchor: 'Miami, FL dumpster rental',
-    note: 'South Florida roll-off & C&D pricing',
-  },
-  {
-    href: '/dumpster-rental/fl/orlando',
-    anchor: 'Orlando, FL dumpster rental',
-    note: 'Central Florida residential & remodel bins',
-  },
-  {
-    href: '/dumpster-rental/ga/atlanta',
-    anchor: 'Atlanta, GA dumpster rental',
-    note: 'Metro Atlanta haulers & flat-rate quotes',
-  },
-  {
     href: '/dumpster-rental/az/phoenix',
     anchor: 'Phoenix, AZ dumpster rental',
     note: 'Valley heavy-debris & cleanout haulers',
   },
   {
-    href: '/dumpster-rental/co/denver',
-    anchor: 'Denver, CO dumpster rental',
-    note: 'Front Range roll-off & driveway permits',
+    href: '/dumpster-rental/ny/new-york',
+    anchor: 'New York, NY dumpster rental',
+    note: 'NYC borough roll-offs, DOT street permits & C&D rates',
   },
   {
-    href: '/dumpster-rental/ca/los-angeles',
-    anchor: 'Los Angeles, CA dumpster rental',
-    note: 'SoCal haulers & C&D diversion rules',
+    href: '/dumpster-rental/wa/seattle',
+    anchor: 'Seattle, WA dumpster rental',
+    note: 'Puget Sound remodel bins, transfer fees & street permits',
   },
 ] as const;
+
+export const COLONY_CITY_TARGETS = WAVE_2_CITY_TARGETS;
 
 const SIZE_TARGETS = {
   '10-yard': {
@@ -175,19 +178,19 @@ function selectSizesForGuide(guideSlug: string): ColonyLinkTarget[] {
 }
 
 /**
- * Pick 5 concentrated Wave 1 cities + 3 topically matched size money pages for a guide.
- * Deterministic hashing ensures every Wave 1 metro receives balanced equity across guides
+ * Pick 5 concentrated Wave 2 cities + 3 topically matched size money pages for a guide.
+ * Deterministic hashing ensures every Wave 2 metro receives balanced equity across guides
  * while capping outbound internal links per page so PageRank is not diluted.
  */
 export function getColonyTargetsForGuide(guideSlug: string): GuideColonyPlan {
   const normalized = guideSlug.trim().toLowerCase();
-  const total = WAVE_1_CITY_TARGETS.length;
+  const total = WAVE_2_CITY_TARGETS.length;
   const start = stableSlugHash(normalized) % total;
   const count = 5;
 
   const cities: ColonyLinkTarget[] = [];
   for (let i = 0; i < count; i++) {
-    cities.push(WAVE_1_CITY_TARGETS[(start + i * 2) % total]);
+    cities.push(WAVE_2_CITY_TARGETS[(start + i * 2) % total]);
   }
 
   return {
