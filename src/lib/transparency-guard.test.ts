@@ -127,4 +127,55 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
       expect(withoutUpdatedMeta).not.toContain('2026');
     }
   });
+
+  test('sitemap operator query requires verified status via listedOnCityPages', () => {
+    const sitemapSrc = readSrc('server/sitemap.ts');
+    expect(sitemapSrc).toContain(".from(operators)\n      .where(listedOnCityPages)");
+    expect(sitemapSrc).not.toContain(".from(operators)\n      .where(publishedOperator)");
+  });
+
+  test('every <Link> or <a> targeting /search across components, routes, and guides carries rel="nofollow"', () => {
+    function walk(dir: string): string[] {
+      const out: string[] = [];
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...walk(full));
+        else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.md')) out.push(full);
+      }
+      return out;
+    }
+
+    const files = [
+      ...walk(join(SRC_DIR, 'components')),
+      ...walk(join(SRC_DIR, 'routes')),
+      ...walk(join(SRC_DIR, 'content')),
+    ];
+
+    for (const file of files) {
+      const src = readFileSync(file, 'utf8');
+      // No un-nofollowed markdown links to /search
+      expect(src).not.toMatch(/\]\(\/search(?:[?#)]|$)/);
+      // Every JSX <Link ... to="/search" ...> or <a ... href="/search..." ...> must include rel="nofollow"
+      for (const match of src.matchAll(/<(?:Link|a)\b[^>]*?(?:to|href)=["']\/search[^"']*["'][^>]*>/gs)) {
+        expect(match[0]).toContain('rel="nofollow"');
+      }
+    }
+  });
+
+  test('city, operator, and guide pages expose contextual internal links cleanly', () => {
+    const citySrc = readSrc('routes/_public/dumpster-rental.$state.$city.tsx');
+    expect(citySrc).toContain('serviceSlugForMaterial');
+    expect(citySrc).toContain('Related services &amp; guides');
+    expect(citySrc).not.toMatch(/<details[^>]*>\s*<summary[^>]*>\s*Related services &amp; guides/);
+    expect(citySrc).toContain('to="/calculators/cubic-yard-calculator"');
+    expect(citySrc).toContain('to="/calculators/dumpster-weight-calculator"');
+
+    const opSrc = readSrc('routes/_public/operator.$slug.tsx');
+    expect(opSrc).toContain('serviceSlugForMaterial');
+    expect(opSrc).toContain('to="/services/$slug"');
+
+    const guideSrc = readSrc('routes/_public/guides.$slug.tsx');
+    expect(guideSrc).toContain('getRelatedGuides');
+    expect(guideSrc).toContain('Related Guides');
+  });
 });

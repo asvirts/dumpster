@@ -107,7 +107,7 @@ export function Header() {
                 Get Free Quotes
               </a>
             ) : (
-              <Link to="/search" className="btn-primary px-4 py-2 text-xs">
+              <Link to="/search" rel="nofollow" className="btn-primary px-4 py-2 text-xs">
                 Find dumpsters
               </Link>
             )}
@@ -199,6 +199,7 @@ export function Header() {
             ) : (
               <Link
                 to="/search"
+                rel="nofollow"
                 onClick={() => setMobileOpen(false)}
                 className="btn-primary mt-2"
               >

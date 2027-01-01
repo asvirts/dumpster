@@ -32,7 +32,7 @@ const listedOnCityPages = and(publishedOperator, eq(operators.verificationStatus
 
 /**
  * Build the canonical list of indexable sitemap entries across static hubs, size/service specs,
- * verified city/state pages, published operators, and markdown guides.
+ * verified city/state pages, verified published operators, and markdown guides.
  * Shared by `/sitemap.xml` and server-side IndexNow submissions so both stay strictly in sync.
  */
 export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[]> {
@@ -186,7 +186,7 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
         lastVerifiedAt: operators.lastVerifiedAt,
       })
       .from(operators)
-      .where(publishedOperator);
+      .where(listedOnCityPages);
 
     for (const o of ops) {
       const lastmod = o.lastVerifiedAt ?? o.updatedAt;

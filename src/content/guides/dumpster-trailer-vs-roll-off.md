@@ -37,7 +37,7 @@ Yes. You do not *always* need a rubber-wheel trailer to protect a residential dr
 - Using **hook-lift trucks** (common on 10–15 yard residential fleets) that place containers vertically with less dragging than older cable roll-offs.
 - Scheduling morning drops in hot summer months so softer asphalt does not indent under heavy loads.
 
-When searching on Find A Dumpster, use our **Driveway-safe** filter on [search](/search?driveway=1) to see local operators that specifically offer rubber-wheel trailers or board-protected residential placement.
+When searching on Find A Dumpster, use our **Driveway-safe** filter on <a href="/search?driveway=1" rel="nofollow">search</a> to see local operators that specifically offer rubber-wheel trailers or board-protected residential placement.
 
 ## When to Pick a Roll-Off Over a Dumpster Trailer
 

@@ -3,7 +3,14 @@ import { describe, expect, test } from 'bun:test';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import type { AppDb } from './db';
 import * as schema from './schema';
-import { D1_IN_CHUNK_SIZE, chunkArray, getListedStates, getStateDirectory, searchOperators } from './search';
+import {
+  D1_IN_CHUNK_SIZE,
+  chunkArray,
+  getListedStates,
+  getPriorityCities,
+  getStateDirectory,
+  searchOperators,
+} from './search';
 
 const D1_MAX_BOUND_PARAMS = 100;
 
@@ -403,6 +410,48 @@ describe('searching by location', () => {
     expect([filtered.operators.length, filtered.nameMatched]).toEqual([0, true]);
     const unknown = await searchOperators(db, { q: 'asdfgh' });
     expect([unknown.operators.length, unknown.nameMatched]).toEqual([0, false]);
+    sqlite.close();
+  });
+});
+
+describe('getPriorityCities', () => {
+  test('returns only priority cities with at least one verified published non-broker non-demo operator', async () => {
+    const { sqlite, db } = createTestDb();
+    sqlite.exec(`
+      INSERT INTO cities (id, name, state, slug, state_slug, lat, lng, is_priority) VALUES
+        ('c-atx', 'Austin', 'TX', 'austin', 'tx', 30.267, -97.743, 1),
+        ('c-den', 'Denver', 'CO', 'denver', 'co', 39.739, -104.99, 1),
+        ('c-empty', 'Empty Priority', 'FL', 'empty-priority', 'fl', 25.76, -80.19, 1),
+        ('c-pending', 'Pending Only', 'GA', 'pending-only', 'ga', 33.749, -84.388, 1),
+        ('c-broker', 'Broker Only', 'AZ', 'broker-only', 'az', 33.448, -112.074, 1),
+        ('c-demo', 'Demo Only', 'NC', 'demo-only', 'nc', 35.227, -80.843, 1),
+        ('c-unpub', 'Unpub Only', 'WA', 'unpub-only', 'wa', 47.606, -122.332, 1),
+        ('c-nonprio', 'Waco', 'TX', 'waco', 'tx', 31.549, -97.147, 0);
+
+      INSERT INTO operators (id, name, slug, verification_status, is_published, is_broker, is_demo) VALUES
+        ('op-atx-1', 'Austin One', 'austin-one', 'verified', 1, 0, 0),
+        ('op-atx-2', 'Austin Two', 'austin-two', 'verified', 1, 0, 0),
+        ('op-den-1', 'Denver One', 'denver-one', 'verified', 1, 0, 0),
+        ('op-pend', 'Pending Op', 'pending-op', 'pending', 1, 0, 0),
+        ('op-brok', 'Broker Op', 'broker-op', 'verified', 1, 1, 0),
+        ('op-demo', 'Demo Op', 'demo-op', 'verified', 1, 0, 1),
+        ('op-unpub', 'Unpub Op', 'unpub-op', 'verified', 0, 0, 0),
+        ('op-waco', 'Waco Op', 'waco-op', 'verified', 1, 0, 0);
+
+      INSERT INTO operator_service_areas (id, operator_id, city_id, zip) VALUES
+        ('a1', 'op-atx-1', 'c-atx', NULL),
+        ('a2', 'op-atx-2', 'c-atx', NULL),
+        ('a3', 'op-den-1', 'c-den', NULL),
+        ('a4', 'op-pend', 'c-pending', NULL),
+        ('a5', 'op-brok', 'c-broker', NULL),
+        ('a6', 'op-demo', 'c-demo', NULL),
+        ('a7', 'op-unpub', 'c-unpub', NULL),
+        ('a8', 'op-waco', 'c-nonprio', NULL);
+    `);
+
+    const result = await getPriorityCities(db);
+    // Ordered by state ASC, name ASC and deduplicated (Austin has 2 operators -> appears once)
+    expect(result.map((c) => `${c.slug}/${c.stateSlug}`)).toEqual(['denver/co', 'austin/tx']);
     sqlite.close();
   });
 });

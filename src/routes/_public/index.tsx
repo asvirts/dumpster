@@ -293,7 +293,7 @@ function HomePage() {
               Local pricing bands, municipal permit notes, and placement tips for every metro.
             </p>
           </div>
-          <Link to="/search" className="btn-secondary">
+          <Link to="/search" rel="nofollow" className="btn-secondary">
             Browse all
           </Link>
         </div>

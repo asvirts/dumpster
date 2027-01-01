@@ -146,7 +146,7 @@ function ComparePage() {
               Select at least 2 operators
             </p>
             <p className="mt-2 text-sm text-muted">Use the Compare checkboxes on search results.</p>
-            <Link to="/search" className="btn-primary mt-5 inline-flex">
+            <Link to="/search" rel="nofollow" className="btn-primary mt-5 inline-flex">
               Back to search
             </Link>
           </div>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { getAllServiceSpecs, getServiceSpecBySlug } from './services';
+import { MATERIALS } from './constants';
+import { getAllServiceSpecs, getServiceSpecBySlug, serviceSlugForMaterial } from './services';
 import { getSizeSpecBySlug } from './sizes';
 
 describe('services catalog', () => {
@@ -25,6 +26,24 @@ describe('services catalog', () => {
       }
       expect(spec.faqs.length).toBeGreaterThanOrEqual(4);
       expect(JSON.stringify(spec)).not.toContain('2026');
+    }
+  });
+
+  test('serviceSlugForMaterial maps known materials only to valid /services/$slug routes', () => {
+    expect(serviceSlugForMaterial('construction')).toBe('construction-dumpster-rental');
+    expect(serviceSlugForMaterial('concrete')).toBe('concrete-dumpster-rental');
+    expect(serviceSlugForMaterial('yard')).toBe('yard-waste-dumpster-rental');
+    expect(serviceSlugForMaterial('roofing')).toBe('roofing-dumpster-rental');
+    expect(serviceSlugForMaterial('household')).toBe('residential-dumpster-rental');
+    expect(serviceSlugForMaterial(' CONCRETE ')).toBe('concrete-dumpster-rental');
+    expect(serviceSlugForMaterial('mixed')).toBeNull();
+    expect(serviceSlugForMaterial('unknown-debris')).toBeNull();
+
+    for (const m of MATERIALS) {
+      const slug = serviceSlugForMaterial(m.id);
+      if (slug !== null) {
+        expect(getServiceSpecBySlug(slug)).not.toBeNull();
+      }
     }
   });
 });

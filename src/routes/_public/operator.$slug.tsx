@@ -18,6 +18,7 @@ import {
   operatorPageTitle,
   pageSeoHead,
 } from '../../lib/seo';
+import { serviceSlugForMaterial } from '../../lib/services';
 import { getSizeSpecBySlug, sizeSlugForYards } from '../../lib/sizes';
 import { safeJsonLdStringify } from '../../lib/urls';
 import { getOperatorData } from '../../server/public';
@@ -328,12 +329,22 @@ function OperatorPage() {
               <ul className="mt-4 flex flex-wrap gap-2">
                 {materials.map((id) => {
                   const label = MATERIALS.find((m) => m.id === id)?.label ?? id;
+                  const slug = serviceSlugForMaterial(id);
                   return (
-                    <li
-                      key={id}
-                      className="chip border-2 border-charcoal-900 bg-white px-3 py-1.5 text-charcoal-800"
-                    >
-                      {label}
+                    <li key={id}>
+                      {slug ? (
+                        <Link
+                          to="/services/$slug"
+                          params={{ slug }}
+                          className="chip border-2 border-charcoal-900 bg-white px-3 py-1.5 text-charcoal-800 no-underline transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          {label} →
+                        </Link>
+                      ) : (
+                        <span className="chip border-2 border-charcoal-900 bg-white px-3 py-1.5 text-charcoal-800">
+                          {label}
+                        </span>
+                      )}
                     </li>
                   );
                 })}

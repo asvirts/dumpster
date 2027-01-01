@@ -13,7 +13,7 @@ import { getGuideMonetizationModules } from '../../lib/affiliates';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
 import { getColonyTargetsForGuide } from '../../lib/colony-links';
 import { hreflangLinks } from '../../lib/es';
-import { getGuideBySlug } from '../../lib/guides';
+import { getGuideBySlug, getRelatedGuides } from '../../lib/guides';
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -28,7 +28,13 @@ export const Route = createFileRoute('/_public/guides/$slug')({
   loader: ({ params }) => {
     const guide = getGuideBySlug(params.slug);
     if (!guide) throw notFound();
-    return { guide };
+    const relatedGuides = getRelatedGuides(guide.slug, 4).map((g) => ({
+      slug: g.slug,
+      title: g.title,
+      description: g.description,
+      category: g.category,
+    }));
+    return { guide, relatedGuides };
   },
   headers: () => ({
     'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
@@ -51,7 +57,7 @@ export const Route = createFileRoute('/_public/guides/$slug')({
 });
 
 function GuideDetailPage() {
-  const { guide } = Route.useLoaderData();
+  const { guide, relatedGuides } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
 
   const guideUrl = `${siteUrl}/guides/${guide.slug}`;
@@ -216,11 +222,57 @@ function GuideDetailPage() {
               >
                 Weight &amp; shingle calculator →
               </Link>
-              <Link to="/search" className="font-semibold text-brand-600">
+              <Link to="/search" rel="nofollow" className="font-semibold text-brand-600">
                 Browse all local operators →
               </Link>
             </div>
           </section>
+          {relatedGuides.length > 0 && (
+            <section
+              aria-label="Related guides"
+              className="card border-2 border-charcoal-900 p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-600">
+                    Keep reading
+                  </p>
+                  <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+                    Related Guides
+                  </h2>
+                </div>
+                <Link
+                  to="/guides"
+                  className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600"
+                >
+                  All guides →
+                </Link>
+              </div>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {relatedGuides.map((rel) => (
+                  <li key={rel.slug}>
+                    <article className="group relative flex h-full flex-col border-2 border-charcoal-200 bg-white p-4 transition hover:border-charcoal-900 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                        {rel.category}
+                      </p>
+                      <h3 className="mt-1 text-sm font-bold text-ink">
+                        <Link
+                          to="/guides/$slug"
+                          params={{ slug: rel.slug }}
+                          className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-600 hover:text-brand-600 focus-visible:outline-none"
+                        >
+                          {rel.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                        {rel.description}
+                      </p>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </article>
 

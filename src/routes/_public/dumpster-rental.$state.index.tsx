@@ -190,7 +190,7 @@ function StateDirectoryPage() {
               <Link to="/sizes" hash="size-calculator" className="btn-secondary text-xs">
                 Dumpster Size Calculator
               </Link>
-              <Link to="/search" className="btn-secondary text-xs">
+              <Link to="/search" rel="nofollow" className="btn-secondary text-xs">
                 Search Nearby Metros
               </Link>
             </div>

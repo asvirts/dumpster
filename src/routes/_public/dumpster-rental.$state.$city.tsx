@@ -24,6 +24,7 @@ import {
   operatorPriceRange,
   pageSeoHead,
 } from '../../lib/seo';
+import { serviceSlugForMaterial } from '../../lib/services';
 import { sizeSlugForYards } from '../../lib/sizes';
 import { stateName } from '../../lib/states';
 import { safeJsonLdStringify } from '../../lib/urls';
@@ -271,7 +272,7 @@ function CityPage() {
                       >
                         Cost guide
                       </Link>
-                      <Link to="/search" className="btn-secondary text-sm">
+                      <Link to="/search" rel="nofollow" className="btn-secondary text-sm">
                         Search operators
                       </Link>
                     </div>
@@ -491,13 +492,26 @@ function CityPage() {
                   </span>
                   {availableMaterials.map((id) => {
                     const label = MATERIALS.find((m) => m.id === id)?.label ?? id;
+                    const slug = serviceSlugForMaterial(id);
+                    if (!slug) {
+                      return (
+                        <span
+                          key={id}
+                          className="chip border border-charcoal-200 bg-surface text-charcoal-700"
+                        >
+                          {label}
+                        </span>
+                      );
+                    }
                     return (
-                      <span
+                      <Link
                         key={id}
-                        className="chip border border-charcoal-200 bg-surface text-charcoal-700"
+                        to="/services/$slug"
+                        params={{ slug }}
+                        className="chip border border-charcoal-200 bg-surface text-charcoal-700 no-underline hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
                       >
-                        {label}
-                      </span>
+                        {label} →
+                      </Link>
                     );
                   })}
                 </div>
@@ -609,11 +623,22 @@ function CityPage() {
             </p>
           </section>
 
-          <details className="card p-6">
-            <summary className="cursor-pointer font-display text-lg uppercase tracking-tight text-ink">
+          <section className="card p-6">
+            <p className="eyebrow text-brand-600">Plan your rental</p>
+            <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
               Related services &amp; guides
-            </summary>
+            </h2>
             <ul className="mt-4 grid gap-2.5 text-sm font-medium sm:grid-cols-2">
+              <li>
+                <Link to="/calculators/cubic-yard-calculator">
+                  Cubic yard calculator (L × W × H)
+                </Link>
+              </li>
+              <li>
+                <Link to="/calculators/dumpster-weight-calculator">
+                  Dumpster &amp; shingle weight calculator
+                </Link>
+              </li>
               <li>
                 <Link to="/sizes" hash="size-calculator">
                   Dumpster size calculator &amp; specs (2–40 yd)
@@ -681,7 +706,7 @@ function CityPage() {
                 </Link>
               </li>
             </ul>
-          </details>
+          </section>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">

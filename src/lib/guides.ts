@@ -186,3 +186,44 @@ export function getGuideBySlug(slug: string): Guide | null {
   const found = loadGuides().find((g) => g.slug === slug && !g.draft);
   return found ?? null;
 }
+
+/**
+ * Return a deterministic circular slice of sibling guides so every guide links to
+ * related guides in its category and bridges cleanly across the full library.
+ */
+export function getRelatedGuides(
+  currentSlug: string,
+  count = 4,
+  guides: readonly Guide[] = getAllGuides(),
+): Guide[] {
+  const published = guides.filter((g) => !g.draft);
+  if (published.length <= 1 || count <= 0) return [];
+
+  const ordered = [...published].sort(
+    (a, b) => a.category.localeCompare(b.category) || a.slug.localeCompare(b.slug),
+  );
+  const idx = ordered.findIndex((g) => g.slug === currentSlug);
+  const limit = Math.min(count, ordered.length - (idx >= 0 ? 1 : 0));
+
+  if (idx === -1) {
+    return ordered.slice(0, limit);
+  }
+
+  const picked: Guide[] = [];
+  const seen = new Set<string>([currentSlug]);
+  for (let step = 1; picked.length < limit && step < ordered.length; step++) {
+    const forward = ordered[(idx + step) % ordered.length];
+    if (forward && !seen.has(forward.slug)) {
+      seen.add(forward.slug);
+      picked.push(forward);
+      if (picked.length >= limit) break;
+    }
+    const backward = ordered[(idx - step + ordered.length) % ordered.length];
+    if (backward && !seen.has(backward.slug)) {
+      seen.add(backward.slug);
+      picked.push(backward);
+    }
+  }
+
+  return picked;
+}

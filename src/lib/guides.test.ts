@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { extractGuideFaqs, parseGuideMarkdown } from './guides';
+import { extractGuideFaqs, getRelatedGuides, parseGuideMarkdown } from './guides';
 
 describe('parseGuideMarkdown', () => {
   test('parses frontmatter, GFM tables, and FAQ sections', () => {
@@ -120,5 +120,38 @@ Done.
         expect(f.answer).not.toContain('Related guides:');
       }
     }
+  });
+
+  test('getRelatedGuides forms a deterministic circular graph covering every published guide equally', () => {
+    const dir = join(import.meta.dir, '..', 'content', 'guides');
+    const guides = readdirSync(dir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => parseGuideMarkdown(f.replace(/\.md$/, ''), readFileSync(join(dir, f), 'utf8')));
+
+    const inbound = new Map<string, number>();
+    for (const g of guides) {
+      const related = getRelatedGuides(g.slug, 4, guides);
+      expect(related).toHaveLength(4);
+      expect(related.map((r) => r.slug)).not.toContain(g.slug);
+      expect(new Set(related.map((r) => r.slug)).size).toBe(4);
+      // Deterministic on repeated calls
+      expect(getRelatedGuides(g.slug, 4, guides).map((r) => r.slug)).toEqual(
+        related.map((r) => r.slug),
+      );
+      for (const r of related) {
+        inbound.set(r.slug, (inbound.get(r.slug) ?? 0) + 1);
+      }
+    }
+
+    // Every published guide receives symmetric inbound links from 4 sibling guides
+    for (const g of guides) {
+      expect(inbound.get(g.slug)).toBe(4);
+    }
+
+    // Edge cases: small/empty lists & drafts excluded
+    expect(getRelatedGuides('only', 4, [guides[0]])).toEqual([]);
+    expect(getRelatedGuides(guides[0].slug, 0, guides)).toEqual([]);
+    const withDraft = [{ ...guides[0] }, { ...guides[1], draft: true }];
+    expect(getRelatedGuides(guides[0].slug, 4, withDraft)).toEqual([]);
   });
 });

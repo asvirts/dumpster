@@ -559,3 +559,25 @@ export function getServiceSpecBySlug(slug: string): DumpsterServiceSpec | null {
   const normalized = slug.trim().toLowerCase();
   return SERVICE_SPECS.find((s) => s.slug === normalized) ?? null;
 }
+
+const MATERIAL_SERVICE_SLUGS: Partial<Record<MaterialId, string>> = {
+  construction: 'construction-dumpster-rental',
+  concrete: 'concrete-dumpster-rental',
+  yard: 'yard-waste-dumpster-rental',
+  roofing: 'roofing-dumpster-rental',
+  household: 'residential-dumpster-rental',
+};
+
+/**
+ * Map a material/debris ID (e.g. `concrete`, `roofing`, `yard`, `construction`, `household`)
+ * to its corresponding `/services/$slug` page when one exists. Returns null for materials
+ * without a dedicated service hub (e.g. `mixed`).
+ */
+export function serviceSlugForMaterial(material: string): string | null {
+  const normalized = material.trim().toLowerCase() as MaterialId;
+  const slug =
+    MATERIAL_SERVICE_SLUGS[normalized] ??
+    SERVICE_SPECS.find((s) => s.filterCriteria.material === normalized)?.slug ??
+    null;
+  return slug && getServiceSpecBySlug(slug) ? slug : null;
+}

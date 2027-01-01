@@ -15,7 +15,7 @@ export function NotFoundView() {
         <Link to="/" className="btn-primary">
           Go home
         </Link>
-        <Link to="/search" className="btn-secondary">
+        <Link to="/search" rel="nofollow" className="btn-secondary">
           Search operators
         </Link>
       </div>

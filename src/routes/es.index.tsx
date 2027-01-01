@@ -148,7 +148,7 @@ function SpanishHome() {
           </ul>
           <p className="mt-4 text-sm text-charcoal-700">
             ¿Vive en otra ciudad?{' '}
-            <Link to="/search" className="font-semibold">
+            <Link to="/search" rel="nofollow" className="font-semibold">
               Busque en el directorio completo (en inglés)
             </Link>
             .

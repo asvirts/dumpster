@@ -514,7 +514,26 @@ export async function getPriorityCities(db: AppDb) {
   return db
     .select()
     .from(cities)
-    .where(eq(cities.isPriority, true))
+    .where(
+      and(
+        eq(cities.isPriority, true),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(operatorServiceAreas)
+            .innerJoin(operators, eq(operators.id, operatorServiceAreas.operatorId))
+            .where(
+              and(
+                eq(operatorServiceAreas.cityId, cities.id),
+                eq(operators.isPublished, true),
+                eq(operators.isDemo, false),
+                eq(operators.isBroker, false),
+                eq(operators.verificationStatus, 'verified'),
+              ),
+            ),
+        ),
+      ),
+    )
     .orderBy(asc(cities.state), asc(cities.name));
 }
 
