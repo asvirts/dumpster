@@ -104,12 +104,20 @@ describe('Sprint 1 transparency, anti-cloaking, and search-intent invariants', (
       'routes/_public/sizes.index.tsx',
       'routes/_public/sizes.$slug.tsx',
       'routes/_public/services.$slug.tsx',
+      'routes/_public/calculators.index.tsx',
+      'routes/_public/calculators.cubic-yard-calculator.tsx',
+      'routes/_public/calculators.dumpster-weight-calculator.tsx',
       'routes/_public/dumpster-rental.$state.$city.tsx',
       'lib/services.ts',
     ];
     for (const rel of checkedFiles) {
       expect(readSrc(rel)).not.toContain('2026');
     }
+
+    const sitemapSrc = readSrc('server/sitemap.ts');
+    expect(sitemapSrc).toContain('/calculators');
+    expect(sitemapSrc).toContain('/calculators/cubic-yard-calculator');
+    expect(sitemapSrc).toContain('/calculators/dumpster-weight-calculator');
 
     const guidesDir = join(SRC_DIR, 'content', 'guides');
     for (const file of readdirSync(guidesDir).filter((f) => f.endsWith('.md'))) {

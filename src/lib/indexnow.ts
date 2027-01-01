@@ -493,6 +493,21 @@ export function mapChangedFilesToPaths(changedFiles: readonly string[]): {
       case 'src/routes/_public/services.index.tsx':
         paths.add('/services');
         break;
+      case 'src/routes/_public/calculators.index.tsx':
+        paths.add('/calculators');
+        break;
+      case 'src/routes/_public/calculators.cubic-yard-calculator.tsx':
+      case 'src/components/CubicYardCalculator.tsx':
+      case 'src/lib/cubic-yard-calculator.ts':
+        paths.add('/calculators/cubic-yard-calculator');
+        paths.add('/calculators');
+        break;
+      case 'src/routes/_public/calculators.dumpster-weight-calculator.tsx':
+      case 'src/components/DumpsterWeightCalculator.tsx':
+      case 'src/lib/weight-calculator.ts':
+        paths.add('/calculators/dumpster-weight-calculator');
+        paths.add('/calculators');
+        break;
       case 'src/routes/_public/dumpster-rental.$state.$city.tsx':
       case 'src/routes/_public/dumpster-rental.$state.index.tsx':
       case 'src/routes/_public/operator.$slug.tsx':

@@ -99,6 +99,45 @@ function GuidesIndexPage() {
         </div>
       </div>
       <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
+        <section className="grid gap-4 sm:grid-cols-2">
+          <Link
+            to="/calculators/cubic-yard-calculator"
+            className="card flex flex-col justify-between p-5 text-ink no-underline"
+          >
+            <div>
+              <p className="eyebrow text-brand-600">Interactive tool</p>
+              <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+                Cubic yard calculator
+              </h2>
+              <p className="mt-1.5 text-sm text-charcoal-700">
+                Convert L × W × H in feet or inches to cubic feet, cubic yards, pickup loads &amp;
+                dumpster size.
+              </p>
+            </div>
+            <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+              Calculate cubic yards →
+            </p>
+          </Link>
+          <Link
+            to="/calculators/dumpster-weight-calculator"
+            className="card flex flex-col justify-between p-5 text-ink no-underline"
+          >
+            <div>
+              <p className="eyebrow text-brand-600">Interactive tool</p>
+              <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+                Dumpster &amp; shingle weight calculator
+              </h2>
+              <p className="mt-1.5 text-sm text-charcoal-700">
+                Estimate tons for roofing shingles, concrete slabs, drywall, lumber &amp; junk to
+                avoid overage fees.
+              </p>
+            </div>
+            <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+              Calculate load weight →
+            </p>
+          </Link>
+        </section>
+
         {grouped.map((group) => (
           <section key={group.heading}>
             <p className="eyebrow text-brand-600">{group.eyebrow}</p>

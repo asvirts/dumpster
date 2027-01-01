@@ -71,4 +71,4 @@ No. Federal and state highway safety rules require drivers to tarp loads flush w
 ### What size dumpster should I rent if I am between two sizes?
 For light or bulky debris like household junk, drywall, or wood framing, size up one tier. Upgrading costs far less than ordering a second haul. For dense concrete, dirt, or brick, stay smaller (10-yard) to stay under highway axle weight limits.
 
-**Related guides:** [Compare all sizes](/sizes) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Cost factors](/guides/dumpster-rental-cost-factors) · [What can go in a dumpster](/guides/what-can-go-in-a-dumpster)
+**Related guides:** [Cubic yard calculator](/calculators/cubic-yard-calculator) · [Dumpster weight calculator](/calculators/dumpster-weight-calculator) · [Small & mini dumpster rentals](/services/small-dumpster-rental) · [Compare all sizes](/sizes) · [How long can you rent a dumpster?](/guides/how-long-can-you-rent-a-dumpster) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost)

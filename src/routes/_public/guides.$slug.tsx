@@ -206,11 +206,20 @@ function GuideDetailPage() {
                 </ul>
               </div>
             </div>
-            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted">
-              <Link to="/search" className="font-semibold text-brand-600">
-                Browse all local dumpster operators by city →
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 font-mono text-xs uppercase tracking-widest text-muted">
+              <Link to="/calculators/cubic-yard-calculator" className="font-semibold text-brand-600">
+                Cubic yard calculator →
               </Link>
-            </p>
+              <Link
+                to="/calculators/dumpster-weight-calculator"
+                className="font-semibold text-brand-600"
+              >
+                Weight &amp; shingle calculator →
+              </Link>
+              <Link to="/search" className="font-semibold text-brand-600">
+                Browse all local operators →
+              </Link>
+            </div>
           </section>
         </div>
       </article>

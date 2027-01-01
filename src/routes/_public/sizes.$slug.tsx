@@ -354,14 +354,29 @@ function SizeDetailPage() {
         <section className="card p-6">
           <p className="eyebrow text-brand-600">Read next</p>
           <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
-            Planning guides
+            Calculators &amp; planning guides
           </h2>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
             <li>
-              <Link to="/sizes" hash="size-calculator">
-                Interactive dumpster size calculator
+              <Link to="/calculators/cubic-yard-calculator">Cubic yard calculator</Link>
+            </li>
+            <li>
+              <Link to="/calculators/dumpster-weight-calculator">
+                Dumpster &amp; shingle weight calculator
               </Link>
             </li>
+            <li>
+              <Link to="/sizes" hash="size-calculator">
+                Interactive dumpster size estimator
+              </Link>
+            </li>
+            {spec.yards <= 10 && (
+              <li>
+                <Link to="/services/$slug" params={{ slug: 'small-dumpster-rental' }}>
+                  Small &amp; mini dumpster rentals (2–10 yd)
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/guides/$slug" params={{ slug: 'how-much-do-dumpster-rentals-cost' }}>
                 2027 dumpster rental prices

@@ -89,6 +89,21 @@ Done.
       expect(guide.faqs.length).toBeGreaterThanOrEqual(5);
     }
 
+    const requiredIntentGuides: Array<{ slug: string; category: string }> = [
+      { slug: 'can-you-put-furniture-in-a-dumpster', category: 'materials' },
+      { slug: 'can-you-put-concrete-in-a-dumpster', category: 'materials' },
+      { slug: 'can-you-put-electronics-in-a-dumpster', category: 'materials' },
+      { slug: 'how-long-can-you-rent-a-dumpster', category: 'basics' },
+    ];
+    for (const { slug, category } of requiredIntentGuides) {
+      expect(files).toContain(`${slug}.md`);
+      const raw = readFileSync(join(dir, `${slug}.md`), 'utf8');
+      const guide = parseGuideMarkdown(slug, raw);
+      expect(guide.category).toBe(category);
+      expect(guide.draft).toBe(false);
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(5);
+    }
+
     for (const file of files) {
       const slug = file.replace(/\.md$/, '');
       const raw = readFileSync(join(dir, file), 'utf8');

@@ -52,7 +52,9 @@ function ServiceDetailPage() {
     .filter((s): s is DumpsterSizeSpec => Boolean(s));
   const otherServices = getAllServiceSpecs().filter((s) => s.slug !== spec.slug);
   const showJunkCallout =
-    spec.slug === 'residential-dumpster-rental' || spec.slug === 'same-day-dumpster-rental';
+    spec.slug === 'residential-dumpster-rental' ||
+    spec.slug === 'small-dumpster-rental' ||
+    spec.slug === 'same-day-dumpster-rental';
 
   const jsonLdItems = [
     breadcrumbJsonLd([
@@ -367,9 +369,19 @@ function ServiceDetailPage() {
           <div className="card p-6">
             <p className="eyebrow text-brand-600">Read next</p>
             <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
-              Related guides
+              Related guides &amp; calculators
             </h2>
             <ul className="mt-4 space-y-2 text-sm font-medium">
+              <li>
+                <Link to="/calculators/cubic-yard-calculator">
+                  Cubic yard calculator (L × W × H) →
+                </Link>
+              </li>
+              <li>
+                <Link to="/calculators/dumpster-weight-calculator">
+                  Dumpster &amp; shingle weight calculator →
+                </Link>
+              </li>
               {spec.relatedGuideSlugs.map((g) => (
                 <li key={g.slug}>
                   <Link to="/guides/$slug" params={{ slug: g.slug }}>

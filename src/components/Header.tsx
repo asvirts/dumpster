@@ -8,6 +8,7 @@ import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
 const links = [
   { href: '/services', label: 'Services' },
   { href: '/sizes', label: 'Sizes' },
+  { href: '/calculators', label: 'Calculators' },
   { href: '/guides', label: 'Guides' },
 ] as const;
 

@@ -151,6 +151,33 @@ export function Footer() {
               </Link>
             </li>
           </ul>
+          <p className="eyebrow mt-6 text-brand-400">Calculators</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link
+                to="/calculators/cubic-yard-calculator"
+                className="text-charcoal-300 no-underline hover:text-brand-400"
+              >
+                Cubic yard calculator
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/calculators/dumpster-weight-calculator"
+                className="text-charcoal-300 no-underline hover:text-brand-400"
+              >
+                Dumpster &amp; shingle weight
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/calculators"
+                className="font-semibold text-white no-underline hover:text-brand-400"
+              >
+                All calculators →
+              </Link>
+            </li>
+          </ul>
         </nav>
         <nav aria-label="Guides and legal">
           <p className="eyebrow text-brand-400">Guides</p>

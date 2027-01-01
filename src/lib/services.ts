@@ -149,6 +149,65 @@ export const SERVICE_SPECS: readonly DumpsterServiceSpec[] = [
     ],
   },
   {
+    slug: 'small-dumpster-rental',
+    name: 'Small & Mini Dumpster Rental',
+    shortLabel: 'Small & Mini',
+    eyebrow: 'Compact 2–10 yd home & tight-space bins',
+    seoTitle: 'Small & Mini Dumpster Rental: 2–10 Yd Sizes & Prices',
+    seoDescription:
+      'Compare small and mini dumpster rentals (2, 4, 6, 8 & 10-yard) for tight driveways & home cleanouts ($225–$450). Check roll-off vs. front-load specs.',
+    tagline: 'Tight-driveway 2, 4, 6, 8 & 10-yard mini roll-offs, trailers & compact bins',
+    directAnswer:
+      'A small or mini dumpster rental typically uses a compact 6-, 8-, or 10-yard temporary roll-off or rubber-wheel trailer ($225–$450 for 7 days) built for tight driveways, alleys, and homeowner cleanouts, whereas 2-, 4-, 6-, and 8-yard front-load bins ($80–$350/month) serve recurring commercial business trash.',
+    typicalPriceRange: '$225–$450 (7-day mini roll-off) · $80–$350/mo (2–8 yd commercial)',
+    weightGuidance: '400–1,600 lbs (2–8 yd front-load) · 1–3 tons (6–10 yd roll-off)',
+    leadTime: '1–2 days typical · same-day in many metros',
+    recommendedSizeSlugs: ['2-yard', '4-yard', '6-yard', '8-yard', '10-yard'],
+    bestFor: [
+      'Homeowners with short, narrow, or sloped city driveways and alley access',
+      'Single-car garage, attic, basement, or shed cleanouts (~1–3 pickup truck loads)',
+      'Small bathroom remodels, single-room flooring tear-outs, and yard brush loads',
+      'Heavy concrete, brick, or dirt loads using a compact 10-yard lowboy roll-off',
+      'Small shops, cafes, and offices needing recurring 2-, 4-, 6-, or 8-yard front-load bins',
+    ],
+    watchOutFor: [
+      'Most waste haulers only offer 2- and 4-yard bins on monthly commercial contracts, not 7-day home drops. For one-time residential cleanouts, 10-yard mini roll-offs are the most widely stocked size.',
+      'In most US metros, a 10-yard roll-off costs nearly the same as a specialty 6- or 8-yard mini bin because delivery and truck fuel make up most of the flat rate.',
+      'If your pile is under 3 cubic yards (~1 pickup load), compare a 3-yard Bagster bag or single-load junk removal before booking a roll-off container.',
+    ],
+    filterCriteria: { drivewayOnly: true },
+    searchParams: { driveway: '1', size: '10' },
+    relatedGuideSlugs: [
+      { slug: 'bagster-vs-dumpster-rental', label: 'Bagster vs. 10-yard dumpster' },
+      { slug: 'dumpster-trailer-vs-roll-off', label: 'Rubber-wheel trailer vs. roll-off' },
+      { slug: 'dumpster-rental-vs-junk-removal', label: 'Small dumpster vs. junk removal' },
+      { slug: 'will-a-dumpster-damage-my-driveway', label: 'Protecting tight residential driveways' },
+      { slug: 'how-long-can-you-rent-a-dumpster', label: 'How long you can keep a rental' },
+    ],
+    faqs: [
+      {
+        question: 'What is the smallest dumpster a homeowner can rent for a one-time cleanout?',
+        answer:
+          'A 10-yard roll-off (roughly 12 ft long × 8 ft wide × 3.5 ft tall, smaller than a midsize SUV) is the smallest temporary dumpster stocked by most local operators nationwide. Select regional haulers also rent 6- or 8-yard mini roll-offs and rubber-wheel dump trailers for narrow urban alleys.',
+      },
+      {
+        question: 'Can homeowners rent a 2-yard or 4-yard dumpster for a week?',
+        answer:
+          'Usually no. 2-, 4-, 6-, and 8-yard front-load containers with hinged lids are serviced by commercial front-load trucks on ongoing monthly business contracts ($80–$350/month). For a one-week residential cleanout, choose a 10-yard roll-off, a 3-yard Bagster bag, or single-load junk removal.',
+      },
+      {
+        question: 'How much does a small or mini dumpster rental cost?',
+        answer:
+          'A temporary 6- to 10-yard mini roll-off or rubber-wheel dumpster trailer typically costs $225–$450 for a 7-day rental with 1–3 tons included. Because haulers pay nearly the same driver and fuel overhead regardless of box length, a 10-yard box is often only $15–$40 more than an 8-yard mini bin.',
+      },
+      {
+        question: 'Will a small dumpster fit in a tight or short residential driveway?',
+        answer:
+          'Yes. A compact 10-yard roll-off or 6–10 yard rubber-wheel trailer fits easily in a single parking space (roughly 10–12 ft long × 7–8 ft wide). Confirm at least 10 ft of horizontal width, 50 ft of straight approach, and 18–23 ft of overhead clearance from trees and utility lines—or book a rubber-wheel trailer pulled by a pickup truck for ultra-tight access.',
+      },
+    ],
+  },
+  {
     slug: 'commercial-dumpster-rental',
     name: 'Commercial & Business Dumpster Rental',
     shortLabel: 'Commercial',

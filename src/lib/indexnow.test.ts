@@ -260,4 +260,17 @@ describe('mapChangedFilesToPaths', () => {
     expect(mapChangedFilesToPaths([`public/${SAMPLE_KEY}.txt`]).includeFullSitemap).toBe(true);
     expect(mapChangedFilesToPaths(['public/robots.txt']).includeFullSitemap).toBe(false);
   });
+
+  test('maps calculator routes and components to canonical calculator paths', () => {
+    const mapped = mapChangedFilesToPaths([
+      'src/routes/_public/calculators.cubic-yard-calculator.tsx',
+      'src/lib/weight-calculator.ts',
+    ]);
+    expect(mapped.includeFullSitemap).toBe(false);
+    expect(mapped.paths).toEqual([
+      '/calculators/cubic-yard-calculator',
+      '/calculators',
+      '/calculators/dumpster-weight-calculator',
+    ]);
+  });
 });

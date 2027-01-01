@@ -143,7 +143,8 @@ export interface PartnerQuoteBoxProps {
     | 'compare'
     | 'guide'
     | 'service'
-    | 'size';
+    | 'size'
+    | 'calculator';
   city?: string;
   state?: string;
   citySlug?: string;

@@ -164,8 +164,11 @@ function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <Link to="/sizes" hash="size-calculator" className="btn-primary">
-                Size calculator
+              <Link to="/calculators/cubic-yard-calculator" className="btn-primary">
+                Cubic yard calculator
+              </Link>
+              <Link to="/calculators/dumpster-weight-calculator" className="btn-outline-light">
+                Weight calculator
               </Link>
               <Link to="/sizes" className="btn-outline-light">
                 Compare all sizes (2–40 yd)

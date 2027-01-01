@@ -74,4 +74,4 @@ Yes in a standard construction & demolition (C&D) roll-off, provided you stay un
 ### Is it cheaper to rent my own roofing dumpster or let the roofer supply it?
 If you are DIYing a garage or house tear-off, booking directly with a local roll-off operator saves broker fees ($275–$550 typical). When hiring a roofing contractor, ask for a line-item credit if you supply the container. Many roofers include disposal at wholesale rates, while others mark up a rental by $200–$400.
 
-**Related guides:** [Roofing dumpster rental hub](/services/roofing-dumpster-rental) · [Dumpster size guide](/guides/dumpster-size-guide) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost) · [Deck demolition dumpster cost](/guides/deck-demolition-dumpster-cost)
+**Related guides:** [Shingle & dumpster weight calculator](/calculators/dumpster-weight-calculator) · [Roofing dumpster rental hub](/services/roofing-dumpster-rental) · [Dumpster weight limits & overage fees](/guides/dumpster-weight-limits-and-overage-fees) · [Dumpster size guide](/guides/dumpster-size-guide) · [How much do dumpster rentals cost](/guides/how-much-do-dumpster-rentals-cost)

@@ -3,10 +3,11 @@ import { getAllServiceSpecs, getServiceSpecBySlug } from './services';
 import { getSizeSpecBySlug } from './sizes';
 
 describe('services catalog', () => {
-  test('includes all 8 core commercial, use-case, debris, and same-day hubs', () => {
+  test('includes all 9 core commercial, small/mini, use-case, debris, and same-day hubs', () => {
     const specs = getAllServiceSpecs();
-    expect(specs.length).toBe(8);
+    expect(specs.length).toBe(9);
     expect(getServiceSpecBySlug('same-day-dumpster-rental')?.shortLabel).toBe('Same-Day Delivery');
+    expect(getServiceSpecBySlug('small-dumpster-rental')?.shortLabel).toBe('Small & Mini');
     expect(getServiceSpecBySlug('CONCRETE-DUMPSTER-RENTAL')?.slug).toBe('concrete-dumpster-rental');
     expect(getServiceSpecBySlug('unknown-service')).toBeNull();
   });

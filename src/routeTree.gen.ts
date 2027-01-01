@@ -32,6 +32,9 @@ import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
 import { Route as EsIndexRouteImport } from './routes/es.index'
 import { Route as EsSlugRouteImport } from './routes/es.$slug'
 import { Route as GoPartnerRouteImport } from './routes/go.$partner'
+import { Route as PublicCalculatorsIndexRouteImport } from './routes/_public/calculators.index'
+import { Route as PublicCalculatorsCubicYardCalculatorRouteImport } from './routes/_public/calculators.cubic-yard-calculator'
+import { Route as PublicCalculatorsDumpsterWeightCalculatorRouteImport } from './routes/_public/calculators.dumpster-weight-calculator'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides.index'
 import { Route as PublicGuidesSlugRouteImport } from './routes/_public/guides.$slug'
 import { Route as PublicOperatorSlugRouteImport } from './routes/_public/operator.$slug'
@@ -163,6 +166,23 @@ const GoPartnerRoute = GoPartnerRouteImport.update({
   path: '/go/$partner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicCalculatorsIndexRoute = PublicCalculatorsIndexRouteImport.update({
+  id: '/calculators/',
+  path: '/calculators/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicCalculatorsCubicYardCalculatorRoute =
+  PublicCalculatorsCubicYardCalculatorRouteImport.update({
+    id: '/calculators/cubic-yard-calculator',
+    path: '/calculators/cubic-yard-calculator',
+    getParentRoute: () => PublicRoute,
+  } as any)
+const PublicCalculatorsDumpsterWeightCalculatorRoute =
+  PublicCalculatorsDumpsterWeightCalculatorRouteImport.update({
+    id: '/calculators/dumpster-weight-calculator',
+    path: '/calculators/dumpster-weight-calculator',
+    getParentRoute: () => PublicRoute,
+  } as any)
 const PublicGuidesIndexRoute = PublicGuidesIndexRouteImport.update({
   id: '/guides/',
   path: '/guides/',
@@ -270,6 +290,8 @@ export interface FileRoutesByFullPath {
   '/go/$partner': typeof GoPartnerRoute
   '/admin/': typeof AdminIndexRoute
   '/es/': typeof EsIndexRoute
+  '/calculators/cubic-yard-calculator': typeof PublicCalculatorsCubicYardCalculatorRoute
+  '/calculators/dumpster-weight-calculator': typeof PublicCalculatorsDumpsterWeightCalculatorRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
@@ -279,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
+  '/calculators/': typeof PublicCalculatorsIndexRoute
   '/guides/': typeof PublicGuidesIndexRoute
   '/services/': typeof PublicServicesIndexRoute
   '/sizes/': typeof PublicSizesIndexRoute
@@ -308,6 +331,8 @@ export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
   '/es': typeof EsIndexRoute
+  '/calculators/cubic-yard-calculator': typeof PublicCalculatorsCubicYardCalculatorRoute
+  '/calculators/dumpster-weight-calculator': typeof PublicCalculatorsDumpsterWeightCalculatorRoute
   '/guides/$slug': typeof PublicGuidesSlugRoute
   '/operator/$slug': typeof PublicOperatorSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
@@ -317,6 +342,7 @@ export interface FileRoutesByTo {
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
+  '/calculators': typeof PublicCalculatorsIndexRoute
   '/guides': typeof PublicGuidesIndexRoute
   '/services': typeof PublicServicesIndexRoute
   '/sizes': typeof PublicSizesIndexRoute
@@ -350,6 +376,8 @@ export interface FileRoutesById {
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/es/': typeof EsIndexRoute
+  '/_public/calculators/cubic-yard-calculator': typeof PublicCalculatorsCubicYardCalculatorRoute
+  '/_public/calculators/dumpster-weight-calculator': typeof PublicCalculatorsDumpsterWeightCalculatorRoute
   '/_public/guides/$slug': typeof PublicGuidesSlugRoute
   '/_public/operator/$slug': typeof PublicOperatorSlugRoute
   '/_public/services/$slug': typeof PublicServicesSlugRoute
@@ -359,6 +387,7 @@ export interface FileRoutesById {
   '/admin/operators/new': typeof AdminOperatorsNewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/unlock/checkout': typeof ApiUnlockCheckoutRoute
+  '/_public/calculators/': typeof PublicCalculatorsIndexRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
   '/_public/services/': typeof PublicServicesIndexRoute
   '/_public/sizes/': typeof PublicSizesIndexRoute
@@ -392,6 +421,8 @@ export interface FileRouteTypes {
     | '/go/$partner'
     | '/admin/'
     | '/es/'
+    | '/calculators/cubic-yard-calculator'
+    | '/calculators/dumpster-weight-calculator'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/services/$slug'
@@ -401,6 +432,7 @@ export interface FileRouteTypes {
     | '/admin/operators/new'
     | '/api/stripe/webhook'
     | '/api/unlock/checkout'
+    | '/calculators/'
     | '/guides/'
     | '/services/'
     | '/sizes/'
@@ -430,6 +462,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/es'
+    | '/calculators/cubic-yard-calculator'
+    | '/calculators/dumpster-weight-calculator'
     | '/guides/$slug'
     | '/operator/$slug'
     | '/services/$slug'
@@ -439,6 +473,7 @@ export interface FileRouteTypes {
     | '/admin/operators/new'
     | '/api/stripe/webhook'
     | '/api/unlock/checkout'
+    | '/calculators'
     | '/guides'
     | '/services'
     | '/sizes'
@@ -471,6 +506,8 @@ export interface FileRouteTypes {
     | '/_public/'
     | '/admin/'
     | '/es/'
+    | '/_public/calculators/cubic-yard-calculator'
+    | '/_public/calculators/dumpster-weight-calculator'
     | '/_public/guides/$slug'
     | '/_public/operator/$slug'
     | '/_public/services/$slug'
@@ -480,6 +517,7 @@ export interface FileRouteTypes {
     | '/admin/operators/new'
     | '/api/stripe/webhook'
     | '/api/unlock/checkout'
+    | '/_public/calculators/'
     | '/_public/guides/'
     | '/_public/services/'
     | '/_public/sizes/'
@@ -666,6 +704,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GoPartnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_public/calculators/': {
+      id: '/_public/calculators/'
+      path: '/calculators'
+      fullPath: '/calculators/'
+      preLoaderRoute: typeof PublicCalculatorsIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/calculators/cubic-yard-calculator': {
+      id: '/_public/calculators/cubic-yard-calculator'
+      path: '/calculators/cubic-yard-calculator'
+      fullPath: '/calculators/cubic-yard-calculator'
+      preLoaderRoute: typeof PublicCalculatorsCubicYardCalculatorRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/calculators/dumpster-weight-calculator': {
+      id: '/_public/calculators/dumpster-weight-calculator'
+      path: '/calculators/dumpster-weight-calculator'
+      fullPath: '/calculators/dumpster-weight-calculator'
+      preLoaderRoute: typeof PublicCalculatorsDumpsterWeightCalculatorRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/_public/guides/': {
       id: '/_public/guides/'
       path: '/guides'
@@ -789,11 +848,14 @@ interface PublicRouteChildren {
   PublicSearchRoute: typeof PublicSearchRoute
   PublicTermsRoute: typeof PublicTermsRoute
   PublicIndexRoute: typeof PublicIndexRoute
+  PublicCalculatorsCubicYardCalculatorRoute: typeof PublicCalculatorsCubicYardCalculatorRoute
+  PublicCalculatorsDumpsterWeightCalculatorRoute: typeof PublicCalculatorsDumpsterWeightCalculatorRoute
   PublicGuidesSlugRoute: typeof PublicGuidesSlugRoute
   PublicOperatorSlugRoute: typeof PublicOperatorSlugRoute
   PublicServicesSlugRoute: typeof PublicServicesSlugRoute
   PublicSizesSlugRoute: typeof PublicSizesSlugRoute
   PublicUnlockTokenRoute: typeof PublicUnlockTokenRoute
+  PublicCalculatorsIndexRoute: typeof PublicCalculatorsIndexRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicServicesIndexRoute: typeof PublicServicesIndexRoute
   PublicSizesIndexRoute: typeof PublicSizesIndexRoute
@@ -809,11 +871,16 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicSearchRoute: PublicSearchRoute,
   PublicTermsRoute: PublicTermsRoute,
   PublicIndexRoute: PublicIndexRoute,
+  PublicCalculatorsCubicYardCalculatorRoute:
+    PublicCalculatorsCubicYardCalculatorRoute,
+  PublicCalculatorsDumpsterWeightCalculatorRoute:
+    PublicCalculatorsDumpsterWeightCalculatorRoute,
   PublicGuidesSlugRoute: PublicGuidesSlugRoute,
   PublicOperatorSlugRoute: PublicOperatorSlugRoute,
   PublicServicesSlugRoute: PublicServicesSlugRoute,
   PublicSizesSlugRoute: PublicSizesSlugRoute,
   PublicUnlockTokenRoute: PublicUnlockTokenRoute,
+  PublicCalculatorsIndexRoute: PublicCalculatorsIndexRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicServicesIndexRoute: PublicServicesIndexRoute,
   PublicSizesIndexRoute: PublicSizesIndexRoute,

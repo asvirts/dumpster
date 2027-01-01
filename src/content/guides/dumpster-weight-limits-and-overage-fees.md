@@ -62,4 +62,4 @@ Most residential [20-yard dumpster](/sizes/20-yard) quotes include **2 to 3 tons
 ### Does rainwater really add enough weight to trigger an overage fee?
 Yes. One inch of rain falling into an open 22×8 ft container adds roughly **110 gallons (~915 lbs)** of water (nearly half a ton) if trapped in carpet, upholstery, drywall, or cardboard. Covering the box with a tarp ahead of a storm is one of the easiest ways to stay under limit.
 
-**Related guides:** [How much do dumpster rentals cost?](/guides/how-much-do-dumpster-rentals-cost) · [Dumpster rental cost factors](/guides/dumpster-rental-cost-factors) · [Will a dumpster damage my driveway?](/guides/will-a-dumpster-damage-my-driveway) · [Roof tear-off dumpster size](/guides/roof-tear-off-dumpster-size)
+**Related guides:** [Dumpster & shingle weight calculator](/calculators/dumpster-weight-calculator) · [Cubic yard calculator](/calculators/cubic-yard-calculator) · [Can you put concrete in a dumpster?](/guides/can-you-put-concrete-in-a-dumpster) · [How much do dumpster rentals cost?](/guides/how-much-do-dumpster-rentals-cost) · [Dumpster rental cost factors](/guides/dumpster-rental-cost-factors)

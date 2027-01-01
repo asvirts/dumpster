@@ -280,12 +280,15 @@ const GUIDE_JUNK_REMOVAL_SLUGS = new Set([
   'dumpster-rental-vs-junk-removal',
   'bagster-vs-dumpster-rental',
   'can-you-put-a-mattress-in-a-dumpster',
+  'can-you-put-furniture-in-a-dumpster',
+  'can-you-put-electronics-in-a-dumpster',
   'can-you-put-a-tv-in-a-dumpster',
   'can-you-put-appliances-in-a-dumpster',
 ]);
 
 const GUIDE_DIY_GEAR_SLUGS = new Set([
   'concrete-driveway-removal-dumpster-guide',
+  'can-you-put-concrete-in-a-dumpster',
   'deck-demolition-dumpster-cost',
   'can-you-put-yard-waste-in-a-dumpster',
   'dumpster-trailer-vs-roll-off',
@@ -298,6 +301,7 @@ const GUIDE_AMAZON_GEAR_SLUGS = new Set([
   'dumpster-rental-vs-junk-removal',
   'bagster-vs-dumpster-rental',
   'can-you-put-a-mattress-in-a-dumpster',
+  'can-you-put-furniture-in-a-dumpster',
   'can-you-put-paint-in-a-dumpster',
   'will-a-dumpster-damage-my-driveway',
   'dumpster-weight-limits-and-overage-fees',
@@ -312,6 +316,8 @@ const GUIDE_NO_CONTRACTOR_PROS_SLUGS = new Set([
   'bagster-vs-dumpster-rental',
   'dumpster-trailer-vs-roll-off',
   'can-you-put-a-mattress-in-a-dumpster',
+  'can-you-put-furniture-in-a-dumpster',
+  'can-you-put-electronics-in-a-dumpster',
   'can-you-put-a-tv-in-a-dumpster',
   'can-you-put-tires-in-a-dumpster',
   'can-you-put-paint-in-a-dumpster',

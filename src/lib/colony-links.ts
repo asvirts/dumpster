@@ -158,6 +158,8 @@ function selectSizesForGuide(guideSlug: string): ColonyLinkTarget[] {
     keys = ['20-yard', '30-yard', '15-yard'];
   } else if (
     s.includes('mattress') ||
+    s.includes('furniture') ||
+    s.includes('electronic') ||
     s.includes('tv') ||
     s.includes('tire') ||
     s.includes('paint') ||

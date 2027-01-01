@@ -138,6 +138,45 @@ function SizesIndexPage() {
       <div className="container-page space-y-12 py-12 pb-24 sm:pb-12">
         <DumpsterSizeEstimator id="size-calculator" />
 
+        <section className="grid gap-4 sm:grid-cols-2">
+          <Link
+            to="/calculators/cubic-yard-calculator"
+            className="card flex flex-col justify-between p-5 text-ink no-underline"
+          >
+            <div>
+              <p className="eyebrow text-brand-600">Volume tool</p>
+              <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+                Cubic yard calculator (L × W × H)
+              </h2>
+              <p className="mt-1.5 text-sm text-charcoal-700">
+                Have exact pile or slab dimensions? Convert feet or inches to cubic feet, cubic
+                yards, and pickup truck loads.
+              </p>
+            </div>
+            <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+              Open cubic yard calculator →
+            </p>
+          </Link>
+          <Link
+            to="/calculators/dumpster-weight-calculator"
+            className="card flex flex-col justify-between p-5 text-ink no-underline"
+          >
+            <div>
+              <p className="eyebrow text-brand-600">Tonnage &amp; shingle tool</p>
+              <h2 className="mt-1 font-display text-xl uppercase tracking-tight text-ink">
+                Dumpster &amp; shingle weight calculator
+              </h2>
+              <p className="mt-1.5 text-sm text-charcoal-700">
+                Estimate tons for roofing squares, concrete slabs, drywall, lumber &amp; junk to
+                stay under 1–6 ton limits.
+              </p>
+            </div>
+            <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600">
+              Open weight calculator →
+            </p>
+          </Link>
+        </section>
+
         {/* Roll-off table */}
         <section>
           <p className="eyebrow text-brand-600">Temporary rentals · 7–14 days</p>

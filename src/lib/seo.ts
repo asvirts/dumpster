@@ -481,3 +481,32 @@ export function articleJsonLd(article: {
     },
   };
 }
+
+export function webApplicationJsonLd(app: {
+  name: string;
+  description: string;
+  url: string;
+  siteUrl: string;
+  applicationCategory?: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: app.name,
+    description: app.description,
+    url: app.url,
+    applicationCategory: app.applicationCategory ?? 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: BRAND.name,
+      url: app.siteUrl,
+    },
+  };
+}

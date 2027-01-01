@@ -49,7 +49,13 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   };
   const servicesHub: SitemapEntry = {
     loc: absoluteUrl(base, '/services'),
-    lastmod: '2026-12-14',
+    lastmod: '2027-01-01',
+    changefreq: 'monthly',
+    priority: 0.8,
+  };
+  const calculatorsHub: SitemapEntry = {
+    loc: absoluteUrl(base, '/calculators'),
+    lastmod: '2027-01-01',
     changefreq: 'monthly',
     priority: 0.8,
   };
@@ -57,6 +63,19 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
     home,
     sizesHub,
     servicesHub,
+    calculatorsHub,
+    {
+      loc: absoluteUrl(base, '/calculators/cubic-yard-calculator'),
+      lastmod: '2027-01-01',
+      changefreq: 'monthly',
+      priority: 0.8,
+    },
+    {
+      loc: absoluteUrl(base, '/calculators/dumpster-weight-calculator'),
+      lastmod: '2027-01-01',
+      changefreq: 'monthly',
+      priority: 0.8,
+    },
     guidesHub,
     { loc: absoluteUrl(base, '/about'), lastmod: '2026-12-18', changefreq: 'monthly', priority: 0.5 },
     { loc: absoluteUrl(base, '/disclosure'), changefreq: 'yearly', priority: 0.3 },
@@ -76,7 +95,7 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   for (const svc of getAllServiceSpecs()) {
     entries.push({
       loc: absoluteUrl(base, `/services/${svc.slug}`),
-      lastmod: '2026-12-14',
+      lastmod: svc.slug === 'small-dumpster-rental' ? '2027-01-01' : '2026-12-14',
       changefreq: 'monthly',
       priority: 0.8,
     });
