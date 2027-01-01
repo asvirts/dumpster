@@ -10,7 +10,7 @@
       "enabled": true
     }
   },
-  // Static files from public/ (ads.txt, favicons, logos, guide images) are served
+  // Static files from public/ (favicons, logos, guide images) are served
   // by Workers Static Assets first — @cloudflare/vite-plugin manages the directory.
   "assets": {
     "not_found_handling": "none"

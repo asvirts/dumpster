@@ -5,7 +5,6 @@ import {
 } from '../../components/PartnerQuoteBox';
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
-import { ADSENSE_CLIENT } from '../../lib/constants';
 import { getAllGuides, type Guide } from '../../lib/guides';
 import { breadcrumbJsonLd, itemListJsonLd, pageSeoHead, pageTitle } from '../../lib/seo';
 import { safeJsonLdStringify } from '../../lib/urls';
@@ -40,20 +39,12 @@ export const Route = createFileRoute('/_public/guides/')({
   headers: () => ({
     'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
   }),
-  head: () => ({
-    ...pageSeoHead({
+  head: () =>
+    pageSeoHead({
       path: '/guides',
       title: TITLE,
       description: DESCRIPTION,
     }),
-    scripts: [
-      {
-        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
-        async: true,
-        crossOrigin: 'anonymous',
-      },
-    ],
-  }),
   component: GuidesIndexPage,
 });
 

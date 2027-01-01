@@ -1,10 +1,9 @@
-# Monetization Setup (Affiliate Clickouts, Pay-Per-Call & Guide AdSense)
+# Monetization Setup (Affiliate Clickouts & Pay-Per-Call)
 
-Find A Dumpster monetizes via three complementary channels configured via `wrangler.jsonc` / Cloudflare Workers environment variables (`src/lib/affiliates.ts`, `src/lib/angi-links.ts`, `src/lib/affiliates.server.ts`):
+Find A Dumpster monetizes via two complementary channels configured via `wrangler.jsonc` / Cloudflare Workers environment variables (`src/lib/affiliates.ts`, `src/lib/angi-links.ts`, `src/lib/affiliates.server.ts`):
 
 1. **Affiliate Clickouts (`/go/$partner`)** — Outbound quote, home warranty, and DIY hauling gear links to Angi, Choice Home Warranty, and GARVEE (CJ Affiliate, live), plus drop-in support for Thumbtack, Bark, LoadUp, and 1-800-GOT-JUNK?.
 2. **Pay-Per-Call (`PAY_PER_CALL_PHONE`)** — Prominent call-for-quote buttons on hero sections, quote cards, header, and mobile sticky bars.
-3. **Google AdSense (Guides Only)** — Loaded strictly on `/guides` and `/guides/$slug` via `ADSENSE_CLIENT` (`public/ads.txt`).
 
 ---
 
@@ -117,7 +116,7 @@ If `{subid}` is not used in the template and the URL does not already define the
 The footer links to four public trust and policy pages included in `/sitemap.xml`:
 - `/about` — Editorial Methodology, Verification Standards & Promotional Compliance
 - `/disclosure` — FTC Affiliate & Advertising Disclosure
-- `/privacy` — Privacy Policy (analytics, third-party affiliate cookies, AdSense)
+- `/privacy` — Privacy Policy (analytics, third-party affiliate cookies)
 - `/terms` — Terms of Use
 
 ---

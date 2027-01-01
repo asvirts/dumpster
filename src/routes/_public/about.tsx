@@ -182,8 +182,7 @@ function AboutPage() {
           <p>
             Using {BRAND.name} is completely free for visitors. To support ongoing local pricing and
             permit research, we partner with home-services marketplaces, affiliate networks (such as
-            CJ Affiliate), and pay-per-call quote providers, and display Google AdSense strictly on
-            educational <Link to="/guides">guide articles</Link>. Partner relationships never alter
+            CJ Affiliate), and pay-per-call quote providers. Partner relationships never alter
             our sizing math, prohibited-material rules, or municipal permit summaries.
           </p>
 

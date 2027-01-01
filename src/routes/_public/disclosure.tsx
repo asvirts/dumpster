@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Affiliate & Advertising Disclosure');
-const DESCRIPTION = `How ${BRAND.name} earns affiliate commissions, Amazon Associates fees, pay-per-call referrals, and guide ad revenue without affecting editorial specs.`;
+const DESCRIPTION = `How ${BRAND.name} earns affiliate commissions, Amazon Associates fees, and pay-per-call referrals without affecting editorial specs.`;
 
 export const Route = createFileRoute('/_public/disclosure')({
   head: () =>
@@ -39,8 +39,8 @@ function DisclosurePage() {
         <p>
           <strong>{BRAND.name}</strong> provides local dumpster rental directory data, container
           sizing manuals, permit summaries, and pricing guidance free of charge to homeowners and
-          contractors. To support the site, we participate in affiliate marketing, pay-per-call,
-          and display advertising programs.
+          contractors. To support the site, we participate in affiliate marketing and pay-per-call
+          programs.
         </p>
 
         <h2>Affiliate Partnerships</h2>
@@ -76,13 +76,6 @@ function DisclosurePage() {
           Where phone quote buttons or call-for-quote numbers appear on {BRAND.name}, calls may be
           routed through pay-per-call partner networks. We may receive compensation if your call
           connects with an eligible local service provider or meets call-qualification rules.
-        </p>
-
-        <h2>Display Advertising</h2>
-        <p>
-          Educational articles and field manuals under <code>/guides</code> may display third-party
-          advertisements served through Google AdSense. Ad placements are kept separate from our
-          editorial explanations of container sizes, materials, and local municipal permit rules.
         </p>
 
         <h2>Editorial Independence</h2>

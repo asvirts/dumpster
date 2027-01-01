@@ -18,7 +18,6 @@ const DISALLOWED_EXACT_PATHS = new Set([
   '/search',
   '/robots.txt',
   '/sitemap.xml',
-  '/ads.txt',
 ]);
 
 const DISALLOWED_PREFIXES = ['/admin/', '/api/', '/go/', '/compare/', '/search/', '/_serverFn'];

@@ -1,5 +1,4 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { AdUnit } from '../../components/AdUnit';
 import { AmazonCleanoutGearBox } from '../../components/AmazonCleanoutGearBox';
 import { DiyHaulingGearBox } from '../../components/DiyHaulingGearBox';
 import { DumpsterSizeEstimator } from '../../components/DumpsterSizeEstimator';
@@ -13,7 +12,6 @@ import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { getGuideMonetizationModules } from '../../lib/affiliates';
 import { getProjectCategoriesForGuide } from '../../lib/angi-links';
 import { getColonyTargetsForGuide } from '../../lib/colony-links';
-import { ADSENSE_CLIENT } from '../../lib/constants';
 import { hreflangLinks } from '../../lib/es';
 import { getGuideBySlug } from '../../lib/guides';
 import {
@@ -39,24 +37,15 @@ export const Route = createFileRoute('/_public/guides/$slug')({
     if (!loaderData) return {};
     const { guide } = loaderData;
     const title = guidePageTitle(guide);
-    return {
-      ...pageSeoHead({
-        path: `/guides/${guide.slug}`,
-        title,
-        description: guide.description,
-        ogType: 'article',
-        ogImage: guide.image,
-        modifiedTime: guide.updated,
-        alternates: hreflangLinks(`/guides/${guide.slug}`),
-      }),
-      scripts: [
-        {
-          src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
-          async: true,
-          crossOrigin: 'anonymous',
-        },
-      ],
-    };
+    return pageSeoHead({
+      path: `/guides/${guide.slug}`,
+      title,
+      description: guide.description,
+      ogType: 'article',
+      ogImage: guide.image,
+      modifiedTime: guide.updated,
+      alternates: hreflangLinks(`/guides/${guide.slug}`),
+    });
   },
   component: GuideDetailPage,
 });
@@ -155,8 +144,6 @@ function GuideDetailPage() {
           dangerouslySetInnerHTML={{ __html: guide.html }}
         />
 
-        <AdUnit slotKey={`guide-${guide.slug}`} className="mt-10 max-w-3xl" />
-
         <div className="mt-12 max-w-3xl space-y-6">
           <PartnerQuoteBox context="guide" slug={guide.slug} />
           {modules.junkRemoval && <JunkRemovalCallout context="guide" slug={guide.slug} />}
@@ -225,57 +212,6 @@ function GuideDetailPage() {
               </Link>
             </p>
           </section>
-          <aside className="card p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-              Related Home &amp; Jobsite Tools
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {guide.slug.includes('roof') || guide.slug.includes('shingle') || guide.slug.includes('siding') ? (
-                <>
-                  Replacing gutters alongside a roof or exterior tear-off? Compare local
-                  installers at{' '}
-                  <a href="https://gutterdone.app/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    Gutter Done
-                  </a>
-                  . Securing an active remodel or demolition site? Browse local perimeter fencing at{' '}
-                  <a href="https://tempfencefinder.com/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    TempFenceFinder
-                  </a>
-                  .
-                </>
-              ) : guide.slug.includes('garage') ? (
-                <>
-                  Converting a newly cleared garage into an indoor bay? Check ceiling and room
-                  clearances with{' '}
-                  <a href="https://golfsimfit.net/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    GolfSimFit
-                  </a>
-                  , or size a backup generator and UPS for garage tools at{' '}
-                  <a href="https://wattready.app/calculators/generator-wattage" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    WattReady
-                  </a>
-                  .
-                </>
-              ) : (
-                <>
-                  Coordinating a larger cleanout, remodel, or jobsite? Compare local perimeter
-                  fencing at{' '}
-                  <a href="https://tempfencefinder.com/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    TempFenceFinder
-                  </a>
-                  , exterior gutter pros at{' '}
-                  <a href="https://gutterdone.app/" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    Gutter Done
-                  </a>
-                  , or storm backup power calculators at{' '}
-                  <a href="https://wattready.app/calculators/generator-wattage" target="_blank" rel="noopener" className="font-semibold text-brand-600 underline">
-                    WattReady
-                  </a>
-                  .
-                </>
-              )}
-            </p>
-          </aside>
         </div>
       </article>
 

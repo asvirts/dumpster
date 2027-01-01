@@ -1,10 +1,4 @@
 # Served by Cloudflare static assets (not the Worker / auth middleware).
-# Google AdSense crawls /ads.txt and expects plain text at the site root.
-/ads.txt
-  Content-Type: text/plain; charset=utf-8
-  Cache-Control: public, max-age=300
-  X-Content-Type-Options: nosniff
-
 # IndexNow ownership verification key — plain text UTF-8 at the site root.
 /f17702e8892d0bf4207595216a21f654.txt
   Content-Type: text/plain; charset=utf-8

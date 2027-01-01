@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Privacy Policy');
-const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering quote requests, cookieless analytics, affiliate referral cookies, guide ads, and outbound partner links.`;
+const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering quote requests, cookieless analytics, affiliate referral cookies, and outbound partner links.`;
 
 export const Route = createFileRoute('/_public/privacy')({
   head: () =>
@@ -93,22 +93,14 @@ function PrivacyPage() {
           to attribute bookings or quote requests back to {BRAND.name}.
         </p>
 
-        <h2>4. Display Advertising (Google AdSense)</h2>
-        <p>
-          Guide pages under <code>/guides</code> may load Google AdSense to display advertisements.
-          Google and its partners may use cookies or device identifiers to serve and measure ads
-          based on your visits to this and other websites. You can manage personalized ad settings
-          through your Google Account Ad Settings or browser cookie controls.
-        </p>
-
-        <h2>5. Third-Party Websites &amp; Calls</h2>
+        <h2>4. Third-Party Websites &amp; Calls</h2>
         <p>
           External partner websites and pay-per-call services operate independently of{' '}
           {BRAND.name}. We encourage you to review the privacy policy and terms of any partner site
           before submitting your contact details or project information.
         </p>
 
-        <h2>6. Managing Cookies &amp; Contact</h2>
+        <h2>5. Managing Cookies &amp; Contact</h2>
         <p>
           You can block or clear cookies at any time through your browser settings. For privacy
           inquiries or to request removal/correction of a business directory listing, email{' '}

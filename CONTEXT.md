@@ -33,4 +33,4 @@ The server-side outbound affiliate redirect that appends sub-ID attribution and 
 A dedicated tracking phone number (`PAY_PER_CALL_PHONE`) for instant phone quote requests, logged via `/api/track-call`.
 
 **Guides**:
-Evergreen markdown educational articles under `/guides` (the only pages that load Google AdSense).
+Evergreen markdown educational articles under `/guides`.

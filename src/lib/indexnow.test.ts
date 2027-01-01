@@ -85,7 +85,7 @@ describe('URL normalization & filtering', () => {
     expect(isIndexablePath('/go/angi')).toBe(false);
     expect(isIndexablePath('/search')).toBe(false);
     expect(isIndexablePath('/compare')).toBe(false);
-    expect(isIndexablePath('/ads.txt')).toBe(false);
+    expect(isIndexablePath('/robots.txt')).toBe(false);
   });
 
   test('detects localhost and non-HTTPS sites', () => {
@@ -258,6 +258,6 @@ describe('mapChangedFilesToPaths', () => {
   test('flags full sitemap when migrations, key files, or city/operator templates change', () => {
     expect(mapChangedFilesToPaths(['migrations/0009_more_cities.sql']).includeFullSitemap).toBe(true);
     expect(mapChangedFilesToPaths([`public/${SAMPLE_KEY}.txt`]).includeFullSitemap).toBe(true);
-    expect(mapChangedFilesToPaths(['public/ads.txt']).includeFullSitemap).toBe(false);
+    expect(mapChangedFilesToPaths(['public/robots.txt']).includeFullSitemap).toBe(false);
   });
 });
