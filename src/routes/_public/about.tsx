@@ -204,8 +204,9 @@ function AboutPage() {
             {BRAND.name} is built and maintained independently by{' '}
             <a href="https://virts.dev/" target="_blank" rel="noopener">
               Virts.dev
-            </a>
-            . Explore our related home-project and jobsite directories:
+            </a>{' '}
+            (3033 NW 178th St, Ste B #2024, Edmond, OK 73012, United States). Explore our related
+            home-project and jobsite directories:
           </p>
           <ul>
             <li>

@@ -261,6 +261,14 @@ describe('organizationJsonLd', () => {
       '@type': 'Organization',
       name: 'Virts.dev',
       url: 'https://virts.dev/',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '3033 NW 178th St Ste B #2024',
+        addressLocality: 'Edmond',
+        addressRegion: 'OK',
+        postalCode: '73012',
+        addressCountry: 'US',
+      },
     });
   });
 });
