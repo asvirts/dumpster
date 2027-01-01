@@ -66,7 +66,7 @@ export function Footer() {
               lang="es"
               className="font-semibold text-white no-underline hover:text-brand-400"
             >
-              En español →
+              En Español →
             </a>
           </p>
         </div>
@@ -85,6 +85,14 @@ export function Footer() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm">
+            <Link
+              to="/dumpster-rental"
+              className="font-semibold text-white no-underline hover:text-brand-400"
+            >
+              All states &amp; cities →
+            </Link>
+          </p>
         </nav>
         <nav aria-label="Dumpster services">
           <p className="eyebrow text-brand-400">Services</p>

@@ -138,6 +138,7 @@ function CityPage() {
     ),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
+      { name: 'Dumpster Rental', url: `${siteUrl}/dumpster-rental` },
       { name: stateName(city.state), url: `${siteUrl}/dumpster-rental/${city.stateSlug}` },
       {
         name: city.name,
@@ -165,6 +166,13 @@ function CityPage() {
           >
             <Link to="/" className="text-charcoal-400 no-underline hover:text-brand-400">
               Home
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <Link
+              to="/dumpster-rental"
+              className="text-charcoal-400 no-underline hover:text-brand-400"
+            >
+              Dumpster Rental
             </Link>
             <span className="mx-2 text-charcoal-600">/</span>
             <Link

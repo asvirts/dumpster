@@ -21,6 +21,7 @@ import {
   getOperatorBySlug,
   getPriorityCities,
   getStateDirectory,
+  getTopListedCities,
   searchOperators,
 } from '../lib/search';
 import { getServiceSpecBySlug } from '../lib/services';
@@ -43,6 +44,24 @@ export const getHomeData = createServerFn({ method: 'GET' }).handler(async () =>
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return { cities: priorityCities, states };
+});
+
+export const getDirectoryIndexData = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = getDb();
+  const [rawStates, topCities] = await Promise.all([
+    getListedStates(db),
+    getTopListedCities(db, 24),
+  ]);
+  const states = rawStates
+    .map((s) => ({
+      abbr: s.state,
+      slug: s.stateSlug,
+      name: stateName(s.state),
+      cityCount: Number(s.cityCount),
+      operatorCount: Number(s.operatorCount),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { states, topCities };
 });
 
 export const getSizePageData = createServerFn({ method: 'GET' })

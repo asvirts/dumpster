@@ -1,6 +1,13 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '../lib/db';
-import { ES_HOME_PATH, esCityPath, getEsCity } from '../lib/es';
+import {
+  ES_DIRECTORY_PATH,
+  ES_HOME_PATH,
+  esCityPath,
+  esStatePath,
+  getEsCity,
+  getEsStates,
+} from '../lib/es';
 import { getAllEsGuides } from '../lib/es-guides';
 import { getAllGuides } from '../lib/guides';
 import { cities, operators, operatorServiceAreas } from '../lib/schema';
@@ -36,6 +43,11 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
     changefreq: 'daily',
     priority: 1.0,
   };
+  const directoryHub: SitemapEntry = {
+    loc: absoluteUrl(base, '/dumpster-rental'),
+    changefreq: 'weekly',
+    priority: 0.9,
+  };
   const guidesHub: SitemapEntry = {
     loc: absoluteUrl(base, '/guides'),
     changefreq: 'weekly',
@@ -61,6 +73,7 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   };
   entries.push(
     home,
+    directoryHub,
     sizesHub,
     servicesHub,
     calculatorsHub,
@@ -104,6 +117,7 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   const cityLastmods: Array<string | Date | null | undefined> = [];
   const operatorLastmods: Array<string | Date | null | undefined> = [];
   const guideLastmods: Array<string | Date | null | undefined> = [];
+  const esStateLastmods = new Map<string, Array<string | null>>();
 
   try {
     const db = getDb();
@@ -153,6 +167,9 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
       });
       const esCity = getEsCity(c.stateSlug, c.slug);
       if (esCity) {
+        const list = esStateLastmods.get(esCity.state) ?? [];
+        list.push(lastmod);
+        esStateLastmods.set(esCity.state, list);
         entries.push({
           loc: absoluteUrl(base, esCityPath(esCity)),
           lastmod,
@@ -212,12 +229,28 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   }
 
   const esGuides = getAllEsGuides();
+  const esGuidesMax = maxLastmod(...esGuides.map((g) => g.updated));
+  const esCitiesMax = maxLastmod(...[...esStateLastmods.values()].flat());
   entries.push({
     loc: absoluteUrl(base, ES_HOME_PATH),
-    lastmod: maxLastmod(...esGuides.map((g) => g.updated)),
+    lastmod: maxLastmod(esGuidesMax, esCitiesMax),
     changefreq: 'weekly',
     priority: 0.8,
   });
+  entries.push({
+    loc: absoluteUrl(base, ES_DIRECTORY_PATH),
+    lastmod: maxLastmod(esCitiesMax, esGuidesMax),
+    changefreq: 'weekly',
+    priority: 0.8,
+  });
+  for (const esState of getEsStates()) {
+    entries.push({
+      loc: absoluteUrl(base, esStatePath(esState.state)),
+      lastmod: maxLastmod(...(esStateLastmods.get(esState.state) ?? []), esGuidesMax),
+      changefreq: 'weekly',
+      priority: 0.8,
+    });
+  }
   for (const g of esGuides) {
     entries.push({
       loc: absoluteUrl(base, `/es/${g.slug}`),
@@ -231,6 +264,7 @@ export async function getSitemapEntries(base = siteUrl()): Promise<SitemapEntry[
   if (guidesMax) guidesHub.lastmod = guidesMax;
 
   const directoryMax = maxLastmod(...cityLastmods, ...operatorLastmods);
+  if (directoryMax) directoryHub.lastmod = directoryMax;
   const homeMax = maxLastmod(directoryMax, guidesMax);
   if (homeMax) home.lastmod = homeMax;
 

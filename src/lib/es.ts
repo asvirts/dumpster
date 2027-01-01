@@ -1,10 +1,12 @@
 import { SITE_ORIGIN } from './seo';
+import { stateName } from './states';
 
 /**
  * Spanish test section (/es). Wording follows what people type in Search Console and
  * Google autocomplete: "renta de dompes para basura", "dumpster de basura", "contenedores".
  */
 export const ES_HOME_PATH = '/es';
+export const ES_DIRECTORY_PATH = '/es/renta-de-dompes';
 
 export type EsCity = {
   state: string;
@@ -20,6 +22,13 @@ export type EsCity = {
   pricing: string;
   permit: string;
   tips: string;
+};
+
+export type EsState = {
+  state: string;
+  abbr: string;
+  name: string;
+  cities: EsCity[];
 };
 
 /** Pricing, permit and tip copy mirrors the English city notes in D1. Update both together. */
@@ -96,8 +105,35 @@ export const ES_CITIES: readonly EsCity[] = [
   },
 ];
 
+export function esStatePath(state: string): string {
+  return `${ES_DIRECTORY_PATH}/${state.toLowerCase()}`;
+}
+
 export function esCityPath(c: { state: string; city: string }): string {
-  return `/es/renta-de-dompes/${c.state}/${c.city}`;
+  return `${ES_DIRECTORY_PATH}/${c.state}/${c.city}`;
+}
+
+export function getEsStates(): EsState[] {
+  const byState = new Map<string, EsState>();
+  for (const city of ES_CITIES) {
+    const existing = byState.get(city.state);
+    if (existing) {
+      existing.cities.push(city);
+    } else {
+      byState.set(city.state, {
+        state: city.state,
+        abbr: city.abbr,
+        name: stateName(city.abbr),
+        cities: [city],
+      });
+    }
+  }
+  return [...byState.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function getEsState(state: string): EsState | null {
+  const s = state.toLowerCase();
+  return getEsStates().find((st) => st.state === s) ?? null;
 }
 
 export function getEsCity(state: string, city: string): EsCity | null {
@@ -109,9 +145,13 @@ export function getEsCity(state: string, city: string): EsCity | null {
 /** English path to its Spanish counterpart. Both sides emit hreflang from this one map. */
 const EN_TO_ES: ReadonlyMap<string, string> = new Map([
   ['/', ES_HOME_PATH],
+  ['/dumpster-rental', ES_DIRECTORY_PATH],
   ['/guides/how-much-do-dumpster-rentals-cost', '/es/cuanto-cuesta-rentar-un-dompe'],
   ['/guides/dumpster-size-guide', '/es/medidas-de-dompes'],
   ['/guides/what-can-go-in-a-dumpster', '/es/que-se-puede-tirar-en-un-dompe'],
+  ...getEsStates().map(
+    (s) => [`/dumpster-rental/${s.state}`, esStatePath(s.state)] as [string, string],
+  ),
   ...ES_CITIES.map(
     (c) => [`/dumpster-rental/${c.state}/${c.city}`, esCityPath(c)] as [string, string],
   ),

@@ -610,6 +610,49 @@ export async function getListedStates(db: AppDb): Promise<ListedStateSummary[]> 
   return [...byState.values()].sort((a, b) => a.state.localeCompare(b.state));
 }
 
+export type ListedCitySummary = {
+  id: string;
+  name: string;
+  slug: string;
+  state: string;
+  stateSlug: string;
+  operatorCount: number;
+};
+
+export async function getTopListedCities(
+  db: AppDb,
+  limit = 24,
+): Promise<ListedCitySummary[]> {
+  const rows = await db
+    .select({
+      id: cities.id,
+      name: cities.name,
+      slug: cities.slug,
+      state: cities.state,
+      stateSlug: cities.stateSlug,
+      operatorCount: sql<number>`count(distinct ${operators.id})`,
+    })
+    .from(cities)
+    .innerJoin(operatorServiceAreas, eq(operatorServiceAreas.cityId, cities.id))
+    .innerJoin(operators, eq(operators.id, operatorServiceAreas.operatorId))
+    .where(
+      and(
+        eq(operators.isPublished, true),
+        eq(operators.isDemo, false),
+        eq(operators.isBroker, false),
+        eq(operators.verificationStatus, 'verified'),
+      ),
+    )
+    .groupBy(cities.id, cities.name, cities.slug, cities.state, cities.stateSlug)
+    .orderBy(sql`count(distinct ${operators.id}) desc`, asc(cities.name))
+    .limit(limit);
+
+  return rows.map((r) => ({
+    ...r,
+    operatorCount: Number(r.operatorCount),
+  }));
+}
+
 function groupBy<T, K extends string, V>(
   items: T[],
   keyFn: (item: T) => K,

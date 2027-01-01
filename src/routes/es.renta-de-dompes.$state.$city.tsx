@@ -1,11 +1,19 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EsCallPhrases } from '../components/es/EsCallPhrases';
 import { EsJunkCallout, EsMobileBar, EsQuoteBox } from '../components/es/EsQuoteBox';
-import { esCityPath, getEsCity, hreflangLinks, SPANISH_SPEAKING_OPERATORS } from '../lib/es';
+import {
+  ES_DIRECTORY_PATH,
+  esCityPath,
+  esStatePath,
+  getEsCity,
+  hreflangLinks,
+  SPANISH_SPEAKING_OPERATORS,
+} from '../lib/es';
 import { formatCurrency } from '../lib/geo';
 import { getOperatorContact } from '../lib/operator-contact';
 import type { OperatorResult } from '../lib/search';
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, pageSeoHead } from '../lib/seo';
+import { stateName } from '../lib/states';
 import { safeJsonLdStringify } from '../lib/urls';
 import { getCityData } from '../server/public';
 import { Route as RootRoute } from './__root';
@@ -100,6 +108,7 @@ function SpanishCityPage() {
   const { es, cityName, operators } = Route.useLoaderData();
   const { siteUrl } = RootRoute.useLoaderData();
   const pageUrl = `${siteUrl}${esCityPath(es)}`;
+  const esStateName = stateName(es.abbr);
   const quoteCtx = {
     src: 'es_city',
     city: cityName,
@@ -125,6 +134,8 @@ function SpanishCityPage() {
       : []),
     breadcrumbJsonLd([
       { name: 'Inicio', url: `${siteUrl}/es` },
+      { name: 'Renta de dompes', url: `${siteUrl}${ES_DIRECTORY_PATH}` },
+      { name: esStateName, url: `${siteUrl}${esStatePath(es.state)}` },
       { name: `${es.name}, ${es.abbr}`, url: pageUrl },
     ]),
     faqJsonLd(faqs),
@@ -147,6 +158,21 @@ function SpanishCityPage() {
           >
             <Link to="/es" className="text-charcoal-400 no-underline hover:text-brand-400">
               Inicio
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <Link
+              to="/es/renta-de-dompes"
+              className="text-charcoal-400 no-underline hover:text-brand-400"
+            >
+              Renta de dompes
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <Link
+              to="/es/renta-de-dompes/$state"
+              params={{ state: es.state }}
+              className="text-charcoal-400 no-underline hover:text-brand-400"
+            >
+              {esStateName}
             </Link>
             <span className="mx-2 text-charcoal-600">/</span>
             <span className="text-brand-400">

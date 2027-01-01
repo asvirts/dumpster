@@ -7,6 +7,7 @@ import {
 import { ProjectProsBox } from '../../components/ProjectProsBox';
 import { SearchForm } from '../../components/SearchForm';
 import { getDefaultProjectCategories } from '../../lib/angi-links';
+import { hreflangLinks } from '../../lib/es';
 import { getOperatorContact } from '../../lib/operator-contact';
 import {
   breadcrumbJsonLd,
@@ -42,11 +43,13 @@ export const Route = createFileRoute('/_public/dumpster-rental/$state/')({
         ? `Compare ${operators.length} local dumpster rental operator${operators.length === 1 ? '' : 's'} across ${state.name}${topCities ? `, including ${topCities}` : ''}. Direct contacts, pricing ranges & permit notes.`
         : `Dumpster rental in ${state.name}: sizes, permit notes and pricing guidance while we expand local operator coverage.`,
     );
+    const path = `/dumpster-rental/${state.slug}`;
     return pageSeoHead({
-      path: `/dumpster-rental/${state.slug}`,
+      path,
       title,
       description,
       noIndex: operators.length === 0,
+      alternates: hreflangLinks(path),
     });
   },
   component: StateDirectoryPage,
@@ -65,6 +68,7 @@ function StateDirectoryPage() {
     ),
     breadcrumbJsonLd([
       { name: 'Home', url: siteUrl },
+      { name: 'Dumpster Rental', url: `${siteUrl}/dumpster-rental` },
       { name: state.name, url },
     ]),
   ];
@@ -87,6 +91,13 @@ function StateDirectoryPage() {
           >
             <Link to="/" className="text-charcoal-400 no-underline hover:text-brand-400">
               Home
+            </Link>
+            <span className="mx-2 text-charcoal-600">/</span>
+            <Link
+              to="/dumpster-rental"
+              className="text-charcoal-400 no-underline hover:text-brand-400"
+            >
+              Dumpster Rental
             </Link>
             <span className="mx-2 text-charcoal-600">/</span>
             <span className="text-brand-400">{state.name}</span>

@@ -41,6 +41,12 @@ function SpanishLayout() {
             </span>
           </Link>
           <nav className="flex items-center gap-1" aria-label="Principal">
+            <Link
+              to="/es/renta-de-dompes"
+              className="hidden px-3 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-charcoal-200 no-underline hover:text-brand-400 md:block"
+            >
+              Ciudades
+            </Link>
             {guideLinks.map((l) => (
               <Link
                 key={l.slug}
@@ -82,6 +88,14 @@ function SpanishLayout() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/es/renta-de-dompes"
+                  className="font-semibold text-white no-underline hover:text-brand-400"
+                >
+                  Todas las ciudades y estados →
+                </Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="Guías">

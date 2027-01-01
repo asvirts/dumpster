@@ -5,8 +5,12 @@ import { buildPartnerGoPath, buildPartnerTargetUrl } from './affiliates';
 import {
   englishPathFor,
   ES_CITIES,
+  ES_DIRECTORY_PATH,
   esCityPath,
+  esStatePath,
   getEsCity,
+  getEsState,
+  getEsStates,
   hreflangLinks,
   isSpanishPath,
   spanishPathFor,
@@ -30,10 +34,19 @@ describe('Spanish and English page pairs', () => {
       expect(hreflangLinks(en)).toEqual(hreflangLinks(es));
       expect(hreflangLinks(es).map((l) => l.hrefLang)).toEqual(['en', 'es', 'x-default']);
     }
+    for (const s of getEsStates()) {
+      const en = `/dumpster-rental/${s.state}`;
+      const es = esStatePath(s.state);
+      expect(spanishPathFor(en)).toBe(es);
+      expect(englishPathFor(es)).toBe(en);
+      expect(hreflangLinks(en)).toEqual(hreflangLinks(es));
+    }
     expect(hreflangLinks('/')).toEqual(hreflangLinks('/es'));
+    expect(hreflangLinks('/dumpster-rental')).toEqual(hreflangLinks(ES_DIRECTORY_PATH));
   });
 
   test('pages without a Spanish version emit none', () => {
+    expect(hreflangLinks('/dumpster-rental/co')).toEqual([]);
     expect(hreflangLinks('/dumpster-rental/co/denver')).toEqual([]);
     expect(spanishPathFor('/guides/dumpster-permits-overview')).toBeNull();
   });
@@ -52,12 +65,15 @@ describe('Spanish and English page pairs', () => {
   test('isSpanishPath matches only the /es section', () => {
     expect(isSpanishPath('/es')).toBe(true);
     expect(isSpanishPath('/es/medidas-de-dompes')).toBe(true);
+    expect(isSpanishPath('/es/renta-de-dompes')).toBe(true);
     expect(isSpanishPath('/estimates')).toBe(false);
   });
 
-  test('getEsCity ignores case and rejects unlisted cities', () => {
+  test('getEsCity and getEsState ignore case and reject unlisted entries', () => {
     expect(getEsCity('TX', 'Houston')?.name).toBe('Houston');
     expect(getEsCity('co', 'denver')).toBeNull();
+    expect(getEsState('TX')?.cities.map((c) => c.city)).toEqual(['houston', 'dallas']);
+    expect(getEsState('co')).toBeNull();
   });
 });
 
