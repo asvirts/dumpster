@@ -13,21 +13,13 @@ function readStringEnv(key: string): string | null {
 }
 
 export const getAppConfig = createServerFn({ method: 'GET' }).handler(async () => {
-  const posthogToken =
-    readStringEnv('VITE_PUBLIC_POSTHOG_PROJECT_TOKEN') ??
-    (import.meta.env?.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() || null);
-  const posthogHost =
-    readStringEnv('VITE_PUBLIC_POSTHOG_HOST') ??
-    (import.meta.env?.VITE_PUBLIC_POSTHOG_HOST?.trim() || 'https://us.i.posthog.com');
+  const gaMeasurementId = readStringEnv('PUBLIC_GA_MEASUREMENT_ID');
   const uetId = readStringEnv('MICROSOFT_UET_ID');
 
   return {
     siteUrl: siteUrl(),
     monetization: getPublicMonetization(),
-    posthog: {
-      token: posthogToken,
-      host: posthogHost,
-    },
+    gaMeasurementId,
     uetId,
   };
 });

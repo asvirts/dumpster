@@ -2,7 +2,6 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath } from '../lib/affiliates';
 import { type AngiCategoryEntry } from '../lib/angi-links';
 import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick } from './PartnerQuoteBox';
 
 export interface ProjectProsBoxProps {
   context: string;
@@ -90,16 +89,6 @@ export function ProjectProsBox({
             })}
             target="_blank"
             rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick('angi', {
-                src,
-                cat: 'general',
-                city,
-                state,
-                size,
-                slug,
-              })
-            }
             className="shrink-0 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 no-underline hover:underline"
           >
             All home pros →
@@ -136,16 +125,6 @@ export function ProjectProsBox({
                   href={href}
                   target="_blank"
                   rel="sponsored noopener"
-                  onClick={() =>
-                    trackAffiliateClick('angi', {
-                      src,
-                      cat: cat.id,
-                      city,
-                      state,
-                      size,
-                      slug,
-                    })
-                  }
                   className="btn-secondary w-full justify-center text-xs"
                 >
                   {cat.ctaLabel} →

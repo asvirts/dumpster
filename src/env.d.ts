@@ -3,6 +3,10 @@ declare global {
     interface Env {
       PUBLIC_SITE_NAME?: string;
       PUBLIC_SITE_URL?: string;
+      /** Google Analytics 4 measurement ID (e.g. G-1EZY6X8XCW); set empty string "" to disable */
+      PUBLIC_GA_MEASUREMENT_ID?: string;
+      /** Optional Microsoft Advertising UET tag ID */
+      MICROSOFT_UET_ID?: string;
       /** Local DEV only (with import.meta.env.DEV): skip Access checks */
       ADMIN_BYPASS?: string;
       /** Cloudflare Access team domain, e.g. myteam.cloudflareaccess.com */

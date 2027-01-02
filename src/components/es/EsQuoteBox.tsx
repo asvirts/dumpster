@@ -1,7 +1,6 @@
 import { useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath, type PublicPartnerInfo } from '../../lib/affiliates';
 import { Route as RootRoute } from '../../routes/__root';
-import { trackAffiliateClick } from '../PartnerQuoteBox';
 
 export type EsQuoteContext = {
   /** Placement prefix. Always starts with "es_" so Spanish clicks can be told apart in reports. */
@@ -25,21 +24,11 @@ function EsPartnerLink({
   ctx: EsQuoteContext;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const cat = partner.id === 'angi' ? 'waste' : undefined;
   return (
     <a
       href={buildPartnerGoPath(partner.id, { ...ctx, from: pathname })}
       target="_blank"
       rel="sponsored noopener"
-      onClick={() =>
-        trackAffiliateClick(partner.id, {
-          src: ctx.src,
-          cat,
-          city: ctx.city,
-          state: ctx.state,
-          slug: ctx.slug,
-        })
-      }
       className={className}
     >
       {label} →

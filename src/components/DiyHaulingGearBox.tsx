@@ -4,7 +4,6 @@ import {
   getGarveeProductsForContext,
 } from '../lib/affiliates';
 import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick } from './PartnerQuoteBox';
 
 export interface DiyHaulingGearBoxProps {
   context: string;
@@ -83,15 +82,6 @@ export function DiyHaulingGearBox({
           })}
           target="_blank"
           rel="sponsored noopener"
-          onClick={() =>
-            trackAffiliateClick('garvee', {
-              src,
-              city,
-              state,
-              size,
-              slug,
-            })
-          }
           className="shrink-0 font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 no-underline hover:underline"
         >
           Browse GARVEE gear →
@@ -129,16 +119,6 @@ export function DiyHaulingGearBox({
                   href={href}
                   target="_blank"
                   rel="sponsored noopener"
-                  onClick={() =>
-                    trackAffiliateClick('garvee', {
-                      src,
-                      cat: product.id,
-                      city,
-                      state,
-                      size,
-                      slug,
-                    })
-                  }
                   className="btn-secondary w-full justify-center text-center text-xs"
                 >
                   {product.ctaLabel} →

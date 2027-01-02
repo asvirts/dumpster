@@ -3,7 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { buildPartnerGoPath } from '../lib/affiliates';
 import { BRAND } from '../lib/constants';
 import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick, trackCallClick } from './PartnerQuoteBox';
+import { trackCallClick } from './PartnerQuoteBox';
 
 const links = [
   { href: '/dumpster-rental', label: 'Locations' },
@@ -22,6 +22,9 @@ export function Header() {
   const primaryPartner = monetization.dumpsterPartners[0] ?? null;
   const headerGoHref = primaryPartner
     ? buildPartnerGoPath(primaryPartner.id, { src: 'header', from: pathname })
+    : null;
+  const headerMobileGoHref = primaryPartner
+    ? buildPartnerGoPath(primaryPartner.id, { src: 'header_mobile', from: pathname })
     : null;
 
   return (
@@ -79,12 +82,6 @@ export function Header() {
                     href={headerGoHref}
                     target="_blank"
                     rel="sponsored noopener"
-                    onClick={() =>
-                      trackAffiliateClick(primaryPartner.id, {
-                        src: 'header',
-                        cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                      })
-                    }
                     className="btn-outline-light px-3 py-2 text-xs"
                   >
                     Get Quotes
@@ -96,12 +93,6 @@ export function Header() {
                 href={headerGoHref}
                 target="_blank"
                 rel="sponsored noopener"
-                onClick={() =>
-                  trackAffiliateClick(primaryPartner.id, {
-                    src: 'header',
-                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                  })
-                }
                 className="btn-primary px-4 py-2 text-xs"
               >
                 Get Free Quotes
@@ -162,36 +153,24 @@ export function Header() {
                 >
                   Call {call.displayPhone}
                 </a>
-                {primaryPartner && headerGoHref && (
+                {primaryPartner && headerMobileGoHref && (
                   <a
-                    href={headerGoHref}
+                    href={headerMobileGoHref}
                     target="_blank"
                     rel="sponsored noopener"
-                    onClick={() => {
-                      trackAffiliateClick(primaryPartner.id, {
-                        src: 'header_mobile',
-                        cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                      });
-                      setMobileOpen(false);
-                    }}
+                    onClick={() => setMobileOpen(false)}
                     className="btn-outline-light mt-2"
                   >
                     Get Quotes Online
                   </a>
                 )}
               </>
-            ) : primaryPartner && headerGoHref ? (
+            ) : primaryPartner && headerMobileGoHref ? (
               <a
-                href={headerGoHref}
+                href={headerMobileGoHref}
                 target="_blank"
                 rel="sponsored noopener"
-                onClick={() => {
-                  trackAffiliateClick(primaryPartner.id, {
-                    src: 'header_mobile',
-                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                  });
-                  setMobileOpen(false);
-                }}
+                onClick={() => setMobileOpen(false)}
                 className="btn-primary mt-2"
               >
                 Get Free Quotes

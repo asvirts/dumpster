@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { buildPartnerGoPath, type AffiliatePartnerId } from '../lib/affiliates';
+import { buildPartnerGoPath } from '../lib/affiliates';
 import {
   paidCampaignFromAttribution,
   readAttribution,
@@ -9,36 +9,6 @@ import {
 } from '../lib/analytics';
 import { PARTNER_QUOTE_PROJECT_PILLS } from '../lib/angi-links';
 import { Route as RootRoute } from '../routes/__root';
-
-type GtagFn = (...args: unknown[]) => void;
-
-function gtagEvent(name: string, params: Record<string, unknown> = {}) {
-  if (typeof window === 'undefined') return;
-  const gtag = (window as unknown as { gtag?: GtagFn }).gtag;
-  if (typeof gtag === 'function') gtag('event', name, params);
-}
-
-export function trackAffiliateClick(
-  partner: AffiliatePartnerId | 'amazon',
-  ctx: {
-    src?: string;
-    cat?: string;
-    city?: string;
-    state?: string;
-    size?: string;
-    slug?: string;
-  } = {},
-) {
-  gtagEvent('affiliate_click', {
-    partner,
-    src: ctx.src,
-    category: ctx.cat,
-    city: ctx.city,
-    state: ctx.state,
-    size: ctx.size,
-    slug: ctx.slug,
-  });
-}
 
 export function trackCallClick(ctx: {
   partner?: string;
@@ -53,8 +23,9 @@ export function trackCallClick(ctx: {
   const paidCampaign = paidCampaignFromAttribution(attr);
   const sourceBucket = paidCampaign ? 'paid' : 'organic';
 
-  gtagEvent('call_cta_click', {
+  trackEvent('call_cta_click', {
     partner: ctx.partner ?? 'pay_per_call',
+    placement: ctx.src,
     src: ctx.src,
     city: ctx.city,
     state: ctx.state,
@@ -62,15 +33,7 @@ export function trackCallClick(ctx: {
     slug: ctx.slug,
     source_bucket: sourceBucket,
     paid_campaign: paidCampaign,
-  });
-
-  trackEvent('call_cta_click', {
-    partner: ctx.partner ?? 'pay_per_call',
-    placement: ctx.src,
-    city: ctx.city,
-    state: ctx.state,
-    source_bucket: sourceBucket,
-    source_path: ctx.path ?? window.location.pathname,
+    source_path: ctx.path ?? (typeof window !== 'undefined' ? window.location.pathname : undefined),
   });
 
   trackUetEvent('call_click', {
@@ -347,16 +310,6 @@ export function PartnerQuoteBox({
                     href={href}
                     target="_blank"
                     rel="sponsored noopener"
-                    onClick={() =>
-                      trackAffiliateClick(partner.id, {
-                        src: context,
-                        cat: partner.id === 'angi' ? 'waste' : undefined,
-                        city,
-                        state,
-                        size: activeSize || undefined,
-                        slug,
-                      })
-                    }
                     className={[
                       call ? 'btn-secondary' : 'btn-primary',
                       'w-full justify-center text-center',
@@ -398,16 +351,6 @@ export function PartnerQuoteBox({
                     href={href}
                     target="_blank"
                     rel="sponsored noopener"
-                    onClick={() =>
-                      trackAffiliateClick(partner.id, {
-                        src: context,
-                        cat: partner.id === 'angi' ? 'waste' : undefined,
-                        city,
-                        state,
-                        size: activeSize || undefined,
-                        slug,
-                      })
-                    }
                     className={isPrimaryBtn ? 'btn-primary' : 'btn-secondary'}
                   >
                     {partner.ctaLabel} →
@@ -435,16 +378,6 @@ export function PartnerQuoteBox({
                     href={href}
                     target="_blank"
                     rel="sponsored noopener"
-                    onClick={() =>
-                      trackAffiliateClick(partner.id, {
-                        src: context,
-                        cat: partner.id === 'angi' ? 'waste' : undefined,
-                        city,
-                        state,
-                        size: activeSize || undefined,
-                        slug,
-                      })
-                    }
                     className={[
                       isPrimaryBtn ? 'btn-primary' : 'btn-secondary',
                       'shrink-0 whitespace-nowrap text-xs',
@@ -486,16 +419,6 @@ export function PartnerQuoteBox({
                       })}
                       target="_blank"
                       rel="sponsored noopener"
-                      onClick={() =>
-                        trackAffiliateClick('angi', {
-                          src: pillSrc,
-                          cat: pill.cat,
-                          city,
-                          state,
-                          size: activeSize || undefined,
-                          slug,
-                        })
-                      }
                       className="inline-flex items-center gap-1 border-2 border-charcoal-200 bg-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-charcoal-800 no-underline transition hover:border-charcoal-900 hover:bg-brand-50 hover:text-brand-700"
                     >
                       <span>{pill.label}</span>
@@ -601,16 +524,6 @@ export function HeroQuoteCta({
           })}
           target="_blank"
           rel="sponsored noopener"
-          onClick={() =>
-            trackAffiliateClick(primaryPartner.id, {
-              src,
-              cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-              city,
-              state,
-              size,
-              slug,
-            })
-          }
           className={call ? 'btn-outline-light' : 'btn-primary'}
         >
           {ctaText} →
@@ -712,16 +625,6 @@ export function InlineQuoteStrip({
                 })}
                 target="_blank"
                 rel="sponsored noopener"
-                onClick={() =>
-                  trackAffiliateClick(primaryPartner.id, {
-                    src,
-                    cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                    city,
-                    state,
-                    size,
-                    slug,
-                  })
-                }
                 className={[
                   call ? 'btn-secondary' : 'btn-primary',
                   'whitespace-nowrap text-xs',
@@ -793,16 +696,6 @@ export function JunkRemovalCallout({
               })}
               target="_blank"
               rel="sponsored noopener"
-              onClick={() =>
-                trackAffiliateClick(partner.id, {
-                  src: `${context}_junk`,
-                  cat: partner.id === 'angi' ? 'waste' : undefined,
-                  city,
-                  state,
-                  size,
-                  slug,
-                })
-              }
               className={idx === 0 ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
             >
               {partner.ctaLabel} →
@@ -908,16 +801,6 @@ export function MobileMonetizationBar({
             href={onlineHref}
             target="_blank"
             rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick(primaryPartner.id, {
-                src: `${context}_mobile_bar`,
-                cat: primaryPartner.id === 'angi' ? 'waste' : undefined,
-                city,
-                state,
-                size,
-                slug,
-              })
-            }
             className={
               call
                 ? 'btn-secondary flex-1 bg-white text-center text-xs'

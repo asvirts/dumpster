@@ -1,5 +1,5 @@
 /**
- * Conversion signals for PostHog, the same on every site.
+ * Conversion signals for Google Analytics, the same on every site.
  *
  * Page views and partner clicks alone can't say why a visit earned nothing. This adds
  * the steps in between: was it a person, did they see an offer, where did they go instead.
@@ -14,7 +14,7 @@ export type EngagementEvent =
   | 'form_field_invalid'
   | 'page_error'
   | 'page_engagement'
-  | '$rageclick';
+  | 'rage_click';
 
 export type EngagementTrack = (
   event: EngagementEvent,
@@ -130,7 +130,7 @@ export function installEngagement(track: EngagementTrack): () => void {
   let errors = 0;
 
   const send = (event: EngagementEvent, properties: EventProperties) => {
-    const full = { ...properties, source_path: path, $pathname: path };
+    const full = { ...properties, source_path: path };
     if (engaged) track(event, full);
     else if (waiting.length < MAX_WAITING_EVENTS) waiting.push([event, full]);
   };
@@ -234,7 +234,7 @@ export function installEngagement(track: EngagementTrack): () => void {
     const control = closestElement(event.target, 'button, a, [role="button"], summary');
     const label = (control?.getAttribute('aria-label') || control?.textContent || '').trim();
     if (STEPPER_LABEL_RE.test(label)) return;
-    send('$rageclick', {
+    send('rage_click', {
       element: control?.tagName.toLowerCase() ?? 'page',
       element_label: label.slice(0, 60) || undefined,
     });
@@ -259,7 +259,7 @@ export function installEngagement(track: EngagementTrack): () => void {
   const sendError = (kind: string, message: string, file?: string, line?: number) => {
     if (errors >= MAX_ERRORS_PER_PAGE || /^Script error|ResizeObserver loop/i.test(message)) return;
     errors += 1;
-    send('page_error', { kind, message: message.slice(0, 200), file, line });
+    send('page_error', { kind, message: message.slice(0, 100), file, line });
   };
   window.addEventListener(
     'error',

@@ -10,7 +10,6 @@ import { AnalyticsTracker } from '../components/AnalyticsTracker';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { NotFoundView } from '../components/NotFoundView';
-import { isSecretLinkPath } from '../lib/analytics';
 import { BRAND } from '../lib/constants';
 import { isSpanishPath } from '../lib/es';
 import { SITE_ORIGIN } from '../lib/seo';
@@ -53,24 +52,6 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang={isSpanishPath(pathname) ? 'es' : 'en'}>
       <head>
         <HeadContent />
-        {!isSecretLinkPath(pathname) && (
-          <>
-            <script
-              src="https://analytics.ahrefs.com/analytics.js"
-              data-key="iwCcxXUCA2L1/PCyM0NfZA"
-              async
-            />
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-1EZY6X8XCW" />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-1EZY6X8XCW');`,
-              }}
-            />
-          </>
-        )}
       </head>
       <body className="flex min-h-screen flex-col">
         {children}
@@ -84,7 +65,7 @@ function RootComponent() {
   const config = Route.useLoaderData();
   return (
     <RootDocument>
-      <AnalyticsTracker config={config?.posthog} uetId={config?.uetId} />
+      <AnalyticsTracker gaMeasurementId={config?.gaMeasurementId} uetId={config?.uetId} />
       <Outlet />
     </RootDocument>
   );

@@ -2,23 +2,23 @@ import { useEffect, useRef } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import {
   captureAttribution,
+  configureGa,
   configureMicrosoftUet,
-  configurePostHog,
   installAffiliateClickTracker,
-  loadMicrosoftUet,
   isExcludedPath,
+  loadGa,
+  loadMicrosoftUet,
   trackEvent,
   trackPageView,
-  type PostHogConfig,
 } from '../lib/analytics';
 import { installGoClickHandoff } from '../lib/go-click';
 import { installEngagement } from '../lib/engagement';
 
 export function AnalyticsTracker({
-  config,
+  gaMeasurementId,
   uetId,
 }: {
-  config?: PostHogConfig;
+  gaMeasurementId?: string | null;
   uetId?: string | null;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -32,14 +32,15 @@ export function AnalyticsTracker({
   useEffect(() => installGoClickHandoff(), []);
 
   useEffect(() => {
-    configurePostHog(config);
+    configureGa(gaMeasurementId);
     configureMicrosoftUet(uetId);
+    loadGa();
     loadMicrosoftUet();
     return installAffiliateClickTracker();
-  }, [config?.token, config?.host, uetId]);
+  }, [gaMeasurementId, uetId]);
 
   useEffect(() => {
-    configurePostHog(config);
+    configureGa(gaMeasurementId);
     configureMicrosoftUet(uetId);
     captureAttribution(searchStr);
     loadMicrosoftUet();
@@ -47,7 +48,7 @@ export function AnalyticsTracker({
     if (lastTrackedRef.current === key) return;
     lastTrackedRef.current = key;
     trackPageView(pathname);
-  }, [pathname, searchStr, config?.token, config?.host, uetId]);
+  }, [pathname, searchStr, gaMeasurementId, uetId]);
 
   useEffect(() => {
     if (isExcludedPath(shownPath)) return;

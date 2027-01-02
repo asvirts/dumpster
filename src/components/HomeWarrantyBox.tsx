@@ -5,7 +5,6 @@ import {
   type HomeWarrantyGuideContext,
 } from '../lib/affiliates';
 import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick } from './PartnerQuoteBox';
 
 export interface HomeWarrantyBoxProps {
   context: string;
@@ -85,16 +84,6 @@ export function HomeWarrantyBox({
             href={primaryHref}
             target="_blank"
             rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick('choice-home-warranty', {
-                src,
-                cat: 'avoid-repairs',
-                city,
-                state,
-                size,
-                slug,
-              })
-            }
             className="btn-primary text-xs"
           >
             {copy.ctaLabel} →
@@ -103,16 +92,6 @@ export function HomeWarrantyBox({
             href={secondaryHref}
             target="_blank"
             rel="sponsored noopener"
-            onClick={() =>
-              trackAffiliateClick('choice-home-warranty', {
-                src,
-                cat: 'homepage',
-                city,
-                state,
-                size,
-                slug,
-              })
-            }
             className="btn-secondary text-xs"
           >
             {copy.secondaryLabel} →

@@ -1,14 +1,8 @@
-const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
-const DISTINCT_ID_STORAGE_KEY = 'ph_lite_did';
-const SESSION_STORAGE_KEY = 'ph_lite_sid';
-const SESSION_IDLE_MS = 30 * 60 * 1000;
-const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
-const UUID_V7_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 export const ATTR_COOKIE_NAME = 'fad_attr';
 const ATTR_STORAGE_KEY = 'fad_attr';
 const ATTR_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const PAID_MEDIUM_RE = /^(cpc|ppc|paid|paidsearch|sem)$/i;
+const GA_ID_RE = /^(?:G|GT)-[A-Z0-9]{4,32}$/i;
 
 export type PaidAttribution = {
   msclkid?: string;
@@ -26,56 +20,32 @@ const BOT_UA_RE =
 
 const CJ_PARTNERS = new Set(['angi', 'garvee', 'choice-home-warranty']);
 
-export interface PostHogConfig {
-  token?: string | null;
-  host?: string | null;
-}
+const EVENT_NAME_ALIASES: Record<string, string> = {
+  $rageclick: 'rage_click',
+  $pageview: 'page_view',
+  $pageleave: 'page_leave',
+};
 
-interface StoredSession {
-  id: string;
-  createdAt: number;
-  lastActivityAt: number;
-}
+type GtagFn = (...args: unknown[]) => void;
 
-let runtimeConfig: { token: string; host: string } | null = null;
+type GaWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: GtagFn;
+};
+
+type UetWindow = Window & {
+  uetq?: unknown[];
+  UET?: new (opts: Record<string, unknown>) => { push: (arg: string) => void };
+};
+
+let runtimeGaId: string | null = null;
+let gaLoadedId: string | null = null;
 let runtimeUetId: string | null = null;
 let uetLoaded = false;
-let memoryDistinctId: string | null = null;
-let memorySession: StoredSession | null = null;
 let memoryAttribution: PaidAttribution | null = null;
-let flushActivePageLeave: (() => void) | null = null;
-let cleanupActivePageLeave: (() => void) | null = null;
 
 function cleanString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
-}
-
-export function isValidUuidV7(value: unknown): value is string {
-  return typeof value === 'string' && UUID_V7_RE.test(value);
-}
-
-export function generateUuidV7(nowMs = Date.now()): string {
-  const bytes = new Uint8Array(16);
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < 16; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
-  }
-  let ts = Math.max(0, Math.floor(nowMs));
-  for (let i = 5; i >= 0; i--) {
-    bytes[i] = ts % 256;
-    ts = Math.floor(ts / 256);
-  }
-  bytes[6] = (bytes[6] & 0x0f) | 0x70;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-  let hex = '';
-  for (let i = 0; i < 16; i++) {
-    hex += bytes[i].toString(16).padStart(2, '0');
-  }
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 export function isLocalHostname(hostname?: string): boolean {
@@ -94,24 +64,16 @@ export function isLocalHostname(hostname?: string): boolean {
 }
 
 export function resetAnalyticsState(): void {
-  if (cleanupActivePageLeave) {
-    cleanupActivePageLeave();
-    cleanupActivePageLeave = null;
-  }
-  flushActivePageLeave = null;
-  runtimeConfig = null;
+  runtimeGaId = null;
+  gaLoadedId = null;
   runtimeUetId = null;
   uetLoaded = false;
-  memoryDistinctId = null;
-  memorySession = null;
   memoryAttribution = null;
 }
 
-export function configurePostHog(config?: PostHogConfig): void {
-  const token = cleanString(config?.token);
-  if (!token) return;
-  const host = (cleanString(config?.host) ?? DEFAULT_POSTHOG_HOST).replace(/\/+$/, '');
-  runtimeConfig = { token, host };
+export function configureGa(measurementId?: string | null): void {
+  const cleaned = cleanString(measurementId);
+  runtimeGaId = cleaned && GA_ID_RE.test(cleaned) ? cleaned : null;
 }
 
 export function configureMicrosoftUet(uetId?: string | null): void {
@@ -119,15 +81,10 @@ export function configureMicrosoftUet(uetId?: string | null): void {
   runtimeUetId = cleaned && /^[A-Za-z0-9_-]{4,64}$/.test(cleaned) ? cleaned : null;
 }
 
-function getPostHogConfig(): { token: string; host: string } | null {
-  if (runtimeConfig) return runtimeConfig;
-  const token = cleanString(import.meta.env?.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN);
-  if (!token) return null;
-  const host = (cleanString(import.meta.env?.VITE_PUBLIC_POSTHOG_HOST) ?? DEFAULT_POSTHOG_HOST).replace(
-    /\/+$/,
-    '',
-  );
-  return { token, host };
+function getGaMeasurementId(): string | null {
+  if (runtimeGaId) return runtimeGaId;
+  const fromEnv = cleanString(import.meta.env?.PUBLIC_GA_MEASUREMENT_ID);
+  return fromEnv && GA_ID_RE.test(fromEnv) ? fromEnv : null;
 }
 
 function isDoNotTrackEnabled(): boolean {
@@ -198,68 +155,6 @@ function writeSessionStorage(key: string, value: string): void {
   } catch {
     // Non-fatal: fall back to in-memory state when storage is unavailable
   }
-}
-
-function getDistinctId(): string {
-  const stored = cleanString(readSessionStorage(DISTINCT_ID_STORAGE_KEY));
-  if (stored) {
-    memoryDistinctId = stored;
-    return stored;
-  }
-  if (!memoryDistinctId) {
-    memoryDistinctId = generateUuidV7();
-  }
-  writeSessionStorage(DISTINCT_ID_STORAGE_KEY, memoryDistinctId);
-  return memoryDistinctId;
-}
-
-function parseStoredSession(raw: string | null): StoredSession | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<StoredSession>;
-    if (
-      isValidUuidV7(parsed.id) &&
-      typeof parsed.createdAt === 'number' &&
-      Number.isFinite(parsed.createdAt) &&
-      typeof parsed.lastActivityAt === 'number' &&
-      Number.isFinite(parsed.lastActivityAt)
-    ) {
-      return {
-        id: parsed.id,
-        createdAt: parsed.createdAt,
-        lastActivityAt: parsed.lastActivityAt,
-      };
-    }
-  } catch {
-    // Rotate legacy or corrupted session values
-  }
-  return null;
-}
-
-function isSessionActive(session: StoredSession | null, nowMs: number): session is StoredSession {
-  if (!session || !isValidUuidV7(session.id)) return false;
-  if (session.createdAt > nowMs + 60_000) return false;
-  if (nowMs - session.lastActivityAt >= SESSION_IDLE_MS) return false;
-  if (nowMs - session.createdAt >= SESSION_MAX_MS) return false;
-  return true;
-}
-
-export function getSessionId(nowMs = Date.now()): string {
-  const existing = parseStoredSession(readSessionStorage(SESSION_STORAGE_KEY)) ?? memorySession;
-  const session: StoredSession = isSessionActive(existing, nowMs)
-    ? { id: existing.id, createdAt: existing.createdAt, lastActivityAt: nowMs }
-    : { id: generateUuidV7(nowMs), createdAt: nowMs, lastActivityAt: nowMs };
-  memorySession = session;
-  writeSessionStorage(SESSION_STORAGE_KEY, JSON.stringify(session));
-  return session.id;
-}
-
-function getDeviceType(): 'Mobile' | 'Tablet' | 'Desktop' {
-  if (typeof window === 'undefined') return 'Desktop';
-  const w = window.innerWidth;
-  if (w < 768) return 'Mobile';
-  if (w < 1024) return 'Tablet';
-  return 'Desktop';
 }
 
 function cleanAttributionValue(value: unknown, maxLen = 128): string | undefined {
@@ -412,11 +307,6 @@ function canFireUet(): boolean {
   return true;
 }
 
-type UetWindow = Window & {
-  uetq?: unknown[];
-  UET?: new (opts: Record<string, unknown>) => { push: (arg: string) => void };
-};
-
 /**
  * Lazily inject Microsoft Advertising UET (`bat.js`) once when `MICROSOFT_UET_ID`
  * is configured in Worker env. No-op on localhost, bots, DNT, or `/admin`.
@@ -469,24 +359,6 @@ export function trackUetEvent(
   return true;
 }
 
-function extractUtmProps(search: string): Record<string, string> {
-  const persisted = readAttribution();
-  const params = new URLSearchParams(search);
-  const out: Record<string, string> = {};
-  for (const key of [
-    'msclkid',
-    'utm_source',
-    'utm_medium',
-    'utm_campaign',
-    'utm_term',
-    'utm_content',
-  ] as const) {
-    const value = params.get(key) || persisted[key];
-    if (value) out[key] = value;
-  }
-  return out;
-}
-
 /** Pages whose URL is a credential, so no analytics script may see it. */
 export function isSecretLinkPath(pathname: string): boolean {
   // The router ignores case, so this must too.
@@ -498,72 +370,83 @@ export function isExcludedPath(pathname: string): boolean {
   return pathname.startsWith('/admin') || isSecretLinkPath(pathname);
 }
 
-function buildPayload(
-  token: string,
-  event: string,
-  properties: Record<string, unknown>,
-  options?: { search?: string; nowMs?: number },
-): string {
-  const nowMs = options?.nowMs ?? Date.now();
-  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
-  const search = options?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
-  let referringDomain: string | undefined;
-  try {
-    if (typeof document !== 'undefined' && document.referrer) {
-      referringDomain = new URL(document.referrer).hostname;
-    }
-  } catch {
-    referringDomain = undefined;
+function ensureGtagFn(w: GaWindow): GtagFn {
+  w.dataLayer = w.dataLayer || [];
+  if (typeof w.gtag !== 'function') {
+    w.gtag = function gtag() {
+      // gtag.js expects native Arguments objects in dataLayer.
+      // eslint-disable-next-line prefer-rest-params
+      w.dataLayer!.push(arguments);
+    };
   }
-
-  return JSON.stringify({
-    api_key: token,
-    event,
-    distinct_id: getDistinctId(),
-    timestamp: new Date(nowMs).toISOString(),
-    properties: {
-      $lib: 'findadumpster-lite',
-      $process_person_profile: false,
-      $raw_user_agent: typeof navigator !== 'undefined' ? navigator.userAgent || undefined : undefined,
-      $current_url: typeof window !== 'undefined' ? window.location.href : undefined,
-      $pathname: pathname,
-      $host: typeof window !== 'undefined' ? window.location.host : undefined,
-      $referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
-      $referring_domain: referringDomain,
-      $session_id: getSessionId(nowMs),
-      $viewport_width: typeof window !== 'undefined' ? window.innerWidth : undefined,
-      $viewport_height: typeof window !== 'undefined' ? window.innerHeight : undefined,
-      $screen_width: typeof window !== 'undefined' ? window.screen?.width : undefined,
-      $screen_height: typeof window !== 'undefined' ? window.screen?.height : undefined,
-      $device_type: getDeviceType(),
-      ...extractUtmProps(search),
-      ...properties,
-    },
-  });
+  return w.gtag;
 }
 
-function sendPayloadNow(endpoint: string, payload: string): boolean {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const blob = new Blob([payload], { type: 'text/plain' });
-      if (navigator.sendBeacon(endpoint, blob)) return true;
-    }
-  } catch {
-    // Fall through to keepalive fetch
-  }
-
-  try {
-    void fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: payload,
-      keepalive: true,
-      mode: 'cors',
-    }).catch(() => undefined);
-    return true;
-  } catch {
+/**
+ * Lazily inject Google Analytics 4 (`gtag.js`) once when `PUBLIC_GA_MEASUREMENT_ID`
+ * is configured. Disables automatic page_view so SPA route tracking controls every pageview.
+ * Skips localhost, bots, and excluded paths; waits if the page is prerendering.
+ */
+export function loadGa(): boolean {
+  const id = getGaMeasurementId();
+  if (!id) return false;
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    isLocalHostname() ||
+    isLikelyBot()
+  ) {
     return false;
   }
+  if (isExcludedPath(window.location.pathname)) return false;
+  if (isPrerendering()) {
+    document.addEventListener('prerenderingchange', () => void loadGa(), { once: true });
+    return false;
+  }
+  if (gaLoadedId === id) return true;
+
+  const w = window as unknown as GaWindow;
+  const gtag = ensureGtagFn(w);
+
+  if (typeof document.createElement === 'function' && document.head) {
+    const src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    const alreadyInDom =
+      typeof document.querySelector === 'function' &&
+      Boolean(document.querySelector(`script[src="${src}"]`));
+    if (!alreadyInDom) {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  }
+
+  gtag('js', new Date());
+  gtag('config', id, { send_page_view: false });
+  gaLoadedId = id;
+  return true;
+}
+
+export function sanitizeGaEventName(event: string): string {
+  const trimmed = event.trim();
+  if (trimmed in EVENT_NAME_ALIASES) return EVENT_NAME_ALIASES[trimmed];
+  const cleaned = trimmed
+    .replace(/^\$+/, '')
+    .replace(/[^a-zA-Z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+  if (!cleaned) return '';
+  return /^[a-zA-Z]/.test(cleaned) ? cleaned : `e_${cleaned}`.slice(0, 40);
+}
+
+function sanitizeGaParams(properties: Record<string, unknown>): Record<string, unknown> {
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (key.startsWith('$')) continue;
+    if (value === undefined) continue;
+    clean[key] = value;
+  }
+  return clean;
 }
 
 export function trackEvent(
@@ -572,84 +455,32 @@ export function trackEvent(
 ): boolean {
   if (
     typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
     isLocalHostname() ||
-    isDoNotTrackEnabled() ||
     isLikelyBot() ||
     isPrerendering()
   ) {
     return false;
   }
   if (isExcludedPath(window.location.pathname)) return false;
-  const cfg = getPostHogConfig();
-  if (!cfg) return false;
-  const payload = buildPayload(cfg.token, event, properties);
-  return sendPayloadNow(`${cfg.host}/capture/`, payload);
-}
+  if (!loadGa()) return false;
 
-function armPageLeave(
-  endpoint: string,
-  token: string,
-  pathname: string,
-  url: string,
-  search: string,
-  startedAt: number,
-): void {
-  if (cleanupActivePageLeave) {
-    cleanupActivePageLeave();
-    cleanupActivePageLeave = null;
-  }
-  flushActivePageLeave = null;
+  const eventName = sanitizeGaEventName(event);
+  if (!eventName) return false;
 
-  let sent = false;
-  const cleanup = () => {
-    if (typeof document !== 'undefined') {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    }
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('pagehide', emitLeave);
-    }
-    if (cleanupActivePageLeave === cleanup) cleanupActivePageLeave = null;
-    if (flushActivePageLeave === emitLeave) flushActivePageLeave = null;
-  };
-
-  const emitLeave = () => {
-    if (sent) return;
-    sent = true;
-    cleanup();
-    const nowMs = Date.now();
-    const durationSeconds = Math.max(0, Number(((nowMs - startedAt) / 1000).toFixed(2)));
-    const payload = buildPayload(
-      token,
-      '$pageleave',
-      {
-        $current_url: url,
-        $pathname: pathname,
-        $prev_pageview_pathname: pathname,
-        $prev_pageview_duration: durationSeconds,
-      },
-      { search, nowMs },
-    );
-    sendPayloadNow(endpoint, payload);
-  };
-
-  const onVisibilityChange = () => {
-    if (document.visibilityState === 'hidden') {
-      emitLeave();
-    }
-  };
-
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', onVisibilityChange);
-  }
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', emitLeave);
-  }
-  cleanupActivePageLeave = cleanup;
-  flushActivePageLeave = emitLeave;
+  const w = window as unknown as GaWindow;
+  if (typeof w.gtag !== 'function') return false;
+  w.gtag('event', eventName, sanitizeGaParams(properties));
+  return true;
 }
 
 export function trackPageView(pathname: string): boolean {
-  if (typeof window === 'undefined' || isLocalHostname() || isDoNotTrackEnabled() || isLikelyBot()) {
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    isLocalHostname() ||
+    isLikelyBot()
+  ) {
     return false;
   }
   if (isPrerendering()) {
@@ -658,22 +489,17 @@ export function trackPageView(pathname: string): boolean {
     });
     return false;
   }
-  if (flushActivePageLeave) {
-    flushActivePageLeave();
-  }
-  if (isExcludedPath(pathname)) return false;
-  const cfg = getPostHogConfig();
-  if (!cfg) return false;
+  if (isExcludedPath(pathname) || isExcludedPath(window.location.pathname)) return false;
+  if (!loadGa()) return false;
 
-  const startedAt = Date.now();
-  const currentUrl = window.location.href;
-  const currentSearch = window.location.search;
-  const payload = buildPayload(cfg.token, '$pageview', { $pathname: pathname }, { nowMs: startedAt });
-  const sent = sendPayloadNow(`${cfg.host}/capture/`, payload);
-  if (sent) {
-    armPageLeave(`${cfg.host}/capture/`, cfg.token, pathname, currentUrl, currentSearch, startedAt);
-  }
-  return sent;
+  const w = window as unknown as GaWindow;
+  if (typeof w.gtag !== 'function') return false;
+  w.gtag('event', 'page_view', {
+    page_location: window.location.href,
+    page_path: pathname + window.location.search,
+    page_title: document.title,
+  });
+  return true;
 }
 
 export function installAffiliateClickTracker(): () => void {
@@ -696,14 +522,24 @@ export function installAffiliateClickTracker(): () => void {
           url.pathname.slice('/go/'.length).replace(/\/+$/, ''),
         ).toLowerCase();
         if (!partner) return;
+        const src = url.searchParams.get('src') || undefined;
+        const defaultCategory =
+          partner === 'angi'
+            ? 'waste'
+            : partner === 'choice-home-warranty'
+              ? 'avoid-repairs'
+              : undefined;
         trackEvent('affiliate_click', {
           affiliate_network: classifyPartnerNetwork(partner),
           partner,
           is_live_affiliate: true,
-          placement: url.searchParams.get('placement') || url.searchParams.get('src') || 'direct',
-          category: url.searchParams.get('cat') || undefined,
+          placement: url.searchParams.get('placement') || src || 'direct',
+          src,
+          category: url.searchParams.get('cat') || defaultCategory,
           city: url.searchParams.get('city') || undefined,
           state: url.searchParams.get('state') || undefined,
+          size: url.searchParams.get('size') || undefined,
+          slug: url.searchParams.get('slug') || undefined,
           source_path: window.location.pathname,
         });
         trackUetEvent('affiliate_click', {

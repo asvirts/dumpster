@@ -7,7 +7,6 @@ import {
 } from '../lib/amazon-gear';
 import { trackEvent } from '../lib/analytics';
 import { Route as RootRoute } from '../routes/__root';
-import { trackAffiliateClick } from './PartnerQuoteBox';
 
 export interface AmazonCleanoutGearBoxProps {
   context: string;
@@ -63,20 +62,13 @@ export function AmazonCleanoutGearBox({
   ) => {
     if (!event.isTrusted) return;
     if (event.type === 'auxclick' && event.button !== 1) return;
-    trackAffiliateClick('amazon', {
-      src,
-      cat: itemId,
-      city,
-      state,
-      size,
-      slug,
-    });
     trackEvent('affiliate_click', {
       affiliate_network: 'amazon',
       partner: 'amazon',
       is_live_affiliate: true,
       amazon_tag: amazonTag,
       placement: src,
+      src,
       category: itemId,
       city,
       state,

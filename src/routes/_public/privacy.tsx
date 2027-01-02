@@ -3,7 +3,7 @@ import { BRAND } from '../../lib/constants';
 import { pageSeoHead, pageTitle } from '../../lib/seo';
 
 const TITLE = pageTitle('Privacy Policy');
-const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering quote requests, cookieless analytics, affiliate referral cookies, and outbound partner links.`;
+const DESCRIPTION = `Privacy Policy for ${BRAND.name} (findadumpster.net), covering quote requests, Google Analytics, affiliate referral cookies, and outbound partner links.`;
 
 export const Route = createFileRoute('/_public/privacy')({
   head: () =>
@@ -61,11 +61,20 @@ function PrivacyPage() {
             which directory pages are useful.
           </li>
           <li>
-            <strong>Analytics:</strong> We use Google Analytics (GA4), Ahrefs Web Analytics, and
-            cookieless PostHog analytics to understand aggregate traffic patterns, referring pages,
-            and site performance. PostHog also counts how far you scroll, which partner links appear
-            on your screen, which links you follow, how far you get in a quote form, and page errors.
-            It never receives what you type.
+            <strong>Analytics:</strong> We use Google Analytics (GA4) to understand aggregate
+            traffic patterns, referring pages, and site performance. It also measures how far you
+            scroll, which partner links appear on your screen, which links you follow, how far you
+            get in a quote form, and page errors. It never receives what you type. Google Analytics
+            may set first-party cookies in your browser to distinguish visits; you can block cookies
+            in your browser settings or use the{' '}
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google Analytics Opt-out Browser Add-on
+            </a>
+            .
           </li>
         </ul>
 

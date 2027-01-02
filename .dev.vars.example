@@ -23,6 +23,11 @@ ADMIN_BYPASS=1
 # PAY_PER_CALL_HOURS=Local dumpster availability & fast pricing
 # PAY_PER_CALL_PARTNER=servicedirect
 
+# Google Analytics 4 measurement ID (defaults in wrangler.jsonc; skipped automatically on localhost)
+# PUBLIC_GA_MEASUREMENT_ID=G-1EZY6X8XCW
+# Optional Microsoft Advertising UET tag ID (skipped automatically on localhost)
+# MICROSOFT_UET_ID=
+
 # IndexNow verification key (configured in wrangler.jsonc and public/<key>.txt)
 # Auto-submission is skipped automatically on localhost / Vite DEV mode.
 # INDEXNOW_KEY=f17702e8892d0bf4207595216a21f654

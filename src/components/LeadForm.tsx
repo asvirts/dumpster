@@ -4,8 +4,6 @@ import { DUMPSTER_SIZES, MATERIALS } from '../lib/constants';
 import { LEAD_CONSENT_TEXT, TIMELINES } from '../lib/leads/config';
 
 function track(name: string, params: Record<string, unknown>) {
-  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag === 'function') gtag('event', name, params);
   trackEvent(name, { ...params, source_path: window.location.pathname });
 }
 
